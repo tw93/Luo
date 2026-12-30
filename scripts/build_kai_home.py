@@ -17,6 +17,7 @@ from kai_details import DETAILS
 from kai_labels import LABELS
 from kai_marks import MARKS
 from kai_reading import READING
+from kai_reference import REFERENCE
 from kai_sections import SECTIONS
 from kai_strokes import bar, bowl
 from kai_titles import TITLES
@@ -244,6 +245,7 @@ extend(COMMON)
 extend(READING)
 extend(DETAILS)
 extend(LABELS)
+extend(REFERENCE)
 
 
 def settle(glyph):
