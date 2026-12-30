@@ -7,12 +7,63 @@ from unittest.mock import patch
 import build_kai_home as home
 from fontTools.pens.areaPen import AreaPen
 from fontTools.ttLib import TTFont
-from PIL import ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps, features
 
 
 def outline(font, ch):
     glyph = font.getBestCmap()[ord(ch)]
     return font["glyf"][glyph].compile(font["glyf"]), font["hmtx"][glyph]
+
+
+def check_strokes(font):
+    """These drawings use one contour per stroke, including covered joins."""
+    cmap = font.getBestCmap()
+    # The second bar under 立, top bar of 覀 and middle dot of 詹 are easy to miss.
+    for ch, strokes in {"新": 13, "覆": 18, "檐": 17}.items():
+        drawn = font["glyf"][cmap[ord(ch)]].numberOfContours
+        assert drawn >= strokes, (ch, drawn, strokes)
+
+
+def check_counters(path):
+    """Catch joins that enclose unintended white space and lost openings in boxes."""
+    face = ImageFont.truetype(path, 128)
+    for count, chars in {
+        0: "飞逃挑怅疏例烈列老佬炫玄庭霆",
+        1: "跳放",
+        2: "胀显每日檐",
+        3: "象像豫品自融",
+        4: "用里",
+        5: "麟",
+        7: "覆",
+    }.items():
+        for ch in chars:
+            mask = face.getmask(ch, mode="L")
+            image = Image.frombytes("L", mask.size, bytes(mask))
+            image = ImageOps.expand(image.point(lambda v: 255 if v >= 128 else 0), 1)
+            # Fill the outside first, then ignore isolated raster specks.
+            ImageDraw.floodfill(image, (0, 0), 255)
+            image = image.filter(ImageFilter.MaxFilter(3))
+            remaining = 0
+            while (pixel := image.tobytes().find(b"\x00")) >= 0:
+                ImageDraw.floodfill(
+                    image, (pixel % image.width, pixel // image.width), 255
+                )
+                remaining += 1
+            assert remaining == count, (ch, remaining, count)
+
+
+def check_shaping(path):
+    """Exercise the shaper as well as the GPOS records when HarfBuzz is available."""
+    face = ImageFont.truetype(path, 1000, layout_engine=ImageFont.Layout.RAQM)
+    title = "做些自己每天都爱用的产品"
+    grid = face.getlength(title, features=["-kern"])
+    assert grid == 1000 * len(title)
+    assert 0.95 * grid < face.getlength(title) < 0.98 * grid
+    assert face.getlength(title, direction="ttb") == grid
+    assert face.getlength("自，己") == 2750
+    assert (
+        face.getlength("自己") < face.getlength("每天") < face.getlength("天都") == 2000
+    )
 
 
 def check_spacing(font, web):
@@ -62,14 +113,27 @@ def check(directory):
     font = TTFont(path, checkChecksums=2)
     web = TTFont(path.with_suffix(".woff2"), checkChecksums=2)
     expected = home.ALL.keys() | home.EXTRA.keys() | {"。"}
+    # The nine homepages, including captions, placeholders and the two readings.
+    assert sum("㐀" <= ch <= "鿿" for ch in expected) >= 1635
+    assert set("。、《》【】！（）：；？｜～，\u300c\u300d") <= expected
     assert set("笔文水科技字然月做些自己每天都爱用的产品鼹殼書語宿潮紙落文") <= expected
+    assert set("归去来兮辞赤壁赋答沙湮迹傍拂汉华昼夜檐悬瞥爪称映簿楚剩") <= expected
     assert (
         set(map(chr, font.getBestCmap()))
         == set(map(chr, web.getBestCmap()))
         == expected
     )
     assert font["head"].unitsPerEm == 1000
+    for face in font, web:
+        assert face["OS/2"].fsType == 0
+        assert face["name"].getDebugName(6) == "LuoHomeB-Regular"
+        assert face["name"].getDebugName(3).endswith("LuoHomeB-Regular")
+        assert face["name"].getDebugName(5).startswith("Version ")
+    check_strokes(font)
+    check_counters(path)
     check_spacing(font, web)
+    if features.check("raqm"):
+        check_shaping(path)
     faces = [ImageFont.truetype(path, size) for size in (12, 14, 16, 24, 48, 96)]
     glyphs = font.getGlyphSet()
     for cp, name in font.getBestCmap().items():

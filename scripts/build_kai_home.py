@@ -369,6 +369,15 @@ def build(text=None, out=OUT):
     write_study("Luo Home B", path, drawings)
     proof = TTFont(path)
     fit_han_pairs(proof)
+    # Use the project's OFL embedding settings for the study as well as the
+    # distribution font. Keep this study's own identity even in mixed proofs.
+    proof["OS/2"].fsType = 0
+    proof["OS/2"].achVendID = "LUO "
+    revision = f"{proof['head'].fontRevision:.3f}"
+    proof["name"].setName(
+        f"{revision};LUO;{proof['name'].getDebugName(6)}", 3, 3, 1, 1033
+    )
+    proof["name"].setName(f"Version {revision}; homepage study", 5, 3, 1, 1033)
     names = {
         0: "Copyright (c) 2026, the Luo project authors.",
         13: "This Font Software is licensed under the SIL Open Font License, Version 1.1.",

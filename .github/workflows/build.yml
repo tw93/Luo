@@ -34,6 +34,10 @@ jobs:
           # Pillow is needed by scripts/compare_to.py (similarity gate).
           python -m pip install "fonttools[woff]>=4.50.0" "brotli>=1.1.0" "Pillow>=10.0"
 
+      - name: Check independent Kai homepage glyphs and spacing
+        if: matrix.build_mode == 'starter'
+        run: python scripts/test_kai_home.py
+
       - name: Fetch source font
         run: python scripts/fetch_base_font.py
 

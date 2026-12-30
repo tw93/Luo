@@ -750,7 +750,7 @@ def yellow(x=36, y=5, r=96, b=94):
 def long(x=7, y=6, r=94, b=94):
     c = x + (r - x) * 0.305
     return ink(
-        upturn(c, y, c + 24, b, 8.1),
+        upturn(c, y, c + min(24, (r - x) * 0.29), b, 8.1),
         p(r - 15, y + 7, c + 10, y + 32, 8.55, 0.09),
         h(x, y + 39, r - 1, 6.85),
         n(c + 14, y + 44, r, b - 2, 8.8, 0.118),
@@ -803,11 +803,13 @@ def its(x=5, y=6, r=51, b=95):
 
 
 def horse(x=4, r=41):
+    # Leave room for the rising stroke inside the narrow 马 of 骤.
+    trim = min(0.55, max(0, (32 - (r - x)) * 0.14))
     return ink(
-        turn(x + 2, 13, r - 8, 46, 6.95, 5.95, -1.2),
-        path(f"{x + 7} 24 L{x + 14} 26 L{x + 10} 48 L{x + 5} 51 L{x + 3} 47"),
-        bent(x + 5, 44, r - 2, 93, 6.85, 6, 14, -2, True),
-        rise(x - 1, 76, r - 10, 60, 7.05),
+        turn(x + 2, 13, r - 8, 46, 6.95 - trim, 5.95 - trim, -1.2),
+        path(f"{x + 7} 24 L{x + 14 - trim} 26 L{x + 10} 48 L{x + 5} 51 L{x + 3} 47"),
+        bent(x + 5, 44, r - 2, 93, 6.85 - trim, 6 - trim, 14, -2, True),
+        rise(x - 1, 76, r - 10, 60, 7.05 - trim),
     )
 
 
@@ -859,7 +861,7 @@ def pig(x=35, y=41, r=95, b=95):
     return ink(
         p(x + 23, y + 2, x - 1, y + 20, 6.95, 0.09),
         path(
-            f"{x + 18} {y + 10} L{x + 23} {y + 7} Q{x + 42} {b - 16} {x + 30} {b - 2} Q{x + 28} {b + 1} {x + 26} {b - 1} L{x + 14} {b - 8} Q{x + 13} {b - 10} {x + 16} {b - 9} Q{x + 29} {b - 6} {x + 28} {b - 15} Q{x + 28} {b - 31} {x + 18} {y + 10}"
+            f"{x + 18} {y + 10} L{x + 23} {y + 7} Q{x + 42} {b - 16} {x + 30} {b - 2} Q{x + 28} {b + 1} {x + 26} {b - 1} L{x + 17} {b - 7} Q{x + 15} {b - 9} {x + 18} {b - 8} Q{x + 29} {b - 6} {x + 28} {b - 15} Q{x + 28} {b - 31} {x + 18} {y + 10}"
         ),
         p(x + 24, y + 17, x, y + 34, 6.25, 0.042),
         p(x + 28, y + 28, x - 5, b - 4, 6.95, 0.068),
@@ -879,10 +881,12 @@ def and_also(x=6, y=12, r=94, b=91):
 
 
 def direction(x=33, y=6, r=95, b=95):
+    # Keep the tail clear of the descending left stroke in the narrower 放.
+    inset, tail = (12, 13) if r - x < 50 else (15, 17)
     return ink(
         umbrella(x, y, r),
         sweep(x + (r - x) * 0.39, y + 17, x - 1, b, 7.95),
-        bent(x + (r - x) * 0.36, y + 39, r - 15, b, 8.1, 6.35, 17, -4, True),
+        bent(x + (r - x) * 0.36, y + 39, r - inset, b, 8.1, 6.35, tail, -4, True),
     )
 
 
@@ -924,7 +928,7 @@ def omen(x=36, y=6, r=95, b=95):
         sweep(m - 9, y, x - 8, b, 7.35),
         lift(m + 8, y, r, b - 2, 7.25, 13),
         p(r - 3, y + 16, m + 9, y + 34, 7.6, 0.05),
-        dot(m + 9, y + 39, r - 1, y + 57, 7.35),
+        dot(m + 9, min(y + 39, b - 34), r - 1, min(y + 57, b - 25), 7.35),
     )
 
 
@@ -1437,11 +1441,13 @@ def correct(x=34, y=9, r=95, b=95):
 
 def old(x=6, y=5, r=94, b=94):
     m = x + (r - x) * 0.409
+    # The diagonal passes the short top rail before crossing the long one.
+    shoulder = r - min(15, (r - x) * 0.16)
     return ink(
-        h(x + 9, y + 13, r - 22, 6.05),
+        h(x + 9, y + 13, r - max(26, (r - x) * 0.34), 6.05),
         v(m, y, y + 36, 7.55, 0, "flat"),
         h(x, y + 32, r - 1, 6.45),
-        p(r - 15, y + 6, x - 1, b - 15, 8.35, 0.102),
+        p(shoulder, y + 6, x - 1, b - 15, 8.35, 0.102),
         lift(m - 4, y + 51, r - 3, b - 1, 7.55, 13),
         flat_fall(r - 15, b - 39, m - 4, b - 20, 7.45),
     )
@@ -2115,7 +2121,7 @@ def dark_thread(x=5, y=5, r=95, b=95):
         path(
             f"{r - 15} {y + 33} L{r - 7} {y + 37} Q{c + 7} {b - 23} {x + 14} {b - 12} L{r - 9} {b - 17} L{r - 6} {b - 11} L{x + 7} {b - 4} L{x + 1} {b - 12} Q{c} {b - 31} {r - 15} {y + 33}"
         ),
-        dot(r - 22, b - 31, r - 1, b - 2, 8.1),
+        dot(r - min(22, (r - x) * 0.295), b - 31, r - 1, b - 2, 8.1),
     )
 
 
