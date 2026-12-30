@@ -10,6 +10,8 @@ from build_kai_studies import OUT, write_study
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
+from kai_marks import MARKS
+from kai_sections import SECTIONS
 from kai_strokes import bar, bowl
 from kai_titles import TITLES
 
@@ -230,6 +232,8 @@ def extend(drawings):
 
 
 extend(TITLES)
+extend(SECTIONS)
+extend(MARKS)
 
 
 def settle(glyph):
