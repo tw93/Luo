@@ -1,4 +1,4 @@
-"""Build a local mixed-origin B proof for the Chinese text in supplied page extracts."""
+"""Build the independent B study, or a proof covering supplied homepage extracts."""
 
 import argparse
 import re
@@ -10,6 +10,8 @@ from build_kai_studies import OUT, write_study
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
+from kai_strokes import bar, bowl
+from kai_titles import TITLES
 
 ROOT = Path(__file__).resolve().parents[1]
 CJK = re.compile(r"[㐀-鿿　-〿！-～]")
@@ -25,34 +27,6 @@ M224 657 L762 649 Q794 645 824 682 L804 909 Q797 948 765 945 Q735 940 729 903 L7
 M239 840 L770 832 L765 899 L242 907 Z
 """,
 }
-
-
-def bar(x, y, right, thickness=60):
-    """Level body, cut entry and a short shoulder. Keep the far end substantial."""
-    end = y - round((right - x) * 0.014)
-    t = thickness
-    return (
-        f"M{x} {y + 2} L{right - 70} {end + 2} L{right - 47} {end - 4} "
-        f"Q{right - 38} {end - 7} {right - 29} {end + 2} L{right - 3} {end + t - 20} "
-        f"Q{right + 6} {end + t - 3} {right - 13} {end + t} L{x + 33} {y + t} "
-        f"Q{x + 20} {y + t} {x + 15} {y + t - 12} Z"
-    )
-
-
-def bowl(x, y, r, b, w=72, *, inset=15, foot=28, rail=56):
-    """Frame measured to the bottom rail. Feet end on separate oblique cuts."""
-    left = x + inset
-    right = r - inset
-    wall = w - 5
-    return (
-        f"M{x} {y - 14} Q{x - 1} {y - 24} {x + 12} {y - 20} L{x + w} {y + 2} "
-        f"L{left + wall} {b + 4} Q{left + wall} {b + 17} {left + wall - 10} {b + 20} "
-        f"L{left + 11} {b + foot} L{left} {b - 1} Z\n"
-        f"M{x + 39} {y + 2} L{r - 84} {y - 5} L{r - 58} {y - 16} Q{r - 49} {y - 20} {r - 38} {y - 13} "
-        f"L{r + 2} {y + 21} L{r - 5} {y + 47} L{right} {b + 12} L{right - wall + 12} {b + foot - 8} "
-        f"L{right - wall} {b + 1} L{r - w - 4} {y + rail - 6} L{x + 43} {y + rail} Z\n"
-        f"M{x + 47} {b - rail} L{r - 55} {b - rail - 6} L{r - 49} {b - 6} L{x + 48} {b} Z"
-    )
 
 
 EXTRA["書"] = "\n".join(
@@ -248,6 +222,16 @@ EXTRA["都"] = "\n".join(
 )
 
 
+def extend(drawings):
+    duplicates = drawings.keys() & (ALL.keys() | EXTRA.keys() | {"。"})
+    if duplicates:
+        raise ValueError(f"Conflicting Kai drawings: {''.join(sorted(duplicates))}")
+    EXTRA.update(drawings)
+
+
+extend(TITLES)
+
+
 def settle(glyph):
     """Ease long, shallow strokes toward B. Preserve corners, sweeps and hooks."""
     coords = glyph.coordinates
@@ -281,18 +265,22 @@ def settle(glyph):
                     coords[i] = point
 
 
-def build(text):
-    chars = sorted(set(CJK.findall(text)))
+def build(text=None, out=OUT):
+    originals = ALL | EXTRA
+    available = originals.keys() | {"。"}
+    chars = sorted(available if text is None else set(CJK.findall(text)))
     if not chars:
         raise ValueError("No CJK text")
-    fonts = [
-        TTFont(ROOT / path)
-        for path in ("dist/Luo-Regular.ttf", "source/LXGWWenKaiScreen-Regular.ttf")
-    ]
+    # Keep the independently drawn set buildable on a clean checkout.
+    fonts = []
+    if not available.issuperset(chars):
+        fonts = [
+            TTFont(ROOT / path)
+            for path in ("dist/Luo-Regular.ttf", "source/LXGWWenKaiScreen-Regular.ttf")
+        ]
     sources = [
         (f.getBestCmap(), f.getGlyphSet(), 1000 / f["head"].unitsPerEm) for f in fonts
     ]
-    originals = ALL | EXTRA
     drawings = {}
     counts = [0, 0]
     for c in chars:
@@ -316,14 +304,19 @@ def build(text):
                 break
             else:
                 raise ValueError(f"Missing glyph {c!r}")
-    OUT.mkdir(parents=True, exist_ok=True)
-    path = OUT / "home.ttf"
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / "home.ttf"
     write_study("Luo Home B", path, drawings)
     proof = TTFont(path)
-    for key in (0, 13, 14):
-        value = fonts[0]["name"].getDebugName(key)
-        if value:
-            proof["name"].setName(value, key, 3, 1, 1033)
+    names = {
+        0: "Copyright (c) 2026, the Luo project authors.",
+        13: "This Font Software is licensed under the SIL Open Font License, Version 1.1.",
+        14: "https://scripts.sil.org/OFL",
+    }
+    for key, value in names.items():
+        if fonts:
+            value = fonts[0]["name"].getDebugName(key) or value
+        proof["name"].setName(value, key, 3, 1, 1033)
     proof.save(path)
     proof.flavor = "woff2"
     proof.save(path.with_suffix(".woff2"))
@@ -334,5 +327,11 @@ def build(text):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("pages", type=Path, nargs="+")
-    build("".join(p.read_text(encoding="utf8") for p in parser.parse_args().pages))
+    parser.add_argument(
+        "pages",
+        type=Path,
+        nargs="*",
+        help="Text files for a mixed proof. Omit for independent drawings only.",
+    )
+    pages = parser.parse_args().pages
+    build("".join(p.read_text(encoding="utf8") for p in pages) if pages else None)

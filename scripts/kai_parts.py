@@ -1,0 +1,768 @@
+"""Reusable components, with optical sizes chosen by the enclosing character."""
+
+from kai_strokes import (
+    dot,
+    frame,
+    gate,
+    h,
+    hook,
+    ink,
+    lift,
+    n,
+    p,
+    path,
+    rail,
+    rise,
+    stem,
+    sweep,
+    turn,
+    v,
+)
+
+
+def hand(x=4, r=36, y=6, b=95, w=7.4):
+    c = (x + r) * 0.5 + 1
+    return ink(
+        h(x, y + 20, r, 6.3),
+        hook(c, y, b, w, 14),
+        rise(x - 1, y + 59, r + 1, y + 37, 8),
+    )
+
+
+def person(x=4, r=33):
+    return ink(p(r - 4, 7, x, 53, 8, 0.08), v((x + r) * 0.5 + 2, 32, 95, 7.8, 0.4))
+
+
+def earth(x=4, r=35):
+    c = (x + r) * 0.5
+    return ink(
+        v(c, 9, 70, 7.6, 0.3, "flat"),
+        h(x, 32, r, 6.15),
+        rise(x - 0.7, 80, r + 1, 60, 8),
+    )
+
+
+def jade(x=4, r=37):
+    c = (x + r) / 2 + 0.9
+    return ink(
+        h(x, 15, r),
+        stem(c, 19, 72, 7.25),
+        h(x + 2, 40, r - 1, 5.75),
+        rise(x - 0.7, 82, r + 1, 62, 8),
+    )
+
+
+def lid(x=6, y=4, r=93, b=31, t=6):
+    m = (x + r) / 2
+    return ink(
+        dot(m - 7, y, m + 2, y + 10, 8.2),
+        path(
+            f"{x + 6.6} {y + 10.8} Q{x + 7.2} {y + 8.6} {x + 8.9} {y + 11.3} Q{x + 12} {b - 5} {x + 6.6} {b - 0.1} Q{x + 4.7} {b + 1.55} {x + 1.2} {b - 0.9} Q{x - 1.4} {b - 3.1} {x + 1.05} {b - 5.9} Q{x + 5.3} {y + 17} {x + 6.6} {y + 11}"
+        ),
+        path(
+            f"{x + 7.4} {y + 13.85} L{r - 9.5} {y + 13} L{r - 7} {y + 12} Q{r - 5.8} {y + 11.5} {r - 4.5} {y + 12.6} L{r + 0.7} {y + 17.4} Q{r + 2.4} {y + 18.9} {r + 0.5} {y + 20.3} L{r - 11.7} {b - 0.6} Q{r - 14} {b + 0.9} {r - 13} {b - 1.7} L{r - 9.8} {y + 13 + t} L{x + 7.6} {y + 13.85 + t}"
+        ),
+    )
+
+
+def tree(x=4, r=38):
+    c = (x + r) / 2 + 0.5
+    return ink(
+        h(x, 28, r),
+        v(c, 5, 95, 7.5, 0.15),
+        p(c - 1, 33, x - 1, 72, 7, 0.08),
+        dot(c + 1, 41, r - 1, 56, 7.35),
+    )
+
+
+def grain(x=3, r=39):
+    c = (x + r) / 2 + 0.5
+    return ink(
+        flat_fall(r - 5, 9, x + 2, 20, 7),
+        v(c, 14, 94, 7.55, 0.15),
+        h(x, 33, r, 6),
+        p(c - 1, 38, x, 75, 7, 0.1),
+        dot(c + 1.5, 44, r - 1, 59, 7.3),
+    )
+
+
+def silk(x=4, r=36):
+    return ink(
+        path(
+            f"{r - 14} 5 Q{r - 13} 3 {r - 10} 4.5 Q{r - 4} 7.4 {r - 6} 10 L{x + 8} 36 L{r - 9} 35 L{r - 12} 40 L{x + 5} 44 Q{x + 2} 45 {x} 37 Q{x + 8} 27 {r - 14} 5"
+        ),
+        path(
+            f"{r - 8} 26 Q{r - 7} 24 {r - 4.5} 25.2 Q{r + 1.9} 28.6 {r} 31 Q{r - 9} 45 {x + 10} 59 L{r - 1} 55 Q{r + 1.4} 55 {r - 0.3} 57.4 L{x + 6} 68 Q{x + 3} 69 {x + 0.5} 61 Q{x + 10} 51 {r - 8} 26"
+        ),
+        rise(x - 0.5, 91, r + 1, 71, 8.1),
+    )
+
+
+def page(x=37, y=11, r=95, b=95):
+    z = (x + r) / 2
+    return ink(
+        h(x, y, r),
+        p(z, y + 4, z - 7, y + 21, 8, 0.02),
+        v(x + 12, y + 18, b - 27, 7.65, 0.5, "cut"),
+        turn(x + 12, y + 19, r - 12, b - 28, 7.75, 6, 0, True),
+        sweep(z, y + 30, x, b - 0.25, 8.1),
+        dot(z + 4, b - 23, r - 1, b - 3, 8.3),
+    )
+
+
+def ax(x=41, r=96):
+    """斤."""
+    return ink(
+        flat_fall(r - 11, 10, x + 10, 23, 8.3),
+        sweep(x + 13, 20, x - 5, 91, 7.75),
+        h(x + 11, 39, r, 6.5),
+        v(r - 17, 41, 95, 7.9, 0.15),
+    )
+
+
+def stick(x, y, r, b, w=7.5, t=6):
+    """立."""
+    c = (x + r) / 2
+    return ink(
+        dot(c - 7, y, c + 2, y + 12, 7.9),
+        h(x + 3, y + 17, r - 4, t),
+        dot(x + 10, y + 28, c - 7, b - 10, 7.8),
+        p(r - 12, y + 29, c + 5, b - 10, w, 0.084),
+        h(x, b - t, r, t + 0.4),
+    )
+
+
+def meet(x=40, y=10, r=94, b=95):
+    c = (x + r) / 2
+    return ink(
+        v(x + 8, y, b - 30, 7.5, 0.25, "cut"),
+        turn(x + 8, y + 1, r - 9, b - 31, 7.8, 6.3, 0, True),
+        sweep(c, y + 13, x - 3, b, 7.8),
+        lift(c + 4, b - 45, r, b - 3, 7.3, 15),
+    )
+
+
+def attack(x=44, y=5, r=96, b=95):
+    return ink(
+        p(x + 16, y + 2, x - 3, 46, 7.85, 0.08),
+        h(x + 10, y + 19, r, 6.4),
+        p(r - 12, y + 24, x - 9, b, 8.3, 0.23),
+        n(x + 6, y + 31, r, b - 2, 8.65, 0.15),
+    )
+
+
+def knife(x=71, r=94):
+    return ink(v(x, 16, 70, 7.3, 0.2, "cut"), hook(r - 4, 5, 95, 7.9, 16))
+
+
+def inches(x=39, r=96):
+    return ink(
+        h(x, 29, r, 6.35), hook(r - 18, 6, 95, 8, 17), dot(x + 7, 43, x + 21, 65, 8)
+    )
+
+
+def walk(x=5, r=95):
+    """辶."""
+    return ink(
+        dot(x + 7, 8, x + 22, 23, 8.7),
+        path(
+            f"{x} 36 L{x + 17} 35.5 L{x + 20} 34.5 Q{x + 21} 34 {x + 22} 35 L{x + 26} 39 L{x + 14} 55 Q{x + 33} 64 {x + 23} 76 L{x + 16} 75 Q{x + 23} 66 {x + 9} 59 L{x + 8} 55.2 L{x + 16} 42 L{x + 3.5} 42.5 Q{x + 1} 42.5 {x} 36"
+        ),
+        path(
+            f"{x - 1} 84 Q{x + 11} 74 {x + 20} 71 Q{x + 25} 70 {x + 36} 76 C{x + 46} 81.6 {r - 21} 83.1 {r - 0.5} 82 Q{r + 2.3} 82 {r + 0.3} 84 L{r - 6} 91.4 Q{r - 8} 93.2 {r - 12} 93 C{x + 43} 91.5 {x + 30} 76.3 {x + 21} 77.1 Q{x + 16} 77.5 {x + 7} 92 Q{x + 5.5} 93 {x - 1} 84"
+        ),
+    )
+
+
+def stone(x=3, r=39):
+    return ink(
+        h(x, 14, r, 6.3),
+        p(x + 17, 19, x, 64, 7.7, 0.11),
+        frame(x + 7, 43, r - 3, 81, w=6.5, t=5.9, inset=0.75),
+    )
+
+
+def girl(x=4, y=6, r=44, b=94):
+    return ink(
+        path(
+            f"{x + 21} {y + 1} Q{x + 22} {y - 1} {x + 25} {y} Q{x + 31} {y + 2} {x + 29} {y + 6} L{x + 11} {b - 31} L{x + 4} {b - 33} Q{x + 16} {y + 22} {x + 21} {y + 1}"
+        ),
+        path(
+            f"{x} {y + 26} L{r - 9} {y + 25.5} Q{r - 5} {y + 25} {r} {y + 29} Q{r - 7} {b - 13} {x + 2} {b + 0.4} Q{x - 1} {b + 1.3} {x + 0.6} {b - 0.8} Q{r - 14} {b - 22} {r - 9} {y + 32} L{x + 4} {y + 32.8} Q{x + 1} {y + 33} {x} {y + 26}"
+        ),
+        dot(x + 5, b - 36, r - 2, b - 10, 7.65),
+    )
+
+
+def heart(x=10, y=68, r=93, b=94):
+    c = (x + r) / 2
+    return ink(
+        dot(x + 9, y + 5, x, b - 4, 7.3),
+        dot(c - 9, y, c + 4, y + 10, 7.3),
+        path(
+            f"{x + 19} {y + 4} Q{x + 18} {y + 2} {x + 22} {y + 3} L{x + 27} {y + 5} Q{x + 29} {b - 6} {r - 26} {b - 7.8} Q{r - 23} {b - 8} {r - 23} {b - 10} L{r - 23.3} {b - 15} Q{r - 22.8} {b - 17} {r - 21.5} {b - 15} L{r - 15} {b - 6} Q{r - 12} {b - 0.5} {r - 22} {b - 0.3} Q{x + 21} {b + 1} {x + 19} {y + 4}"
+        ),
+        dot(r - 15, y + 3, r, b - 6, 7.7),
+    )
+
+
+def water(x=4, r=29):
+    return ink(
+        dot(x + 7, 8, r - 1, 21, 8),
+        dot(x, 34, r - 7, 46, 7.8),
+        path(
+            f"{x + 1} 84 Q{x + 10} 73 {r - 2} 55 Q{r} 53 {r + 0.3} 56 L{x + 11} 91 Q{x + 9} 97 {x + 1} 84"
+        ),
+    )
+
+
+def grass(x=6, y=5, r=94, b=26):
+    return ink(
+        h(x, y + 7.5, r, 6.15),
+        v(x + (r - x) * 0.29, y, b, 7.7, 0.6, "cut"),
+        v(x + (r - x) * 0.705, y - 0.5, b - 0.4, 7.7, -0.8, "cut"),
+    )
+
+
+def bamboo(x=4, y=5, r=95, b=29):
+    m = (x + r) / 2
+    return ink(
+        p(x + 18, y + 1, x, b, 8, 0.075),
+        h(x + 15, y + 7, m - 3, 5.7),
+        dot(x + 22, y + 11, x + 31, b - 2, 6.9),
+        p(m + 11, y + 0.5, m - 5, b - 2, 7.9, 0.09),
+        h(m + 8, y + 7, r, 5.7),
+        dot(m + 18, y + 11, m + 28, b - 2, 7),
+    )
+
+
+def standing(x=36, y=5, r=96, b=95):
+    """The right half of 维. Slope the upper left and open the bottom bar."""
+    c = (x + r) / 2 + 2.8
+    return ink(
+        p(x + 16, y + 2, x - 4, y + 40, 7.7, 0.09),
+        v(x + 9, y + 21, b, 7.15, 0.1, "cut"),
+        dot(c - 5, y, c + 3, y + 12, 7.55),
+        stem(c, y + 21, b - 8, 6.95),
+        *(
+            h(x + 8, z, r - e, w)
+            for z, e, w in [
+                (y + 17, 1.5, 6.05),
+                (y + 37, 5.3, 5.7),
+                (y + 57, 5, 5.7),
+                (b - 10, 0, 6.2),
+            ]
+        ),
+    )
+
+
+def plate(x=5, y=65, r=95, b=92):
+    u = x + 11
+    z = r - 11
+    return ink(
+        v(u, y, b - 3, 7.1, 0.5, "flat"),
+        turn(u, y + 1, z, b - 3, 7.3, 5.65, -0.75, True),
+        stem(u + (z - u) * 0.334, y + 4, b - 3, 6.55),
+        stem(u + (z - u) * 0.666, y + 3, b - 3, 6.55),
+        h(x, b - 6, r, 6.3),
+    )
+
+
+def little(x=6, y=5, r=94, b=95):
+    c = (x + r) / 2 + 1
+    return ink(
+        hook(c, y, b, 8.5, 19),
+        p(x + 20, y + 31, x + 1, b - 20, 9.15, 0.084),
+        dot(r - 24, y + 27, r - 2, b - 25, 9.55),
+    )
+
+
+def grain_box(x, y, r, b, w=7, t=5.8, side=9):
+    """Shared lower element of 里, 量, 重."""
+    c = (x + r) / 2
+    a = y + (b - y) * 0.58
+    return ink(
+        frame(x + side, y, r - side, a, (y + (a - y - t) / 2,), w, t, 1.15, 2.15),
+        stem(c, y + 2, b - 2, w),
+        h(x + side - 1, a + (b - a) * 0.43 - t * 0.5, r - side + 1, t - 0.2),
+        h(x, b - t, r, t + 0.5),
+    )
+
+
+def well(x=5, y=7, r=95, b=94):
+    return ink(
+        h(x + 7, y + 4, r - 7, 6.7),
+        h(x, y + 37, r, 6.95),
+        sweep(x + 27, y + 6, x + 2, b, 8.1),
+        v(r - 27, y + 6, b + 0.5, 8.2, 0),
+    )
+
+
+def speech(x=4, r=34):
+    return ink(
+        dot(x + 7, 7, r - 4, 21, 8.1),
+        path(
+            f"{x} 35 L{r - 10} 34.5 L{r - 7} 33 L{r - 0.7} 37 L{r - 2} 40 L{r - 2} 72 L{r + 6} 64 Q{r + 8} 63 {r + 7} 66 L{r - 5} 86 Q{r - 7} 88 {r - 12} 81 L{r - 10} 77 L{r - 10} 41 L{x + 4} 41.7 Q{x + 1} 41.7 {x} 35"
+        ),
+    )
+
+
+def si(x=37, y=7, r=94, b=93):
+    """Flat-turning '厶' with an open middle."""
+    w = r - x
+    return ink(
+        path(
+            f"{x + w * 0.42} {y} L{x + w * 0.59} {y + 1} Q{x + w * 0.47} {b - 20} {x + 10} {b - 10} L{r - 8} {b - 14} L{r - 6} {b - 9} L{x + 4} {b - 2} Q{x + 2} {b - 1} {x} {b - 10} Q{x + w * 0.23} {b - 20} {x + w * 0.42} {y}"
+        ),
+        dot(r - w * 0.34, y + (b - y) * 0.33, r - 1, b - 6, 8),
+    )
+
+
+def flat_fall(x, y, l, b, w=7.4):
+    """A flatter entry for the first stroke of 斤, 禾 or 系."""
+    m = (x + l) / 2
+    z = (y + b) / 2
+    return path(
+        f"{x - 3.4} {y - w * 0.46} Q{x - 2.2} {y - w * 0.68} {x - 1} {y - w * 0.5} L{x + 2.65} {y + w * 0.1} Q{x + 3.8} {y + w * 0.36} {x + 1.65} {y + w * 0.44} Q{m} {z + w * 0.54} {l + 1} {b + 0.57} Q{l - 2} {b + 0.7} {l - 0.8} {b - 1.2} Q{m} {z - 0.85} {x - 3.4} {y - w * 0.46}"
+    )
+
+
+def thread(x, y, b):
+    """幺."""
+    return ink(
+        path(
+            f"{x + 11} {y} L{x + 18} {y + 3} L{x + 7} {y + 23} L{x + 15} {y + 29} L{x + 12} {y + 33} L{x - 1} {y + 26} Q{x - 3} {y + 24} {x - 1} {y + 21} Q{x + 6} {y + 12} {x + 11} {y}"
+        ),
+        path(
+            f"{x + 19} {y + 14} L{x + 26} {y + 17} Q{x + 19} {b - 24} {x + 7} {b - 11} L{x + 22} {b - 14} L{x + 22} {b - 9} L{x + 2} {b - 3} Q{x} {b - 2} {x - 1.5} {b - 10} Q{x + 10} {b - 24} {x + 19} {y + 14}"
+        ),
+        dot(x + 17, b - 25, x + 25, b - 4, 6.65),
+    )
+
+
+def sword(x, y, r, b, w=7.6):
+    """Long slant hook in 成, 我, 式."""
+    a = w / 2
+    d = b - y
+    m = (x + r) / 2
+    return path(
+        f"{x - a} {y + 1} Q{x - a - 0.15} {y - 1.15} {x - a + 2.25} {y - 0.4} Q{x + a + 0.15} {y + 0.5} {x + a} {y + 2.4} C{x + a + 1} {y + d * 0.5} {m - 1} {b - 24} {r - 9} {b - 12} Q{r - 7.4} {b - 10.7} {r - 7} {b - 13} L{r - 4} {b - 27} Q{r - 3} {b - 29.5} {r - 2.25} {b - 26.8} L{r - 0.3} {b - 10.5} Q{r + 1.65} {b - 3.3} {r + 0.35} {b - 0.8} Q{r - 0.95} {b + 1.7} {r - 5.5} {b - 0.5} C{x - 0.5} {b - 14.7} {x - 2.4} {y + d * 0.42} {x - a} {y + 1}"
+    )
+
+
+def bent(x, y, r, b, w=7.35, t=6.15, tail=15, dx=-4, join=False):
+    """A hooked folding stroke, longer than a vertical hook at the heel."""
+    a = w / 2
+    z = y - (r - x) * 0.014
+    end = r + dx
+    left = (
+        f"L{x} {y + t}"
+        if join
+        else f"L{x + 3.5} {y + t} Q{x + 1} {y + t} {x} {y + 0.2}"
+    )
+    return path(
+        f"{x} {y + 0.2} L{r - a - 2} {z} L{r - a + 0.5} {z - 1.1} Q{r - a + 1.6} {z - 1.75} {r - a + 2.75} {z - 0.7} L{r + a + 0.5} {z + 3.2} L{r + a} {z + 5.2} Q{r + a - 1} {b - 5.5} {end - 2.5} {b - 0.8} Q{end - 5} {b + 0.8} {end - 6.4} {b - 1} L{end - tail} {b - 8.2} Q{end - tail - 2} {b - 10.1} {end - tail + 1.3} {b - 9.4} L{end - 8.2} {b - 8.7} Q{r - a - 1.4} {b - 6.5} {r - a} {z + t} {left}"
+    )
+
+
+def foot(x=4, r=38):
+    c = (x + r) / 2 + 2.2
+    return ink(
+        frame(x + 3, 12, r - 2, 40, w=6.75, t=5.85, inset=0.55, foot=2),
+        stem(c, 38, 77, 7),
+        v(x + 6, 50, 82, 6.9, 0, "flat"),
+        h(c, 54, r, 5.9),
+        rise(x - 1, 90, r + 3, 70, 7.8),
+    )
+
+
+def head(x, y, r, b, w=8.3):
+    c = (x + r) / 2
+    return ink(p(c + 1, y + 2, x, b, w, 0.15), n(c, y + 6, r, b - 2, w + 0.7, 0.11))
+
+
+def sound(x=9, y=5, r=91, b=66):
+    """音."""
+    m = (x + r) / 2
+    return ink(
+        dot(m - 7, y, m + 2, y + 7.5, 7.35),
+        h(x + 7, y + 11, r - 8, 5.8),
+        dot(x + 19, y + 14.5, m - 10, y + 29, 6.95),
+        p(r - 19, y + 16, m + 9, y + 30, 7, 0.04),
+        h(x, y + 28, r, 6.05),
+        frame(
+            x + 14,
+            y + 39,
+            r - 14,
+            b,
+            (y + 39 + (b - y - 44.8) / 2,),
+            7.3,
+            5.35,
+            0.75,
+            2.2,
+        ),
+    )
+
+
+def field(x, y, r, b, w=7.25, t=5.75):
+    return ink(
+        frame(x, y, r, b, ((y + b - t) / 2,), w, t, 0.85, 2.2),
+        stem((x + r) / 2, y + 2, b - 2, w - 0.45),
+    )
+
+
+def base_tree(x=5, y=56, r=95, b=95):
+    m = (x + r) / 2
+    return ink(
+        h(x, y + 6, r, 6.15),
+        v(m, y, b, 7.6),
+        p(m - 5, y + 11, x, b - 2, 7.95, 0.14),
+        n(m + 5, y + 11, r, b - 3, 8.55, 0.106),
+    )
+
+
+def hesitant(x=4, r=31):
+    """Left heart radical 忄."""
+    return ink(
+        dot(x + 6, 31, x, 51, 6.65),
+        v(x + 15, 5, 95, 7.7, 0.25),
+        dot(x + 16, 24, r, 37, 6.1),
+    )
+
+
+def life(x=32, y=6, r=96, b=91):
+    c = x + (r - x) * 0.56
+    return ink(
+        p(x + 17, y + 11, x, y + 44, 7.7, 0.07),
+        h(x + 12, y + 21, r - 4, 6.35),
+        v(c, y, b - 3, 7.85, 0, "flat"),
+        h(x + 6, y + 48, r - 6, 6.25),
+        h(x, b - 6.5, r, 6.7),
+    )
+
+
+def fork(x, y, r, b, w=7.5):
+    """又."""
+    a = w / 2
+    return ink(
+        path(
+            f"{x + 2} {y} L{r - 8.5} {y - 0.5} L{r - 6} {y - 1.6} Q{r - 5} {y - 2.1} {r - 3.6} {y - 1} L{r + 1} {y + 3.4} Q{r - 12} {b - 11} {x + 1} {b + 0.4} Q{x - 2} {b + 1} {x - 0.15} {b - 1.4} Q{r - 19} {b - 19} {r - 2 * a - 1} {y + 5.8} L{x + 5} {y + 6.4} Q{x + 3} {y + 6.3} {x + 2} {y}"
+        ),
+        n(x + 9, y + 9, r + 4, b - 2, w + 0.8, 0.075),
+    )
+
+
+def evening(x, y, r, b, w=7.55):
+    """夂."""
+    return ink(
+        p(x + 18, y + 2, x - 2, y + 26, w, 0.09),
+        path(
+            f"{x + 13} {y + 9} L{r - 11} {y + 8.5} L{r - 8} {y + 7} Q{r - 7} {y + 6.6} {r - 5} {y + 8} L{r - 1} {y + 11.5} Q{r - 15} {b - 10} {x + 1} {b + 0.35} Q{x - 2} {b + 0.75} {x - 0.1} {b - 1.65} Q{r - 21} {b - 17} {r - 12} {y + 14.3} L{x + 11} {y + 14.95}"
+        ),
+        n(x + 12, y + 16, r + 3, b - 2, w + 0.75, 0.124),
+    )
+
+
+def flip(x, y, r, b, w=7.6):
+    """彐."""
+    return ink(
+        turn(x, y, r, b, w, 6.25, -0.6),
+        rail(x + 1, (y + b) / 2 - 2.55, r - 1, 5.95),
+        rail(x, b - 6, r, 6.15),
+    )
+
+
+def cover(x=6, y=5, r=94, b=32):
+    """冖."""
+    return ink(
+        path(
+            f"{x + 6} {y} Q{x + 8} {y - 2} {x + 9} {y + 0.5} Q{x + 11} {b - 7} {x + 6} {b - 0.8} Q{x + 4} {b + 1} {x + 0.6} {b - 1.7} Q{x - 1.5} {b - 4} {x + 0.8} {b - 6.5} Q{x + 4} {b - 10} {x + 6} {y}"
+        ),
+        path(
+            f"{x + 7} {y + 3} L{r - 10} {y + 2} L{r - 7} {y + 1} L{r + 1} {y + 7} L{r - 11} {b - 0.2} Q{r - 13} {b + 1.1} {r - 12.4} {b - 1.5} L{r - 9} {y + 8.35} L{x + 7} {y + 9.3}"
+        ),
+    )
+
+
+def shell(x=9, y=6, r=91, b=94):
+    """贝."""
+    c = (x + r) / 2
+    return ink(
+        v(x + 10, y, b - 30, 7.7, 0.2, "cut"),
+        turn(x + 10, y + 1, r - 10, b - 31, 7.85, 6.4, 0, True),
+        sweep(c, y + 13, x - 3, b, 7.8),
+        dot(c + 4, b - 26, r, b - 3, 8.3),
+    )
+
+
+def cliff(x=6, y=10, r=94, b=93):
+    return ink(sweep(x + 13, y, x, b, 7.9), h(x + 13, y, r, 6.55))
+
+
+def umbrella(x=9, y=10, r=91, b=34):
+    c = (x + r) / 2
+    return ink(dot(c - 7, y, c + 4, y + 10, 8.2), h(x, y + 14, r, 6.25))
+
+
+def moonlight(x, y, r, b):
+    """夕."""
+    return ink(
+        p(x + (r - x) * 0.36, y + 1, x + 1, y + (b - y) * 0.58, 7.55, 0.11),
+        path(
+            f"{x + (r - x) * 0.27} {y + 9} L{r - 10} {y + 8} L{r - 7} {y + 6.7} L{r - 0.6} {y + 11.1} Q{r - 20} {b - 3} {x + 0.6} {b + 0.77} Q{x - 2} {b + 1} {x - 0.15} {b - 1.43} Q{r - 26} {b - 11} {r - 12} {y + 14.3} L{x + (r - x) * 0.25} {y + 15}"
+        ),
+        dot(
+            x + (r - x) * 0.27,
+            y + (b - y) * 0.49,
+            x + (r - x) * 0.47,
+            y + (b - y) * 0.71,
+            7.25,
+        ),
+    )
+
+
+def door(x=13, y=6, r=87, b=95):
+    return ink(
+        dot(x + 1, y, x + 16, y + 13, 8),
+        v(x, y + 18, b, 7.85, 0.55, "cut"),
+        gate(x + 24, y + 5, r, b, 8.05, 6.55, 17, 0, False),
+    )
+
+
+def fire_dots(x=7, y=75, r=94, b=94):
+    w = (r - x) / 3
+    return ink(
+        dot(x + 10, y, x, b - 1, 7.9),
+        dot(x + w - 3, y + 1, x + w + 3, b - 2, 7.8),
+        dot(x + w * 1.77, y + 1, x + w * 2.1, b - 2, 7.9),
+        dot(r - 16, y, r, b - 2, 8.3),
+    )
+
+
+def altar(x=4, r=41, cloth=False):
+    c = (x + r) / 2 + 0.5
+    return ink(
+        dot(x + 10, 7, c + 5, 19, 7.8),
+        path(
+            f"{x} 29 L{r - 10} 28 L{r - 7} 26.6 L{r} 31 Q{c + 12} 49 {x} 68 Q{x - 2.45} 68.9 {x - 0.8} 66 Q{c + 1} 45 {r - 11} 34.3 L{x + 4} 35 Q{x + 1} 35 {x} 29"
+        ),
+        v(c, 46, 95, 7.5, 0.1),
+        dot(c + 1, 50, r - 1, 65, 7),
+        p(r, 44, c + 10, 54, 6.4, 0.04) if cloth else "",
+    )
+
+
+def white(x, y, r, b, w=7.4, t=6):
+    return ink(
+        p((x + r) / 2 - 3, y + 2, (x + r) / 2 - 12, y + 17, 7.7, 0.035),
+        frame(x, y + 15, r, b, ((y + 15 + b - t) / 2,), w, t, 0.95),
+    )
+
+
+def power(x, y, r, b, w=7.9):
+    c = x + (r - x) * 0.4
+    return ink(
+        bent(x, y + (b - y) * 0.27, r - 4, b, w, 6.35, 16, -3),
+        sweep(c, y, x - 2, b - 0.65, w + 0.25),
+    )
+
+
+def missing(x=40, y=5, r=95, b=95):
+    """欠."""
+    c = (x + r) / 2
+    return ink(
+        p(x + 18, y + 1, x - 1, y + 40, 8, 0.11),
+        path(
+            f"{x + 13} {y + 18} L{r - 10} {y + 17.5} L{r - 7} {y + 16} L{r} {y + 21} L{r - 13} {y + 40} Q{r - 16} {y + 41} {r - 15} {y + 38} L{r - 11} {y + 24} L{x + 11} {y + 24.5}"
+        ),
+        p(c, y + 30, x - 6, b, 8.35, 0.201),
+        n(c - 1, y + 42, r + 1, b - 2, 8.3, 0.18),
+    )
+
+
+def piece(x=4, r=41):
+    return ink(
+        sweep(x + 10, 10, x - 1, 94, 7.5),
+        v(r - 8, 6, 33, 7.45, 0, "flat"),
+        h(x + 9, 30, r + 3, 6),
+        turn(x + 10, 51, r - 9, 61, 7.4, 6, 0, True),
+        v(r - 9, 56, 95, 7.55),
+    )
+
+
+def blue(x=5, y=5, r=44, b=95):
+    c = (x + r) / 2
+    return ink(
+        h(x + 2, y + 8, r - 1, 5.6),
+        v(c, y, b - 57, 7, 0, "flat"),
+        h(x + 4, y + 20, r - 3, 5.4),
+        h(x, y + 32, r + 1, 5.9),
+        sweep(x + 9, b - 45, x + 2, b, 6.9),
+        gate(x + 9, b - 44, r - 6, b, 6.8, 5.25, 12),
+        rail(x + 8, b - 31, r - 6, 5.2),
+        rail(x + 8, b - 18, r - 6, 5.3),
+    )
+
+
+def fei(x=35, y=6, r=96, b=95):
+    """非."""
+    m = (x + r) / 2
+    return ink(
+        v(m - 8, y, b, 7.25),
+        v(m + 8, y, b, 7.25),
+        *(h(x, z, m - 5, 6) for z in (y + 15, y + 36, y + 57)),
+        *(h(m + 7, z, r, 6) for z in (y + 14, y + 35, y + 56)),
+    )
+
+
+def straight(x=31, y=5, r=95, b=91):
+    m = (x + r) / 2
+    return ink(
+        h(x + 3, y + 11, r - 4, 6),
+        v(m, y, y + 29, 7.65, 0, "flat"),
+        v(x + 13, y + 27, b - 2, 7.05, 0.25, "flat"),
+        turn(x + 13, y + 28, r - 13, b - 2, 7.3, 5.45, -0.25, True),
+        *(
+            rail(x + 13, y + 28 + (b - y - 34.5) * i / 4, r - 13, 5.2)
+            for i in (1, 2, 3)
+        ),
+        h(x, b - 6, r, 6.35),
+    )
+
+
+def double_step():
+    return ink(
+        p(30, 7, 5, 33, 7.9, 0.095), p(31, 31, 3, 65, 7.8, 0.08), v(19, 49, 95, 7.65, 0)
+    )
+
+
+def arch(x, y, r, b):
+    """内."""
+    m = (x + r) / 2
+    return ink(
+        v(x, y, b, 7.65, 0.35, "cut"),
+        gate(x, y + 1, r, b, 7.75, 6.1, 15),
+        v(m, y - 16, y + 4, 7.9, 0, "flat"),
+        p(m, y + 4, x + 8, b - 16, 8, 0.155),
+        dot(m - 3, y + 17, r - 11, b - 19, 8),
+    )
+
+
+def combined(x=35, y=6, r=95, b=92):
+    c = (x + r) / 2
+    return ink(
+        head(x, y, r, b - 49, 8),
+        h(c - 17, b - 51, c + 17, 5.95),
+        frame(x + 9, b - 36, r - 9, b, w=7.3, t=6.15, inset=0.8),
+    )
+
+
+def rebel(x=37, r=95):
+    """反."""
+    return ink(
+        flat_fall(r - 10, 11, x + 10, 22, 7.8),
+        sweep(x + 12, 20, x - 5, 94, 7.95),
+        fork(x + 11, 37, r - 7, 95, 8.45),
+    )
+
+
+def mo(x=36, y=6, r=95, b=94):
+    """莫."""
+    c = (x + r) / 2
+    return ink(
+        grass(x, y, r, y + 20),
+        frame(x + 8, y + 24, r - 8, y + 51, (y + 34.7,), 6.95, 5.45, 0.65, 2),
+        h(x - 2, b - 29, r, 6.05),
+        p(c, b - 38, x - 5, b, 7.85, 0.199),
+        n(c + 1, b - 24, r + 1, b - 2, 7.95, 0.08),
+    )
+
+
+def ear(x=5, y=12, r=48, b=95):
+    return ink(
+        h(x, y, r + 2, 6),
+        stem(x + 10, y + 4, b - 20, 6.9),
+        v(r - 7, y + 3, b, 7.25),
+        rail(x + 10, y + 18, r - 7, 5.65),
+        rail(x + 10, y + 35, r - 7, 5.65),
+        rise(x - 1, b - 15, r + 1, b - 28, 7.15),
+    )
+
+
+def sell(x=38, y=5, r=94, b=94):
+    """卖."""
+    m = (x + r) / 2
+    return ink(
+        v(m, y, y + 26, 7.45, 0, "flat"),
+        h(x + 7, y + 9, r - 7, 5.85),
+        path(
+            f"{x + 1} {y + 24} L{r - 8} {y + 23} L{r - 5} {y + 22} L{r + 1} {y + 27} L{r - 11} {y + 40} Q{r - 14} {y + 41.5} {r - 13} {y + 39} L{r - 9} {y + 29} L{x + 5} {y + 30} Q{x + 2} {y + 30} {x + 1} {y + 24}"
+        ),
+        dot(x + 12, y + 33, x + 24, y + 41, 6.55),
+        dot(x + 4, y + 44, x + 18, y + 52, 6.55),
+        h(x, b - 31, r, 6),
+        sweep(m + 6, y + 34, x - 7, b, 7.45),
+        dot(m + 4.6, b - 21, r - 3, b - 3, 7.85),
+    )
+
+
+def upturn(x, y, r, b, w=7.45):
+    """竖提."""
+    a = w / 2
+    return path(
+        f"{x - a} {y + 1} Q{x - a - 0.2} {y - 0.7} {x - a + 1.8} {y - 0.2} L{x + a} {y + 1.6} L{x + a} {b - 12} L{r - 1} {b - 21} Q{r + 1.9} {b - 22} {r + 0.2} {b - 19.45} L{x + 1} {b - 0.6} Q{x - 0.6} {b + 1} {x - 7.6} {b - 6} L{x - a} {b - 9}"
+    )
+
+
+def compare(x=37, y=5, r=94, b=44):
+    m = (x + r) / 2
+    return ink(
+        v(x + 6, y, b - 5, 7, 0, "flat"),
+        h(x + 6, y + 12, m - 4, 5.7),
+        rise(x + 1, b, m - 2, b - 12, 7.35),
+        flat_fall(r - 4, y + 12, m + 4, b - 17, 7.25),
+        lift(m + 4, y, r, b - 2, 7.15, 9.1),
+    )
+
+
+def month(x, y, r, b, w=7.5, t=5.85):
+    return ink(
+        sweep(x + 9, y, x - 1, b, w),
+        gate(x + 9, y + 1, r - 5, b, w, t, 15),
+        *(rail(x + 9, y + 1 + (b - y - 4) * q, r - 5, t - 0.2) for q in (0.305, 0.6)),
+    )
+
+
+def yellow(x=36, y=5, r=96, b=94):
+    c = (x + r) / 2
+    return ink(
+        h(x + 4, y + 9, r - 4, 5.75),
+        v(c - 11, y, y + 29, 7.1, 0.1, "flat"),
+        v(c + 11, y, y + 28, 7.1, -0.4, "flat"),
+        h(x, y + 25, r, 6),
+        frame(x + 9, y + 39, r - 9, b - 22, (y + 50,), 6.85, 5.35, 0.55, 1.9),
+        stem(c, y + 28, b - 24, 6.65),
+        p(c - 8, b - 15, x, b, 7.6, 0.065),
+        dot(c + 5, b - 16, r - 4, b - 2, 7.45),
+    )
+
+
+def long(x=7, y=6, r=94, b=94):
+    c = x + (r - x) * 0.305
+    return ink(
+        upturn(c, y, c + 24, b, 8.1),
+        p(r - 15, y + 7, c + 10, y + 32, 8.55, 0.09),
+        h(x, y + 39, r - 1, 6.85),
+        n(c + 14, y + 44, r, b - 2, 8.8, 0.118),
+    )
+
+
+def open_bottom(x, y, r, b, w=7.45, t=6.05, tail=15):
+    """Bottom of 而."""
+    c = (x + r) / 2
+    return ink(
+        v(x, y, b, w, 0.25, "cut"),
+        gate(x, y + 1, r, b, w, t, tail),
+        v(x + (c - x) * 0.67, y + 4, b - 5, w - 0.45, 0.2, "cut"),
+        v(c + (r - c) * 0.31, y + 4, b - 6, w - 0.4, 0.2, "cut"),
+    )
