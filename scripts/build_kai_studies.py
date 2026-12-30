@@ -330,12 +330,19 @@ class Brush:
 
 
 def build(style):
-    name = f"Luo Study {style + 1}"
+    write_study(
+        f"Luo Study {style + 1}",
+        OUT / f"study-{style + 1}.ttf",
+        {c: Brush(style).character(c) for c in CHARS},
+    )
+
+
+def write_study(name, path, drawings):
     fb = FontBuilder(1000, isTTF=True)
-    cmap = {ord(c): f"uni{ord(c):04X}" for c in CHARS}
+    cmap = {ord(c): f"uni{ord(c):04X}" for c in drawings}
     glyphs = {".notdef": TTGlyphPen(None).glyph()}
-    for c in CHARS:
-        glyphs[cmap[ord(c)]] = Brush(style).character(c)
+    for c, glyph in drawings.items():
+        glyphs[cmap[ord(c)]] = glyph
     fb.setupGlyphOrder(list(glyphs))
     fb.setupCharacterMap(cmap)
     fb.setupGlyf(glyphs)
@@ -351,7 +358,7 @@ def build(style):
     )
     fb.setupOS2(sTypoAscender=900, sTypoDescender=-100, usWinAscent=900, usWinDescent=100)
     fb.setupPost()
-    fb.save(OUT / f"study-{style + 1}.ttf")
+    fb.save(path)
 
 
 if __name__ == "__main__":
