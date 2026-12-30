@@ -14,6 +14,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 from kai_common import COMMON
 from kai_details import DETAILS
+from kai_labels import LABELS
 from kai_marks import MARKS
 from kai_reading import READING
 from kai_sections import SECTIONS
@@ -242,6 +243,7 @@ extend(MARKS)
 extend(COMMON)
 extend(READING)
 extend(DETAILS)
+extend(LABELS)
 
 
 def settle(glyph):
