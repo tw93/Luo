@@ -2,11 +2,13 @@
 
 import argparse
 import re
+from collections import defaultdict
 from pathlib import Path
 
 from build_kai_copy import ALL, period
 from build_kai_five import draw
 from build_kai_studies import OUT, write_study
+from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
@@ -273,6 +275,50 @@ def settle(glyph):
                     coords[i] = point
 
 
+def fit_han_pairs(font):
+    """Kern adjacent Han only. Keep the base grid, punctuation and line edges."""
+    left, right = defaultdict(list), defaultdict(list)
+    for cp, name in font.getBestCmap().items():
+        if 0x3400 <= cp <= 0x9FFF:
+            glyph = font["glyf"][name]
+            advance = font["hmtx"][name][0]
+            # Round down so even the widest member can use its class adjustment.
+            # Mixed proofs can contain overhangs. Leave those sides unkerned.
+            if glyph.xMin >= 0:
+                left[glyph.xMin // 10 * 10].append(name)
+            if glyph.xMax <= advance:
+                right[(advance - glyph.xMax) // 10 * 10].append(name)
+
+    rules = []
+    for r in sorted(right):
+        for l in sorted(left):
+            gap = r + l
+            # In the 1000-unit study leave 50 units clear when tightening.
+            trim = min(75, round(gap * 0.38), gap - 50)
+            if trim > 0:
+                rules.append(f"pos @R{r} @L{l} -{trim};")
+    if not rules:
+        return
+    classes = [
+        f"@{side}{key} = [{' '.join(names)}];"
+        for side, groups in (("L", left), ("R", right))
+        for key, names in sorted(groups.items())
+    ]
+    addOpenTypeFeaturesFromString(
+        font,
+        "\n".join(
+            [
+                "languagesystem DFLT dflt;",
+                "languagesystem hani dflt;",
+                *classes,
+                "feature kern {",
+                *rules,
+                "} kern;",
+            ]
+        ),
+    )
+
+
 def build(text=None, out=OUT):
     originals = ALL | EXTRA
     available = originals.keys() | {"。"}
@@ -316,6 +362,7 @@ def build(text=None, out=OUT):
     path = out / "home.ttf"
     write_study("Luo Home B", path, drawings)
     proof = TTFont(path)
+    fit_han_pairs(proof)
     names = {
         0: "Copyright (c) 2026, the Luo project authors.",
         13: "This Font Software is licensed under the SIL Open Font License, Version 1.1.",

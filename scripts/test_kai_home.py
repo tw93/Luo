@@ -15,6 +15,48 @@ def outline(font, ch):
     return font["glyf"][glyph].compile(font["glyf"]), font["hmtx"][glyph]
 
 
+def check_spacing(font, web):
+    assert "GPOS" in font and font.getTableData("GPOS") == web.getTableData("GPOS")
+    gpos = font["GPOS"].table
+    (feature,) = gpos.FeatureList.FeatureRecord
+    assert feature.FeatureTag == "kern"
+    (index,) = feature.Feature.LookupListIndex
+    lookup = gpos.LookupList.Lookup[index]
+    (pairs,) = lookup.SubTable
+    assert lookup.LookupType == 2 and pairs.Format == 2
+    cmap = font.getBestCmap()
+    han = {name for cp, name in cmap.items() if 0x3400 <= cp <= 0x9FFF}
+    assert set(pairs.Coverage.glyphs) <= han
+    assert set(pairs.ClassDef2.classDefs) <= han
+
+    def shift(first, second):
+        cell = pairs.Class1Record[first].Class2Record[second].Value1
+        return cell.XAdvance if cell else 0
+
+    def adjustment(a, b):
+        return shift(
+            pairs.ClassDef1.classDefs.get(cmap[ord(a)], 0),
+            pairs.ClassDef2.classDefs.get(cmap[ord(b)], 0),
+        )
+
+    # Class zero on the right also matches punctuation and missing glyphs.
+    assert all(shift(i, 0) == 0 for i in range(pairs.Class1Count))
+    assert adjustment("自", "己") < adjustment("每", "天") < adjustment("天", "都") == 0
+    # Check the closest possible ink for every class pair, even in unseen copy.
+    right, left = {}, {}
+    for name in pairs.Coverage.glyphs:
+        i = pairs.ClassDef1.classDefs.get(name, 0)
+        bearing = font["hmtx"][name][0] - font["glyf"][name].xMax
+        right[i] = min(right.get(i, bearing), bearing)
+    for name, j in pairs.ClassDef2.classDefs.items():
+        bearing = font["glyf"][name].xMin
+        left[j] = min(left.get(j, bearing), bearing)
+    for i, r in right.items():
+        for j, l in left.items():
+            delta = shift(i, j)
+            assert -75 <= delta <= 0 and (delta == 0 or l + r + delta >= 50)
+
+
 def check(directory):
     path = directory / "home.ttf"
     font = TTFont(path, checkChecksums=2)
@@ -27,6 +69,7 @@ def check(directory):
         == expected
     )
     assert font["head"].unitsPerEm == 1000
+    check_spacing(font, web)
     faces = [ImageFont.truetype(path, size) for size in (12, 14, 16, 24, 48, 96)]
     glyphs = font.getGlyphSet()
     for cp, name in font.getBestCmap().items():
