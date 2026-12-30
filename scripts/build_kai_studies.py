@@ -346,7 +346,17 @@ def write_study(name, path, drawings):
     fb.setupGlyphOrder(list(glyphs))
     fb.setupCharacterMap(cmap)
     fb.setupGlyf(glyphs)
-    fb.setupHorizontalMetrics({k: (1000, getattr(g, "xMin", 0)) for k, g in glyphs.items()})
+    metrics = {".notdef": (1000, 0)}
+    for codepoint, glyph_name in cmap.items():
+        glyph = glyphs[glyph_name]
+        advance = 1000
+        if chr(codepoint) in "、，。":
+            # Match the default fit_punctuation_width spacing in build.py.
+            advance = 750
+            glyph.coordinates.translate((120 - glyph.xMin, 0))
+            glyph.recalcBounds(fb.font["glyf"])
+        metrics[glyph_name] = (advance, glyph.xMin)
+    fb.setupHorizontalMetrics(metrics)
     fb.setupHorizontalHeader(ascent=900, descent=-100)
     fb.setupNameTable(
         {
