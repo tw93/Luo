@@ -5,7 +5,7 @@
   <title>Luo 落文：取魏晋小楷骨法的长文排版字</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/styles/luo.css?v=0.4.12-9a4e0f10">
+  <link rel="stylesheet" href="assets/styles/luo.css?v=0.4.12-5e603573">
   <meta name="description" content="落文取意卫夫人《笔阵图》，横轻竖重，端正含蓄，专为中文长篇阅读与纸面排版而生。">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Luo 落文">
@@ -23,134 +23,167 @@
     .page {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 88px 64px 120px;
+      padding: 72px 64px 112px;
     }
 
     /* ─── Hero ─── */
     .hero {
-      padding-bottom: 40px;
+      padding-bottom: 42px;
       border-bottom: 1px solid var(--border-soft);
       margin-bottom: 64px;
     }
     .eyebrow {
-      font-family: var(--latin-ui);
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 400;
       color: var(--stone);
-      margin: 0 0 28px;
+      margin: 0 0 32px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+    .eyebrow-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.01em;
+    }
+    .hero-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
     }
     .eyebrow a {
       color: var(--stone);
-      display: flex;
+      display: inline-flex;
       align-items: center;
       text-decoration: none;
       transition: color 0.15s;
     }
-    .eyebrow a:hover { color: var(--dark-warm); }
-    .hero-links {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      position: relative;
-      top: -1px;
-    }
+    .eyebrow a:hover { color: var(--near-black); }
     .hero-links .proof-nav {
-      font-family: var(--serif);
-      font-size: 15px;
+      font-family: var(--sans);
+      font-size: 14px;
       color: var(--brand);
-      letter-spacing: 0.04em;
-      text-transform: none;
-      transform: translateY(1px);
+      letter-spacing: 0.02em;
+    }
+    .hero-links .proof-nav:hover {
+      color: var(--brand-light);
+    }
+    .hero-links .icon-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding-left: 14px;
+      border-left: 1px solid var(--border);
     }
     .hero h1 {
       font-family: var(--display);
       font-weight: 400;
-      font-size: 104px;
-      line-height: 1.05;
-      letter-spacing: 0;
-      margin: 0 0 14px;
+      font-size: 98px;
+      line-height: 1.06;
+      letter-spacing: -0.01em;
+      margin: 0 0 18px;
+      color: var(--near-black);
     }
     .hero h1 .cn {
       display: inline-block;
-      margin-left: 16px;
-      letter-spacing: 0;
+      margin-left: 20px;
+      letter-spacing: 0.03em;
       color: var(--brand);
     }
     .hero .tagline {
       font-family: var(--serif);
       font-weight: 400;
-      font-size: 21px;
-      line-height: 1.35;
-      letter-spacing: 0.4px;
+      font-size: 20px;
+      line-height: 1.5;
+      letter-spacing: 0.025em;
       color: var(--olive);
       margin: 0;
     }
     .hero-tokens {
       display: flex;
-      gap: 18px;
+      gap: 10px 26px;
       flex-wrap: wrap;
-      margin-top: 18px;
+      margin-top: 22px;
     }
-    .hero-tokens a,
     .hero-tokens span {
-      display: flex;
-      align-items: center;
-      gap: 4px;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
       font-size: 14px;
       color: var(--stone);
-      font-family: var(--latin-ui);
-      letter-spacing: 0;
-      text-decoration: none;
+      font-family: var(--sans);
+      letter-spacing: 0.01em;
+      font-variant-numeric: tabular-nums;
     }
     .hero-tokens b {
       color: var(--near-black);
       font-weight: 500;
     }
-    .hero-tokens a {
-      color: var(--brand);
-    }
-    .hero-tokens a:hover {
-      text-decoration: underline;
-      text-underline-offset: 4px;
-    }
 
-/* ─── Section ─── */
+    /* ─── Section ─── */
     section { margin-bottom: 72px; }
-    .section-head { margin-bottom: 24px; }
+    .section-head { margin-bottom: 26px; }
     .section-title {
       font-family: var(--display);
       font-weight: 400;
-      font-size: 34px;
-      line-height: 1.2;
+      font-size: 32px;
+      line-height: 1.24;
       color: var(--near-black);
       margin: 0;
-      letter-spacing: 1.2px;
+      letter-spacing: 0.04em;
     }
     .section-lede {
       font-family: var(--serif);
       font-weight: 400;
-      font-size: 17px;
-      line-height: 1.55;
-      letter-spacing: 0.4px;
+      font-size: 16.5px;
+      line-height: 1.65;
+      letter-spacing: 0.02em;
       color: var(--olive);
-      margin: 14px 0 0;
+      margin: 10px 0 0;
+      max-width: 880px;
     }
 
-    /* ─── Glyph showcase ─── */
-    .glyph-display {
+    /* ─── Rules list ─── */
+    .rules {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+      border-top: 1px solid var(--border-soft);
+    }
+    .rules li {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr);
+      gap: 10px;
+      padding: 20px 28px 20px 0;
+      border-bottom: 1px solid var(--border-soft);
+      align-items: baseline;
+    }
+    .rules li:nth-child(odd) {
+      padding-right: 36px;
+      border-right: 1px solid var(--border-soft);
+    }
+    .rules li:nth-child(even) {
+      padding-left: 36px;
+      padding-right: 0;
+    }
+    .rules .n {
       font-family: var(--display);
-      font-size: 50px;
-      line-height: 1.18;
-      letter-spacing: 0.045em;
-      margin: 0;
-      color: var(--near-black);
       font-weight: 400;
-      white-space: nowrap;
+      font-size: 22px;
+      color: var(--brand);
+      line-height: 1;
+    }
+    .rules p {
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 1.6;
+      letter-spacing: 0.02em;
+      color: var(--dark-warm);
     }
 
     /* ─── Type scale rows ─── */
@@ -161,82 +194,78 @@
     }
     .type-row {
       display: grid;
-      grid-template-columns: 140px 1fr;
-      column-gap: 36px;
+      grid-template-columns: 92px minmax(0, 1fr);
+      column-gap: 24px;
       border-bottom: 1px solid var(--border-soft);
+      align-items: baseline;
+      padding: 22px 0;
+    }
+    .type-row--center {
       align-items: center;
     }
-    .type-row > * {
-      padding: 24px 34px;
-      min-width: 0;
-    }
-    .type-row { container-type: inline-size; }
-    /* Keep the reading sample at its intended size when the cell narrows. */
-    .glyph-display.body-sample {
-      font-size: 19px;
-      line-height: 1.7;
-      letter-spacing: 0.4px;
-      white-space: normal;
-    }
     .type-label {
-      font-family: var(--latin-ui);
-      font-size: 15px;
+      font-family: var(--sans);
+      font-size: 13.5px;
       font-weight: 400;
       color: var(--stone);
       letter-spacing: 0.01em;
-      line-height: 1.3;
-      padding-left: 0;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
-
-    .latin-sample {
-      font-family: var(--latin);
-      font-size: 23px;
-      letter-spacing: 0.08em;
-      line-height: 1.6;
+    .type-label .size-tag {
+      color: var(--muted);
+      opacity: 0.78;
+      margin-left: 6px;
+      font-size: 12.5px;
+    }
+    .glyph-display {
+      font-family: var(--display);
+      font-size: 50px;
+      line-height: 1.22;
+      letter-spacing: 0.045em;
+      margin: 0;
+      color: var(--near-black);
+      font-weight: 400;
+      min-width: 0;
+    }
+    .glyph-display.body-sample {
+      font-size: 18px;
+      line-height: 1.8;
+      letter-spacing: 0.02em;
+      color: var(--dark-warm);
+      max-width: 720px;
+    }
+    .latin-pairing {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .latin-line {
+      margin: 0;
+      color: var(--near-black);
+      line-height: 1.55;
       overflow-wrap: anywhere;
     }
-
-    /* ─── Paper reading sample ─── */
-    .paper-preview {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 22px;
-      align-items: start;
-      padding-top: 8px;
-    }
-    .paper-sheet {
-      width: 100%;
-      background: #fffdf8;
-      border: 1px solid var(--border);
-      padding: 40px 37px;
-    }
-    .paper-title {
-      font-family: var(--display);
-      font-size: 22px;
-      font-weight: 400;
-      margin: 0 0 6px;
-      color: var(--near-black);
-      letter-spacing: 0.08em;
-    }
-    .paper-byline {
+    .latin-line.serif-pair {
       font-family: var(--serif);
-      font-size: 13px;
-      color: var(--stone);
-      margin: 0 0 18px;
-      letter-spacing: 0.06em;
+      font-size: 21px;
+      letter-spacing: 0.005em;
     }
-    .paper-body {
-      font-family: var(--serif);
-      font-size: 15px;
-      line-height: 1.75;
+    .latin-line.sans-pair {
+      font-family: var(--sans);
+      font-size: 15.5px;
       color: var(--dark-warm);
-      letter-spacing: 0.028em;
+      letter-spacing: 0.005em;
     }
-    .paper-body p {
-      margin: 0 0 0.72em;
-      text-align: justify;
+    .latin-line.charset {
+      font-family: var(--latin);
+      font-size: 15px;
+      color: var(--stone);
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
     }
-    .paper-body p:last-child { margin-bottom: 0; }
 
     /* ─── Glyph grid (田字格) ─── */
     .glyph-grid {
@@ -245,7 +274,7 @@
       gap: 1px;
       background-color: var(--border-soft);
       border: 1px solid var(--border-soft);
-      border-radius: 8px;
+      border-radius: 6px;
       overflow: hidden;
       margin-top: 8px;
     }
@@ -255,151 +284,150 @@
       align-items: center;
       justify-content: center;
       font-family: var(--display);
-      font-size: 50px;
+      font-size: clamp(32px, 3.8vw, 46px);
       line-height: 1;
       color: var(--near-black);
       background-color: #fffdf8;
       background-image:
-        linear-gradient(to right, transparent calc(50% - .5px), rgba(27,54,93,.22) calc(50% - .5px), rgba(27,54,93,.22) calc(50% + .5px), transparent calc(50% + .5px)),
-        linear-gradient(to bottom, transparent calc(50% - .5px), rgba(27,54,93,.22) calc(50% - .5px), rgba(27,54,93,.22) calc(50% + .5px), transparent calc(50% + .5px)),
-        linear-gradient(45deg, transparent calc(50% - .5px), rgba(27,54,93,.1) calc(50% - .5px), rgba(27,54,93,.1) calc(50% + .5px), transparent calc(50% + .5px)),
-        linear-gradient(-45deg, transparent calc(50% - .5px), rgba(27,54,93,.1) calc(50% - .5px), rgba(27,54,93,.1) calc(50% + .5px), transparent calc(50% + .5px));
+        linear-gradient(to right, transparent calc(50% - .5px), rgba(27,54,93,.09) calc(50% - .5px), rgba(27,54,93,.09) calc(50% + .5px), transparent calc(50% + .5px)),
+        linear-gradient(to bottom, transparent calc(50% - .5px), rgba(27,54,93,.09) calc(50% - .5px), rgba(27,54,93,.09) calc(50% + .5px), transparent calc(50% + .5px)),
+        linear-gradient(45deg, transparent calc(50% - .5px), rgba(27,54,93,.045) calc(50% - .5px), rgba(27,54,93,.045) calc(50% + .5px), transparent calc(50% + .5px)),
+        linear-gradient(-45deg, transparent calc(50% - .5px), rgba(27,54,93,.045) calc(50% - .5px), rgba(27,54,93,.045) calc(50% + .5px), transparent calc(50% + .5px));
     }
 
-    .coverage-card {
+    /* ─── Paper reading sample ─── */
+    .paper-preview {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 0;
-      margin: 18px 0 0;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      align-items: stretch;
+      padding-top: 6px;
+    }
+    .paper-sheet {
+      width: 100%;
+      background: #fffdf8;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      background: var(--ivory);
+      border-radius: 4px;
+      padding: 40px 38px 36px;
+      display: flex;
+      flex-direction: column;
     }
-    .coverage-card div {
-      padding: 16px 18px;
-      border-right: 1px solid var(--border);
-    }
-    .coverage-card div:last-child { border-right: none; }
-    .coverage-card b {
-      display: block;
-      font-family: var(--number);
-      font-size: 22px;
+    .paper-title {
+      font-family: var(--display);
+      font-size: 21px;
       font-weight: 400;
-      line-height: 1.2;
-      color: var(--brand);
-      margin-bottom: 4px;
+      margin: 0 0 6px;
+      color: var(--near-black);
+      letter-spacing: 0.08em;
     }
-    .coverage-card span {
-      font-family: var(--latin-ui);
+    .paper-byline {
+      font-family: var(--serif);
       font-size: 13px;
       color: var(--stone);
+      margin: 0 0 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-soft);
+      letter-spacing: 0.04em;
+    }
+    .paper-body {
+      font-family: var(--serif);
+      font-size: 15.5px;
+      line-height: 1.84;
+      color: var(--dark-warm);
+      letter-spacing: 0.02em;
+      font-kerning: normal;
+      hanging-punctuation: allow-end;
+      flex: 1;
+    }
+    .paper-body p {
+      margin: 0 0 0.72em;
+      text-align: justify;
+      text-indent: 2em;
+      line-break: strict;
+    }
+    .paper-body p:last-child { margin-bottom: 0; }
+    .paper-folio {
+      margin-top: 22px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--sans);
+      font-size: 12px;
+      color: var(--stone);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
     }
 
+    /* ─── Component calibration ─── */
     .parts-grid {
       display: grid;
       border-top: 1px solid var(--border-soft);
     }
     .part-row {
       display: grid;
-      grid-template-columns: 88px minmax(0, 1fr) max-content;
-      gap: 34px;
+      grid-template-columns: 64px minmax(0, 1fr) 316px;
+      gap: 28px;
       align-items: center;
-      padding: 24px 0;
+      padding: 22px 0;
       border-bottom: 1px solid var(--border-soft);
     }
     .part-name {
-      font-family: var(--latin-ui);
-      font-size: 13px;
-      font-weight: 600;
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 500;
       color: var(--brand);
       letter-spacing: 0.04em;
-      text-transform: uppercase;
+      white-space: nowrap;
     }
     .part-sample {
       font-family: var(--display);
-      font-size: 34px;
+      font-size: 32px;
       line-height: 1.35;
       color: var(--near-black);
-      white-space: normal;
-      letter-spacing: 0.11em;
+      letter-spacing: 0.12em;
       min-width: 0;
     }
     .part-note {
       margin: 0;
-      font-size: 15px;
-      color: var(--dark-warm);
-      line-height: 1.65;
-      letter-spacing: 0.4px;
-      white-space: nowrap;
-    }
-    @media (max-width: 940px) {
-      .part-row { grid-template-columns: 1fr; gap: 8px; }
-      .part-sample { white-space: normal; }
-      .part-note { white-space: normal; }
-    }
-    /* ─── Rules list ─── */
-    .rules {
-      list-style: none;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0;
-      border-top: 1px solid var(--border-soft);
-    }
-    .rules li {
-      display: grid;
-      grid-template-columns: 34px 1fr;
-      gap: 6px;
-      padding: 18px 24px 18px 0;
-      border-bottom: 1px solid var(--border-soft);
-      align-items: center;
-    }
-    .rules li:nth-child(odd) { padding-right: 32px; border-right: 1px solid var(--border-soft); }
-    .rules li:nth-child(even) { padding-left: 32px; }
-    .rules .n {
       font-family: var(--serif);
-      font-weight: 400;
-      font-size: 22px;
-      color: var(--brand);
-      line-height: 1;
-    }
-    .rules p {
-      margin: 0;
-      font-size: 15px;
-      line-height: 1.5;
-      letter-spacing: 0.4px;
+      font-size: 14.5px;
       color: var(--dark-warm);
+      line-height: 1.6;
+      letter-spacing: 0.015em;
     }
 
     .ref-link {
       color: var(--brand);
       font-size: inherit;
       text-decoration: none;
+      border-bottom: 1px solid rgba(27, 54, 93, 0.35);
+      padding-bottom: 1px;
       transition: opacity 0.15s;
     }
-    .ref-link:hover { opacity: 0.7; }
+    .ref-link:hover { opacity: 0.72; }
     .proof-link {
       color: var(--brand);
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 4px;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(27, 54, 93, 0.35);
+      padding-bottom: 1px;
+      transition: opacity 0.15s;
     }
-    .proof-link:hover {
-      opacity: 0.7;
-    }
+    .proof-link:hover { opacity: 0.72; }
 
     /* ─── Install ─── */
     pre.code {
       background: var(--ivory);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 18px 22px;
+      padding: 20px 24px;
       font-family: var(--mono);
-      font-size: 13.5px;
-      line-height: 1.55;
+      font-size: 13px;
+      line-height: 1.65;
       font-variant-numeric: tabular-nums;
       color: var(--near-black);
       overflow-x: auto;
+      letter-spacing: 0;
     }
     pre.code .c { color: var(--stone); }
     pre.code .k { color: var(--brand); }
@@ -407,7 +435,7 @@
     /* ─── Footer ─── */
     .footer {
       margin-top: 56px;
-      padding-top: 40px;
+      padding-top: 36px;
       border-top: 1px solid var(--border-soft);
       display: flex;
       justify-content: space-between;
@@ -420,93 +448,120 @@
       align-items: center;
     }
     .footer .wm-name {
-      font-family: var(--serif);
+      font-family: var(--display);
       font-weight: 400;
-      font-size: 30px;
+      font-size: 26px;
       color: var(--near-black);
       margin: 0;
-      line-height: 1;
+      line-height: 1.1;
+      letter-spacing: 0.02em;
     }
     .footer .wm-sub {
-      font-family: var(--latin-ui);
-      font-size: 14px;
+      font-family: var(--sans);
+      font-size: 13.5px;
       color: var(--olive);
-      margin: 4px 0 0;
+      margin: 5px 0 0;
+      letter-spacing: 0.01em;
     }
     .footer .colophon {
-      font-family: var(--latin-ui);
-      font-size: 13px;
+      font-family: var(--sans);
+      font-size: 13.5px;
       color: var(--stone);
-      line-height: 1.6;
-      max-width: 460px;
+      line-height: 1.65;
+      max-width: 480px;
       text-align: right;
     }
+    .footer .colophon-links {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      align-items: center;
+    }
     .footer .colophon-note {
-      margin-top: 8px;
+      margin-top: 6px;
       color: var(--olive);
       font-family: var(--serif);
-      letter-spacing: 0.2px;
+      font-size: 13.5px;
+      letter-spacing: 0.015em;
     }
     .footer a { color: var(--brand); text-decoration: none; }
-    .footer a:hover { text-decoration: underline; }
+    .footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
     /* ─── Responsive ─── */
+    @media (max-width: 960px) {
+      .part-row {
+        grid-template-columns: 60px minmax(0, 1fr);
+        row-gap: 8px;
+      }
+      .part-note {
+        grid-column: 2;
+      }
+    }
     @media (max-width: 860px) {
-      .page { padding: 56px 28px 88px; }
-      .eyebrow { align-items: flex-start; flex-direction: column; gap: 8px; }
-      .hero h1 { font-size: 64px; }
+      .page { padding: 48px 28px 84px; }
+      .eyebrow {
+        flex-wrap: wrap;
+        gap: 10px 16px;
+        margin-bottom: 24px;
+      }
+      .hero h1 { font-size: 62px; }
+      .hero h1 .cn { margin-left: 14px; }
       .hero .tagline { font-size: 18px; }
       .glyph-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-      .part-row { grid-template-columns: 1fr; gap: 8px; }
-      .part-sample { white-space: normal; }
-      .type-row { grid-template-columns: 1fr; }
-      .type-row > * { padding: 16px 0; }
-      .type-label { padding-bottom: 0; border-bottom: none; }
+      .type-row {
+        grid-template-columns: 1fr;
+        row-gap: 8px;
+        padding: 18px 0;
+      }
       .rules { grid-template-columns: 1fr; }
       .rules li:nth-child(odd) { border-right: none; padding-right: 0; }
       .rules li:nth-child(even) { padding-left: 0; }
       .paper-preview { grid-template-columns: 1fr; }
-      .paper-sheet { width: min(100%, 560px); justify-self: center; padding: 40px 37px; }
-      .footer { flex-direction: column; align-items: flex-start; gap: 24px; }
+      .paper-sheet { width: min(100%, 600px); justify-self: center; padding: 36px 32px 30px; }
+      .footer { flex-direction: column; align-items: flex-start; gap: 22px; }
       .footer .colophon { text-align: left; max-width: 100%; }
-      .footer .wm-name { font-size: 22px; }
+      .footer .colophon-links { justify-content: flex-start; }
     }
     @media (max-width: 520px) {
-      .page { padding: 48px 22px 76px; }
-      .hero h1 { font-size: 48px; }
-      .hero h1 .cn { margin-left: 8px; }
-      .hero .tagline { font-size: 17px; line-height: 1.5; }
-      .hero-tokens a,
+      .page { padding: 38px 20px 72px; }
+      .eyebrow {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .hero-links { gap: 14px; }
+      .hero-links .icon-group { padding-left: 12px; gap: 10px; }
+      .hero h1 { font-size: 46px; }
+      .hero h1 .cn { margin-left: 10px; }
+      .hero .tagline { font-size: 16.5px; line-height: 1.55; }
+      .hero-tokens {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 14px;
+      }
       .hero-tokens span { font-size: 13px; }
-      section { margin-bottom: 64px; }
-      .section-head { margin-bottom: 22px; }
-      .section-title { font-size: 30px; letter-spacing: 0.8px; }
+      section { margin-bottom: 56px; }
+      .section-head { margin-bottom: 20px; }
+      .section-title { font-size: 27px; }
+      .section-lede { font-size: 15.5px; }
       .glyph-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .glyph-display { font-size: 32px; white-space: normal; }
-      .glyph-display.body-sample { font-size: 19px; }
-      .paper-sheet { aspect-ratio: auto; padding: 32px 24px; }
-      .paper-title { font-size: 22px; }
-      .type-row { grid-template-columns: 1fr; }
-      .type-row > * { padding: 16px 0; }
-      .type-label { padding-bottom: 0; border-bottom: none; }
-      .latin-sample {
-        font-size: 14px;
-        line-height: 1.5;
-        letter-spacing: 0.02em;
-      }
-      .part-row { padding: 18px 0; }
-      .part-sample {
-        font-size: 26px;
-        line-height: 1.42;
-        letter-spacing: 0.08em;
-      }
-      .coverage-card { grid-template-columns: repeat(2, 1fr); }
-      .coverage-card div:nth-child(2) { border-right: 0; }
-      .coverage-card div:nth-child(1),
-      .coverage-card div:nth-child(2) { border-bottom: 1px solid var(--border); }
+      .glyph-grid .cell { font-size: 34px; }
+      .glyph-display { font-size: 32px !important; }
+      .glyph-display.body-sample { font-size: 16.5px !important; line-height: 1.78; }
+      .latin-line.serif-pair { font-size: 17.5px; }
+      .latin-line.sans-pair { font-size: 14.5px; }
+      .latin-line.charset { font-size: 13.5px; }
+      .paper-sheet { padding: 28px 22px 24px; }
+      .paper-title { font-size: 19px; }
+      .paper-body { font-size: 15px; line-height: 1.8; }
+      .part-row { grid-template-columns: 1fr; gap: 6px; padding: 18px 0; }
+      .part-note { grid-column: auto; font-size: 14px; }
+      .part-sample { font-size: 25px; letter-spacing: 0.08em; }
     }
     @media (max-width: 360px) {
       .glyph-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .hero-tokens { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -516,15 +571,18 @@
   <!-- HERO -->
   <header class="hero">
     <div class="eyebrow">
-      <span>CJK Reading Type · v0.4.12 · 2026.09</span>
+      <span class="eyebrow-meta">中文印刷小楷 · v0.4.12</span>
       <span class="hero-links">
         <a class="proof-nav" href="proof/gb2312.html">常用字校准</a>
-        <a href="https://github.com/tw93/Luo" target="_blank" rel="noopener" aria-label="GitHub">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-        </a>
-        <a href="https://x.com/HiTw93" target="_blank" rel="noopener" aria-label="X">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-        </a>
+        <a class="proof-nav" href="proof/a4.html">打印样张</a>
+        <span class="icon-group">
+          <a href="https://github.com/tw93/Luo" target="_blank" rel="noopener" aria-label="GitHub">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          </a>
+          <a href="https://x.com/HiTw93" target="_blank" rel="noopener" aria-label="X">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+        </span>
       </span>
     </div>
     <h1>Luo<span class="cn">落文</span></h1>
@@ -560,24 +618,28 @@
 
     <div class="type-grid">
       <div class="type-row">
-        <div class="type-label">Display</div>
+        <div class="type-label">大字<span class="size-tag">58px</span></div>
         <div class="glyph-display" style="font-size:58px; letter-spacing:0.06em;">风骨入纸</div>
       </div>
       <div class="type-row">
-        <div class="type-label">Headline</div>
+        <div class="type-label">标题<span class="size-tag">38px</span></div>
         <div class="glyph-display" style="font-size:38px; letter-spacing:0.055em;">横轻竖重，清劲挺拔</div>
       </div>
       <div class="type-row">
-        <div class="type-label">Subhead</div>
-        <div class="glyph-display" style="font-size:28px; letter-spacing:0.045em;">收住手写多余的笔姿，字形舒展而端凝</div>
+        <div class="type-label">副题<span class="size-tag">28px</span></div>
+        <div class="glyph-display" style="font-size:28px; letter-spacing:0.04em;">收住手写多余的笔姿，字形舒展而端凝</div>
       </div>
       <div class="type-row">
-        <div class="type-label">Body</div>
+        <div class="type-label">正文<span class="size-tag">18px</span></div>
         <div class="glyph-display body-sample">排版字的第一美德是静默。在展开书卷或亮起屏幕时，它自然退到思想之后，让阅读成为一件沉静顺畅的事。</div>
       </div>
-      <div class="type-row">
-        <div class="type-label">Latin</div>
-        <div class="glyph-display latin-sample">ABCDEFGHIJKLM<wbr>NOPQRSTUVWXYZ<br>abcdefghijklm<wbr>nopqrstuvwxyz 0123456789</div>
+      <div class="type-row type-row--center">
+        <div class="type-label">西文配对</div>
+        <div class="latin-pairing">
+          <p class="latin-line serif-pair">Luo 落文 · Newsreader: Quiet CJK &amp; Latin reading rhythm, 2026.</p>
+          <p class="latin-line sans-pair">Source Sans 3 · 网页导航、版本号 v0.4.12 与 SIL OFL 1.1 清晰对齐。</p>
+          <p class="latin-line charset">ABCDEFGHIJKLMNOPQRSTUVWXYZ · abcdefghijklmnopqrstuvwxyz · 0123456789</p>
+        </div>
       </div>
     </div>
   </section>
@@ -586,12 +648,13 @@
   <section id="calibration">
     <div class="section-head">
       <h2 class="section-title">字形一览</h2>
-      <p class="section-lede">选取四十八字观结构开合、重心起伏与行列灰度；完整字集可在<a href="proof/gb2312.html">常用字校准</a>中查看。</p>
+      <p class="section-lede">选取四十八字观结构开合、重心起伏与行列灰度；完整字集可在<a href="proof/gb2312.html" class="proof-link">常用字校准</a>中查看。</p>
     </div>
     <div class="glyph-grid">
-      <span class="cell">天</span><span class="cell">地</span><span class="cell">玄</span><span class="cell">黄</span><span class="cell">宇</span><span class="cell">宙</span><span class="cell">洪</span><span class="cell">荒</span><span class="cell">日</span><span class="cell">月</span><span class="cell">盈</span><span class="cell">昃</span><span class="cell">辰</span><span class="cell">宿</span>
-      <span class="cell">寒</span><span class="cell">来</span><span class="cell">暑</span><span class="cell">往</span><span class="cell">秋</span><span class="cell">收</span><span class="cell">冬</span><span class="cell">藏</span><span class="cell">闰</span><span class="cell">余</span><span class="cell">成</span><span class="cell">岁</span><span class="cell">律</span><span class="cell">吕</span>
-      <span class="cell">云</span><span class="cell">腾</span><span class="cell">致</span><span class="cell">雨</span><span class="cell">露</span><span class="cell">结</span><span class="cell">为</span><span class="cell">霜</span><span class="cell">金</span><span class="cell">生</span><span class="cell">丽</span><span class="cell">水</span><span class="cell">玉</span><span class="cell">出</span><span class="cell">昆</span><span class="cell">冈</span><span class="cell">剑</span><span class="cell">号</span><span class="cell">巨</span><span class="cell">阙</span>
+      <span class="cell">天</span><span class="cell">地</span><span class="cell">玄</span><span class="cell">黄</span><span class="cell">宇</span><span class="cell">宙</span><span class="cell">洪</span><span class="cell">荒</span><span class="cell">日</span><span class="cell">月</span><span class="cell">盈</span><span class="cell">昃</span>
+      <span class="cell">辰</span><span class="cell">宿</span><span class="cell">寒</span><span class="cell">来</span><span class="cell">暑</span><span class="cell">往</span><span class="cell">秋</span><span class="cell">收</span><span class="cell">冬</span><span class="cell">藏</span><span class="cell">闰</span><span class="cell">余</span>
+      <span class="cell">成</span><span class="cell">岁</span><span class="cell">律</span><span class="cell">吕</span><span class="cell">云</span><span class="cell">腾</span><span class="cell">致</span><span class="cell">雨</span><span class="cell">露</span><span class="cell">结</span><span class="cell">为</span><span class="cell">霜</span>
+      <span class="cell">金</span><span class="cell">生</span><span class="cell">丽</span><span class="cell">水</span><span class="cell">玉</span><span class="cell">出</span><span class="cell">昆</span><span class="cell">冈</span><span class="cell">剑</span><span class="cell">号</span><span class="cell">巨</span><span class="cell">阙</span>
     </div>
   </section>
 
@@ -599,10 +662,10 @@
   <section>
     <div class="section-head">
       <h2 class="section-title">两页纸试读</h2>
-      <p class="section-lede">左阅《归去来兮辞》的疏朗，右读《前赤壁赋》的清旷；在两篇连贯排版中检验纸面灰度与行气行距。</p>
+      <p class="section-lede">左阅《归去来兮辞》的疏朗，右读《前赤壁赋》的清旷；在连贯书页排版中检验灰度与行气，也可直接查看<a href="proof/a4.html" class="proof-link">A4 打印样张</a>落纸实测。</p>
     </div>
     <div class="paper-preview">
-      <div class="paper-sheet" aria-label="Guiqulai Ci reading sample">
+      <article class="paper-sheet" aria-label="Guiqulai Ci reading sample">
         <p class="paper-title">归去来兮辞</p>
         <p class="paper-byline">陶渊明 · 东晋</p>
         <div class="paper-body">
@@ -614,8 +677,12 @@
           <p>农人告余以春及，将有事于西畴。或命巾车，或棹孤舟。既窈窕以寻壑，亦崎岖而经丘。木欣欣以向荣，泉涓涓而始流。善万物之得时，感吾生之行休。已矣乎！寓形宇内复几时？曷不委心任去留？</p>
           <p>胡为乎遑遑欲何之？富贵非吾愿，帝乡不可期。怀良辰以孤往，或植杖而耘耔。登东皋以舒啸，临清流而赋诗。聊乘化以归尽，乐夫天命复奚疑！</p>
         </div>
-      </div>
-      <div class="paper-sheet" aria-label="Qian Chibi Fu reading sample">
+        <div class="paper-folio">
+          <span>左页 · 疏朗</span>
+          <span>15.5px / 1.84</span>
+        </div>
+      </article>
+      <article class="paper-sheet" aria-label="Qian Chibi Fu reading sample">
         <p class="paper-title">前赤壁赋</p>
         <p class="paper-byline">苏轼 · 宋</p>
         <div class="paper-body">
@@ -627,7 +694,11 @@
           <p>且夫天地之间，物各有主，苟非吾之所有，虽一毫而莫取。惟江上之清风，与山间之明月，耳得之而为声，目遇之而成色，取之无禁，用之不竭，是造物者之无尽藏也，而吾与子之所共适。”</p>
           <p>客喜而笑，洗盏更酌。肴核既尽，杯盘狼籍。相与枕藉乎舟中，不知东方之既白。</p>
         </div>
-      </div>
+        <div class="paper-folio">
+          <span>右页 · 清旷</span>
+          <span>15.5px / 1.84</span>
+        </div>
+      </article>
     </div>
   </section>
 
@@ -639,42 +710,42 @@
     </div>
     <div class="parts-grid" aria-label="Luo component calibration">
       <div class="part-row">
-        <span class="part-name">Core</span>
+        <span class="part-name">骨架</span>
         <span class="part-sample">落文字书心清骨风纸印</span>
         <p class="part-note">确立主干骨架与字面基准，奠定全字集姿态</p>
       </div>
       <div class="part-row">
-        <span class="part-name">Dots</span>
+        <span class="part-name">点画</span>
         <span class="part-sample">清润源落寒露霜霞滴淡</span>
         <p class="part-note">落点短促笃定，带出笔势走向与呼吸感</p>
       </div>
       <div class="part-row">
-        <span class="part-name">Slants</span>
+        <span class="part-name">撇捺</span>
         <span class="part-sample">代黑点述游清流激湍淡</span>
         <p class="part-note">短撇利落，斜掠舒展，起落皆有交代</p>
       </div>
       <div class="part-row">
-        <span class="part-name">Hooks</span>
+        <span class="part-name">钩画</span>
         <span class="part-sample">字书亭序家排版透道遇</span>
         <p class="part-note">蓄势短促，出钩爽利，钩根紧凑不滞笔</p>
       </div>
       <div class="part-row">
-        <span class="part-name">Ends</span>
+        <span class="part-name">收笔</span>
         <span class="part-sample">落纸风骨短版排印集章</span>
         <p class="part-note">微切收笔，温润稳妥，不露锐刺亦不钝圆</p>
       </div>
       <div class="part-row">
-        <span class="part-name">Lines</span>
+        <span class="part-name">多横</span>
         <span class="part-sample">章言书骨兰量重墨春青</span>
         <p class="part-note">主横沉稳，副横轻灵，字心留白匀净通透</p>
       </div>
       <div class="part-row">
-        <span class="part-name">Frames</span>
+        <span class="part-name">框形</span>
         <span class="part-sample">国回图园日目用月田问</span>
         <p class="part-note">结构聚拢、外廓通透，转折处自带骨节</p>
       </div>
       <div class="part-row">
-        <span class="part-name">Dense</span>
+        <span class="part-name">密字</span>
         <span class="part-sample">藏霞霜露馈赢耀魔籍麟</span>
         <p class="part-note">繁笔处主动疏导内白，保持连续灰度均衡</p>
       </div>
@@ -685,7 +756,7 @@
   <section>
     <div class="section-head">
       <h2 class="section-title">使用方式</h2>
-      <p class="section-lede">引入 Web Font，即可在网页与数字排版中使用。</p>
+      <p class="section-lede">引入 Web Font，搭配经典西文字体，即可在网页与纸面排版中使用。</p>
     </div>
 <pre class="code"><span class="k">@font-face</span> {
   font-family: <span class="k">"Luo"</span>;
@@ -693,32 +764,41 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+4E00-9FFF, U+3400-4DBF, U+3000-303F, U+FF00-FFEF;
+  unicode-range: U+4E00-9FFF, U+3400-4DBF, U+3000-303F, U+FF00-FFEF, U+2018-201D, U+2026, U+00B7;
 }
 
 body {
-  font-family: <span class="k">"Luo"</span>, Seravek, Candara, Optima,
-               "Iowan Old Style", Charter, Georgia,
-               "Avenir Next", "Noto Sans CJK SC", sans-serif;
+  font-family: <span class="k">"Luo"</span>, <span class="k">"Newsreader"</span>, Charter, Georgia, "Noto Serif CJK SC", serif;
+  font-kerning: normal;
+}
+
+.ui {
+  font-family: <span class="k">"Luo"</span>, <span class="k">"Source Sans 3"</span>, -apple-system, sans-serif;
 }</pre>
   </section>
 
   <!-- FOOTER -->
   <footer class="footer">
     <div class="mark">
-      <svg width="56" height="56" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-label="Luo mark">
+      <svg width="52" height="52" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-label="Luo mark">
         <rect x="6" y="6" width="68" height="68" rx="10" fill="#faf9f5" stroke="#1B365D" stroke-width="1.25"/>
         <line x1="16" y1="26" x2="64" y2="26" stroke="#1B365D" stroke-width="1.25"/>
         <text x="40" y="56" font-family="Luo, serif" font-size="34" font-weight="400" fill="#141413" text-anchor="middle">落</text>
       </svg>
       <div>
-        <p class="wm-name">Luo · 落文</p>
-        <p class="wm-sub">a CJK typeface for paper and reading</p>
+        <p class="wm-name">Luo 落文</p>
+        <p class="wm-sub">中文印刷小楷 · 长篇阅读与纸面排版</p>
       </div>
     </div>
     <div class="colophon">
-      <div><a href="https://github.com/tw93/Luo" style="color:var(--brand);text-decoration:none;font-weight:500;">GitHub</a>&nbsp;&nbsp;·&nbsp;&nbsp;Web specimen · <a href="proof/gb2312.html">GB2312 proof</a></div>
-      <div class="colophon-note">中文由落文承载，西文建议搭配经典人文风格无衬线字体。</div>
+      <div class="colophon-links">
+        <a href="https://github.com/tw93/Luo" style="font-weight:500;">GitHub</a>
+        <span>·</span>
+        <a href="proof/gb2312.html">常用字校准</a>
+        <span>·</span>
+        <a href="proof/a4.html">A4 打印样张</a>
+      </div>
+      <div class="colophon-note">中文由落文承载，西文推荐搭配 Newsreader 正文衬线与 Source Sans 3 界面无衬线。</div>
     </div>
   </footer>
 

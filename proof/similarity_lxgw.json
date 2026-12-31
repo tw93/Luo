@@ -6,8 +6,8 @@
   "raster_size": 256,
   "char_count": 30,
   "skipped": [],
-  "avg_raster_iou": 0.5289,
-  "avg_bbox_centered_iou": 0.6872,
+  "avg_raster_iou": 0.5338,
+  "avg_bbox_centered_iou": 0.6905,
   "regular_gate": 0.6,
   "simple_gate": 0.75,
   "above_gate": [
@@ -24,7 +24,7 @@
     "国",
     "回",
     "月",
-    "雨",
+    "霜",
     "藏",
     "魔",
     "道",
@@ -36,7 +36,6 @@
     "章",
     "兰",
     "永",
-    "天",
     "玄",
     "黄"
   ],
@@ -44,32 +43,32 @@
     {
       "char": "落",
       "codepoint": "U+843D",
-      "raster_iou": 0.5444,
-      "bbox_centered_iou": 0.6171,
+      "raster_iou": 0.5017,
+      "bbox_centered_iou": 0.6293,
       "gate": 0.6,
       "pass": false
     },
     {
       "char": "文",
       "codepoint": "U+6587",
-      "raster_iou": 0.3504,
-      "bbox_centered_iou": 0.7016,
+      "raster_iou": 0.4747,
+      "bbox_centered_iou": 0.8116,
       "gate": 0.6,
       "pass": false
     },
     {
       "char": "字",
       "codepoint": "U+5B57",
-      "raster_iou": 0.52,
-      "bbox_centered_iou": 0.7364,
+      "raster_iou": 0.5255,
+      "bbox_centered_iou": 0.739,
       "gate": 0.6,
       "pass": false
     },
     {
       "char": "书",
       "codepoint": "U+4E66",
-      "raster_iou": 0.5774,
-      "bbox_centered_iou": 0.6826,
+      "raster_iou": 0.6203,
+      "bbox_centered_iou": 0.7266,
       "gate": 0.6,
       "pass": false
     },
@@ -84,56 +83,56 @@
     {
       "char": "清",
       "codepoint": "U+6E05",
-      "raster_iou": 0.507,
-      "bbox_centered_iou": 0.7194,
+      "raster_iou": 0.6598,
+      "bbox_centered_iou": 0.6704,
       "gate": 0.6,
       "pass": false
     },
     {
       "char": "骨",
       "codepoint": "U+9AA8",
-      "raster_iou": 0.4898,
-      "bbox_centered_iou": 0.6542,
+      "raster_iou": 0.493,
+      "bbox_centered_iou": 0.6564,
       "gate": 0.6,
       "pass": false
     },
     {
       "char": "风",
       "codepoint": "U+98CE",
-      "raster_iou": 0.6539,
-      "bbox_centered_iou": 0.6844,
+      "raster_iou": 0.5777,
+      "bbox_centered_iou": 0.6663,
       "gate": 0.6,
       "pass": false
     },
     {
       "char": "纸",
       "codepoint": "U+7EB8",
-      "raster_iou": 0.6804,
-      "bbox_centered_iou": 0.7552,
+      "raster_iou": 0.5263,
+      "bbox_centered_iou": 0.7027,
       "gate": 0.6,
       "pass": false
     },
     {
       "char": "印",
       "codepoint": "U+5370",
-      "raster_iou": 0.5981,
-      "bbox_centered_iou": 0.7347,
+      "raster_iou": 0.6146,
+      "bbox_centered_iou": 0.7443,
       "gate": 0.6,
       "pass": false
     },
     {
       "char": "国",
       "codepoint": "U+56FD",
-      "raster_iou": 0.5627,
-      "bbox_centered_iou": 0.7435,
+      "raster_iou": 0.5727,
+      "bbox_centered_iou": 0.709,
       "gate": 0.6,
       "pass": false
     },
     {
       "char": "回",
       "codepoint": "U+56DE",
-      "raster_iou": 0.3615,
-      "bbox_centered_iou": 0.7231,
+      "raster_iou": 0.3635,
+      "bbox_centered_iou": 0.724,
       "gate": 0.6,
       "pass": false
     },
@@ -148,136 +147,136 @@
     {
       "char": "雨",
       "codepoint": "U+96E8",
-      "raster_iou": 0.5927,
-      "bbox_centered_iou": 0.6643,
-      "gate": 0.6,
-      "pass": false
-    },
-    {
-      "char": "霜",
-      "codepoint": "U+971C",
-      "raster_iou": 0.5138,
-      "bbox_centered_iou": 0.5453,
+      "raster_iou": 0.4308,
+      "bbox_centered_iou": 0.5577,
       "gate": 0.6,
       "pass": true
     },
     {
+      "char": "霜",
+      "codepoint": "U+971C",
+      "raster_iou": 0.6123,
+      "bbox_centered_iou": 0.6123,
+      "gate": 0.6,
+      "pass": false
+    },
+    {
       "char": "藏",
       "codepoint": "U+85CF",
-      "raster_iou": 0.616,
-      "bbox_centered_iou": 0.6967,
+      "raster_iou": 0.6127,
+      "bbox_centered_iou": 0.7059,
       "gate": 0.6,
       "pass": false
     },
     {
       "char": "魔",
       "codepoint": "U+9B54",
-      "raster_iou": 0.6261,
-      "bbox_centered_iou": 0.6862,
+      "raster_iou": 0.6287,
+      "bbox_centered_iou": 0.7002,
       "gate": 0.6,
       "pass": false
     },
     {
       "char": "赢",
       "codepoint": "U+8D62",
-      "raster_iou": 0.551,
-      "bbox_centered_iou": 0.5897,
+      "raster_iou": 0.5115,
+      "bbox_centered_iou": 0.5821,
       "gate": 0.6,
       "pass": true
     },
     {
       "char": "道",
       "codepoint": "U+9053",
-      "raster_iou": 0.5336,
-      "bbox_centered_iou": 0.6123,
+      "raster_iou": 0.6304,
+      "bbox_centered_iou": 0.634,
       "gate": 0.6,
       "pass": false
     },
     {
       "char": "远",
       "codepoint": "U+8FDC",
-      "raster_iou": 0.5037,
-      "bbox_centered_iou": 0.6071,
+      "raster_iou": 0.4221,
+      "bbox_centered_iou": 0.6925,
       "gate": 0.6,
       "pass": false
     },
     {
       "char": "家",
       "codepoint": "U+5BB6",
-      "raster_iou": 0.4902,
-      "bbox_centered_iou": 0.7392,
+      "raster_iou": 0.4608,
+      "bbox_centered_iou": 0.7511,
       "gate": 0.6,
       "pass": false
     },
     {
       "char": "亭",
       "codepoint": "U+4EAD",
-      "raster_iou": 0.4577,
-      "bbox_centered_iou": 0.6843,
+      "raster_iou": 0.6393,
+      "bbox_centered_iou": 0.6621,
       "gate": 0.6,
       "pass": false
     },
     {
       "char": "序",
       "codepoint": "U+5E8F",
-      "raster_iou": 0.6732,
-      "bbox_centered_iou": 0.8013,
+      "raster_iou": 0.6312,
+      "bbox_centered_iou": 0.8175,
       "gate": 0.6,
       "pass": false
     },
     {
       "char": "集",
       "codepoint": "U+96C6",
-      "raster_iou": 0.515,
-      "bbox_centered_iou": 0.7293,
+      "raster_iou": 0.6095,
+      "bbox_centered_iou": 0.7261,
       "gate": 0.6,
       "pass": false
     },
     {
       "char": "章",
       "codepoint": "U+7AE0",
-      "raster_iou": 0.4159,
-      "bbox_centered_iou": 0.6424,
+      "raster_iou": 0.3881,
+      "bbox_centered_iou": 0.6525,
       "gate": 0.6,
       "pass": false
     },
     {
       "char": "兰",
       "codepoint": "U+5170",
-      "raster_iou": 0.409,
-      "bbox_centered_iou": 0.6015,
+      "raster_iou": 0.6517,
+      "bbox_centered_iou": 0.631,
       "gate": 0.6,
       "pass": false
     },
     {
       "char": "永",
       "codepoint": "U+6C38",
-      "raster_iou": 0.6014,
-      "bbox_centered_iou": 0.7383,
+      "raster_iou": 0.4875,
+      "bbox_centered_iou": 0.7408,
       "gate": 0.6,
       "pass": false
     },
     {
       "char": "天",
       "codepoint": "U+5929",
-      "raster_iou": 0.5057,
-      "bbox_centered_iou": 0.6952,
+      "raster_iou": 0.3449,
+      "bbox_centered_iou": 0.5919,
       "gate": 0.6,
-      "pass": false
+      "pass": true
     },
     {
       "char": "玄",
       "codepoint": "U+7384",
-      "raster_iou": 0.5673,
-      "bbox_centered_iou": 0.8077,
+      "raster_iou": 0.5675,
+      "bbox_centered_iou": 0.811,
       "gate": 0.6,
       "pass": false
     },
     {
       "char": "黄",
       "codepoint": "U+9EC4",
-      "raster_iou": 0.4889,
-      "bbox_centered_iou": 0.6423,
+      "raster_iou": 0.494,
+      "bbox_centered_iou": 0.6858,
       "gate": 0.6,
       "pass": false
     }

@@ -1,17 +1,46 @@
 @font-face {
   font-family: "Luo";
-  src: url("../../dist/Luo-Regular.woff2?v=0.4.12-9a4e0f10") format("woff2");
+  src: url("../../dist/Luo-Regular.woff2?v=0.4.12-5e603573") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+4E00-9FFF, U+3400-4DBF, U+3000-303F, U+FF00-FFEF;
+  unicode-range: U+4E00-9FFF, U+3400-4DBF, U+3000-303F, U+FF00-FFEF, U+2018-201D, U+2026, U+00B7;
+}
+
+@font-face {
+  font-family: "Luo Latin";
+  src: url("../fonts/Newsreader-Luo.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Luo Sans";
+  src: url("../fonts/SourceSans3-Luo.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Luo Sans";
+  src: url("../fonts/SourceSans3-Medium-Luo.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Luo Mono";
+  src: url("../fonts/JetBrainsMono-Luo.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
 /* ---------------------------------------------------------------------------
    Luo design tokens
-   These are the only globals exported by luo.css. Pages compose their own
-   layout on top; previously this file shipped a `.luo-*` namespace that no
-   page actually used, so it was removed in v0.3 cleanup.
    --------------------------------------------------------------------------- */
 
 :root {
@@ -34,13 +63,13 @@
   --green: #2f6b50;
   --warm: #8c5b2f;
   --red: #9b3f33;
-  --latin: Seravek, Candara, Optima, "Iowan Old Style", Charter, Georgia, "Avenir Next", "SF Pro Text", sans-serif;
-  --latin-ui: Seravek, Candara, Optima, "Avenir Next", "SF Pro Text", sans-serif;
-  --number: Seravek, Candara, Optima, "Iowan Old Style", Charter, Georgia, "Avenir Next", sans-serif;
-  --display: "Luo", var(--latin), "Noto Sans CJK SC", sans-serif;
-  --serif: "Luo", var(--latin), "Noto Sans CJK SC", sans-serif;
-  --sans: var(--serif);
-  --mono: "JetBrains Mono", "Fira Code", "SF Mono", Consolas, Monaco, monospace;
+  --latin: "Luo Latin", "Newsreader", Charter, "Iowan Old Style", Georgia, serif;
+  --latin-ui: "Luo Sans", "Source Sans 3", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --number: "Luo Sans", "Source Sans 3", -apple-system, BlinkMacSystemFont, sans-serif;
+  --display: "Luo", var(--latin), "Noto Serif CJK SC", serif;
+  --serif: "Luo", var(--latin), "Noto Serif CJK SC", serif;
+  --sans: "Luo", var(--latin-ui), "Noto Sans CJK SC", sans-serif;
+  --mono: "Luo Mono", "JetBrains Mono", "SF Mono", Consolas, Monaco, monospace;
 }
 
 * {
@@ -58,11 +87,12 @@ body {
 body {
   background: var(--parchment);
   color: var(--near-black);
-  font-family: "Luo", var(--latin), "Noto Sans CJK SC", sans-serif;
+  font-family: var(--serif);
   font-synthesis: none;
+  font-kerning: normal;
   font-size: 15px;
-  line-height: 1.58;
-  letter-spacing: 0.4px;
+  line-height: 1.6;
+  letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

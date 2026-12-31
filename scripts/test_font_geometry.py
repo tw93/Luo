@@ -390,6 +390,60 @@ class HorizontalPostureTests(unittest.TestCase):
         (ax, ay), (bx, by) = font["glyf"]["stroke"].coordinates[:2]
         self.assertLessEqual(abs(math.degrees(math.atan2(by-ay, bx-ax))), 1.1)
 
+    def test_walk_flat_na_and_rising_ticks_do_not_skew_glyphs(self):
+        # Downward 辶 平捺 (迎/逝/遂/迷) and steep rising 提 ticks (公/乡/飞) must
+        # not drive luo_horiz_level into shearing the rest of the character.
+        with TTFont(build.BASE_FONT) as font, contextlib.redirect_stdout(io.StringIO()):
+            chars = "迎逝遂公乡飞"
+            build.subset_to_seed(font, chars)
+            build.bolden_glyphs(font, build.BOLDEN_H, build.BOLDEN_V)
+            build.soften_endpoints(font)
+            build.straighten_strokes(font)
+            build.luo_horiz_kink_join(font)
+            cmap = font.getBestCmap()
+            before_right = {
+                ch: max(y for x, y in font["glyf"][cmap[ord(ch)]].coordinates if x > 1200)
+                for ch in chars
+            }
+            build.luo_horiz_level(font)
+            for ch in chars:
+                after_right = max(y for x, y in font["glyf"][cmap[ord(ch)]].coordinates if x > 1200)
+                with self.subTest(char=ch):
+                    self.assertLess(abs(after_right - before_right[ch]), 60)
+
+    def test_bottom_right_anchor_feet_skip_generic_dot_carving(self):
+        # Bottom-right structural feet (反捺 / 八字底右点) in 实/贯/共/寒/贤 must
+        # not be shrunk and rotated by generic small-dot shaping.
+        with TTFont(build.BASE_FONT) as font, contextlib.redirect_stdout(io.StringIO()):
+            chars = "实贯共寒贤"
+            build.subset_to_seed(font, chars)
+            build.bolden_glyphs(font, build.BOLDEN_H, build.BOLDEN_V)
+            cmap = font.getBestCmap()
+            before_feet = {}
+            for ch in chars:
+                g = font["glyf"][cmap[ord(ch)]]
+                coords = list(g.coordinates)
+                xs = [p[0] for p in coords]; ys = [p[1] for p in coords]
+                xmid = (min(xs) + max(xs)) / 2; ymin, yr = min(ys), max(ys) - min(ys)
+                gw = max(xs) - min(xs)
+                feet = []
+                s = 0
+                for e in g.endPtsOfContours:
+                    pts = coords[s:e + 1]
+                    cxs = [p[0] for p in pts]; cys = [p[1] for p in pts]
+                    if (sum(cxs)/len(pts) > xmid and (sum(cys)/len(pts) - ymin)/yr < 0.34
+                            and max(max(cxs)-min(cxs), max(cys)-min(cys)) >= 0.16 * gw):
+                        feet.append((s, e, pts))
+                    s = e + 1
+                self.assertTrue(feet, f"expected bottom-right foot on {ch}")
+                before_feet[ch] = feet
+            build.refine_dot_contours(font)
+            for ch, feet in before_feet.items():
+                coords = list(font["glyf"][cmap[ord(ch)]].coordinates)
+                for s, e, pts in feet:
+                    with self.subTest(char=ch):
+                        self.assertEqual(pts, coords[s:e + 1])
+
     def test_frozen_moon_and_diagonal_stroke_stay_unchanged(self):
         for char, angle in (("月", 4), ("人", 45), ("用", 0.5)):
             with self.subTest(char=char, angle=angle):
@@ -757,6 +811,84 @@ class SmallTextBalanceTests(unittest.TestCase):
                 self.assertEqual(max(xs) - min(xs), expected)
                 self.assertEqual((max(xs) + min(xs)) / 2, 100 + width / 2)
                 self.assertEqual(font["hmtx"]["sample"], (1000, 0))
+
+    def test_dense_ink_relief_preserves_slender_inner_stems(self):
+        # A 5-contour dense glyph enters auto dense-ink relief; a slender
+        # 58-unit inner vertical stem must not be shaved below the stem floor.
+        fb = FontBuilder(1000, isTTF=True)
+        fb.setupGlyphOrder([".notdef", "dense"])
+        fb.setupCharacterMap({ord("属"): "dense"})
+        pen = TTGlyphPen(None)
+        # 1) Slender inner vertical stem (width=58, x=280..338, y=100..600)
+        pen.moveTo((280, 100))
+        pen.lineTo((280, 600))
+        pen.lineTo((338, 600))
+        pen.lineTo((338, 100))
+        pen.closePath()
+        # 2) Thick vertical stem (width=96, x=600..696, y=100..600)
+        pen.moveTo((600, 100))
+        pen.lineTo((600, 600))
+        pen.lineTo((696, 600))
+        pen.lineTo((696, 100))
+        pen.closePath()
+        # 3-5) Three small filler contours so numberOfContours >= 5.
+        for bx in (100, 440, 760):
+            pen.moveTo((bx, 720))
+            pen.lineTo((bx, 820))
+            pen.lineTo((bx + 80, 820))
+            pen.lineTo((bx + 80, 720))
+            pen.closePath()
+        fb.setupGlyf({".notdef": TTGlyphPen(None).glyph(), "dense": pen.glyph()})
+        fb.setupHorizontalMetrics({".notdef": (1000, 0), "dense": (1000, 0)})
+        font = fb.font
+        with contextlib.redirect_stdout(io.StringIO()):
+            build.luo_dense_ink_relief(font)
+        glyph = font["glyf"]["dense"]
+        c0_xs = [x for x, _ in glyph.coordinates[: glyph.endPtsOfContours[0] + 1]]
+        c1_start = glyph.endPtsOfContours[0] + 1
+        c1_xs = [x for x, _ in glyph.coordinates[c1_start : glyph.endPtsOfContours[1] + 1]]
+        # Slender stem stays >= 56 units; thick stem gets trimmed visibly.
+        self.assertGreaterEqual(max(c0_xs) - min(c0_xs), 56)
+        self.assertLess(max(c1_xs) - min(c1_xs), 90)
+
+    def test_built_song_separates_yan_and_yong_with_balanced_stems(self):
+        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / "Luo-Regular.ttf"))
+        with TTFont(path) as font:
+            glyph = font["glyf"][font.getBestCmap()[ord("诵")]]
+            upm = font["head"].unitsPerEm
+            coords = list(glyph.coordinates)
+            outers = []
+            holes = []
+            s = 0
+            for end in glyph.endPtsOfContours:
+                pts = coords[s : end + 1]
+                area = sum(
+                    pts[i][0] * pts[(i + 1) % len(pts)][1]
+                    - pts[(i + 1) % len(pts)][0] * pts[i][1]
+                    for i in range(len(pts))
+                )
+                xs = [p[0] for p in pts]
+                ys = [p[1] for p in pts]
+                box = (min(xs), max(xs), min(ys), max(ys))
+                if area < 0:
+                    outers.append(box)
+                else:
+                    holes.append(box)
+                s = end + 1
+            # 讠 (dot + 横折提) and 甬 are 3 separate outer contours with a clear white gap.
+            self.assertGreaterEqual(len(outers), 3)
+            yan_lower = [b for b in outers if b[0] < 0.20 * upm and b[2] < 0.20 * upm]
+            yong = [b for b in outers if b[1] > 0.80 * upm]
+            self.assertEqual(len(yan_lower), 1)
+            self.assertEqual(len(yong), 1)
+            self.assertGreaterEqual(yong[0][0] - yan_lower[0][1], 0.020 * upm)
+            # 用 middle vertical stem between left/right hole columns stays >= 0.048em.
+            left_holes = [b for b in holes if b[1] < 0.65 * upm]
+            right_holes = [b for b in holes if b[0] > 0.63 * upm]
+            self.assertEqual(len(left_holes), 2)
+            self.assertEqual(len(right_holes), 2)
+            mid_stem = min(b[0] for b in right_holes) - max(b[1] for b in left_holes)
+            self.assertGreaterEqual(mid_stem, 0.048 * upm)
 
 
 if __name__ == "__main__":

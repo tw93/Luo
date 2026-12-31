@@ -173,7 +173,7 @@ STRAIGHTEN_SKIP_CHARS = (
     "丿乀乁"
     # Walk-radical chars: refine_walk_final has its own dedicated geometry
     # for the bottom 辶 stroke. STRAIGHTEN before it would muddle the result.
-    "透道遇述远近过这还进通达选送逢迁连运遍适迹造"
+    "透道遇近过这进通达选送逢迁连运遍迹造"
     # 忄-radical chars: the left-side three-stroke 忄 has small joining
     # segments that STRAIGHTEN would visibly distort. The right-hand body
     # is straightened normally because TURN/HOOK passes also see it; only
@@ -646,12 +646,12 @@ LUO_NA_ANGLE_MAX = float(os.environ.get("LUO_NA_ANGLE_MAX", "60.0"))
 # --- v0.4.12 round 5 na foot swell (luo_na_foot_swell) ---
 # W04 捺 (人大文来徐这 at 600px, per-mille em from the tip) peaks 92-105 about
 # 0.03-0.05em up; Luo's 捺 was a flat 63-88 bar. Grow-only bump.
-LUO_NA_SWELL_PEAK_EM = float(os.environ.get("LUO_NA_SWELL_PEAK_EM", "0.090"))
-LUO_NA_SWELL_RISE_EM = float(os.environ.get("LUO_NA_SWELL_RISE_EM", "0.045"))
-LUO_NA_SWELL_HOLD_EM = float(os.environ.get("LUO_NA_SWELL_HOLD_EM", "0.08"))
-LUO_NA_SWELL_FADE_EM = float(os.environ.get("LUO_NA_SWELL_FADE_EM", "0.22"))
-LUO_NA_SWELL_MAX_PUSH_EM = float(os.environ.get("LUO_NA_SWELL_MAX_PUSH_EM", "0.020"))
-LUO_NA_SWELL_REL = float(os.environ.get("LUO_NA_SWELL_REL", "0.12"))
+LUO_NA_SWELL_PEAK_EM = float(os.environ.get("LUO_NA_SWELL_PEAK_EM", "0.075"))
+LUO_NA_SWELL_RISE_EM = float(os.environ.get("LUO_NA_SWELL_RISE_EM", "0.060"))
+LUO_NA_SWELL_HOLD_EM = float(os.environ.get("LUO_NA_SWELL_HOLD_EM", "0.09"))
+LUO_NA_SWELL_FADE_EM = float(os.environ.get("LUO_NA_SWELL_FADE_EM", "0.28"))
+LUO_NA_SWELL_MAX_PUSH_EM = float(os.environ.get("LUO_NA_SWELL_MAX_PUSH_EM", "0.008"))
+LUO_NA_SWELL_REL = float(os.environ.get("LUO_NA_SWELL_REL", "0.05"))
 LUO_NA_SWELL_KEEP_TIP_EM = float(os.environ.get("LUO_NA_SWELL_KEEP_TIP_EM", "0.045"))
 LUO_NA_SWELL_STEP_EM = float(os.environ.get("LUO_NA_SWELL_STEP_EM", "0.08"))
 
@@ -692,10 +692,11 @@ LUO_SMALL_PLUMP_MAX_SCALE = float(os.environ.get("LUO_SMALL_PLUMP_MAX_SCALE", "1
 # 鬣/镶/鬓 vs ~68 in normal glyphs, gaps 28-53. Luo stayed at the LXGW base
 # (53-63) because bolden can only add. Inset every outline of dense glyphs
 # along its normals, ramped by outline ink density.
-LUO_DENSE_SLIM_EM = float(os.environ.get("LUO_DENSE_SLIM_EM", "0.0065"))
+LUO_DENSE_SLIM_EM = float(os.environ.get("LUO_DENSE_SLIM_EM", "0.0042"))
 LUO_DENSE_SLIM_INK_START = float(os.environ.get("LUO_DENSE_SLIM_INK_START", "0.42"))  # outline ink/bbox where the inset starts
 LUO_DENSE_SLIM_INK_FULL = float(os.environ.get("LUO_DENSE_SLIM_INK_FULL", "0.50"))
 LUO_DENSE_SLIM_MIN_CONTOUR_EM = float(os.environ.get("LUO_DENSE_SLIM_MIN_CONTOUR_EM", "0.07"))
+LUO_DENSE_SLIM_GAP_SKIP_CHARS = "言"  # 7-stroke speech radical already lightened by kai component balance
 # Opening this connected frame changes the final leveling vote and tilts its top bar.
 LUO_DENSE_SLIM_CONNECTED_SKIP_CHARS = "榧"
 
@@ -752,7 +753,7 @@ LUO_FACE_NARROW_CHARS = {
     "直": 0.968, "声": 0.968, "套": 0.970, "觉": 0.970, "整": 0.995,
     "瓶": 0.968, "正": 0.972, "云": 0.990, "体": 0.960,
     # residual3 + ugly-queue (bbox-measured vs W04, not overlay impression)
-    "文": 0.960, "天": 0.960, "代": 0.935, "印": 0.965,
+    "文": 0.960, "天": 0.985, "代": 0.935, "印": 0.965,
     # 来: 0.940 over-squeezed mid 横 into a thin bar; settle near 0.97
     "来": 0.968, "点": 0.952, "兮": 0.968, "病": 0.975,
 }
@@ -1864,7 +1865,7 @@ TOP_BOTTOM_UPPER_CONTRACT = 0.98
 # anchor glyphs; v0.4 adds the high-frequency GB2312 level-1 走之 chars so
 # the bottom doesn't read as overweight in body copy. Parameters
 # (WALK_FINAL_*) stay frozen; only this list grows.
-WALK_FINAL_CHARS = "透道遇述远近过这还进通达选送逢迁连运遍适迹造"
+WALK_FINAL_CHARS = "透道遇近过这进通达选送逢迁连运遍迹造"
 WALK_FINAL_X_CONTAIN = float(os.environ.get("LUO_WALK_FINAL_X_CONTAIN", "0.910"))
 WALK_FINAL_BOTTOM_RAISE_EM = float(os.environ.get("LUO_WALK_FINAL_BOTTOM_RAISE_EM", "0.035"))  # v0.4.12: 0.050 → 0.035. The global luo_posture_contain affine already lifts bottoms by ~0.017em at the walk-radical band; stacked with 0.050 the walk chars overshot the W04 bottom edge by +0.02~+0.037em (透/道/远/造/选/述 flipped from below-reference to above-reference in the style audit). Net containment is preserved.
 WALK_FINAL_TAIL_CONTAIN = float(os.environ.get("LUO_WALK_FINAL_TAIL_CONTAIN", "0.125"))
@@ -1984,7 +1985,7 @@ HOMEPAGE_P1_RADICAL_GLYPHS = "往轻给法浅"
 HOMEPAGE_P1_ROOF_GLYPHS = "宙宇安定宿"
 HOMEPAGE_P2_SOURCE_RISK_GLYPHS = "堆共皋其组要稚携净直粟独樽鹿古耳真距型律便更寓展虾仲朗果免雅暑腹窗柯蛟着看郎槊"
 HOMEPAGE_P3_STRUCTURE_GLYPHS = "曲抽角重争盘者岫虽盏求种复基斗色相革事再棹堵难官县每植堆"
-HOMEPAGE_P4_RESIDUAL_RISK_GLYPHS = "去要共朗型携考单技粟稚第樽便理鱼具邑仲皋独值律其身虾快看腹雅柯距展更鹿直扁耳槊由车帖强免建郎轼算走藉里净盛使组主真徘果暑畴路昌夫同较古关如寓追着蓄查眄眼撇详支嫠供境蛟疏旗象细窗娱绝诵根裳维挪别荆很狼输谢奇"
+HOMEPAGE_P4_RESIDUAL_RISK_GLYPHS = "去要共朗型携考单技粟稚第樽便理鱼具邑仲皋独值律其身虾快看腹雅柯距展更鹿直扁耳槊由车帖强免建郎轼算走藉里净盛使组主真徘果暑畴路昌夫同较古关如寓追着蓄查眄眼撇详支嫠供境蛟疏旗象细窗娱绝根裳维挪别荆很狼输谢奇"
 HOMEPAGE_P5_STUBBORN_RISK_GLYPHS = "曲去重抽种盘斗仲如堆考求律盏樽"
 HOMEPAGE_P6_LEFT_RIGHT_GLYPHS = "抽独种技虾便雅柯携稚供堵朗难建邑仲快看腹距展更鹿鱼具皋值律其身阶"
 # v0.4.11: luo_horiz_cap_flatten was a 8-char whitelist; v0.4.11 generalised
@@ -6215,8 +6216,18 @@ def luo_stem_normalize(font: TTFont) -> None:
                                 wn += 1 if y1 > y0 else -1
                 return wn != 0
             yl, yh = max(L[1], R[1]), min(L[2], R[2])
+            (lax, lay), (lbx, lby) = coords[L[6]], coords[L[7]]
+            (rax, ray), (rbx, rby) = coords[R[6]], coords[R[7]]
+
+            def _lin_x(ax_, ay_, bx_, by_, yq_):
+                return (ax_ + bx_) / 2.0 if by_ == ay_ else ax_ + (bx_ - ax_) * (yq_ - ay_) / (by_ - ay_)
+
             if not all(
-                _inside(L[0] + (R[0] - L[0]) * fx, yl + (yh - yl) * f)
+                _inside(
+                    _lin_x(lax, lay, lbx, lby, yl + (yh - yl) * f)
+                    + (_lin_x(rax, ray, rbx, rby, yl + (yh - yl) * f) - _lin_x(lax, lay, lbx, lby, yl + (yh - yl) * f)) * fx,
+                    yl + (yh - yl) * f,
+                )
                 for f in (0.05, 0.2, 0.35, 0.5, 0.65, 0.8, 0.95) for fx in (0.15, 0.35, 0.5, 0.65, 0.85)
             ):
                 continue
@@ -6744,7 +6755,7 @@ def luo_dense_slim(font: TTFont) -> None:
             continue
         slimmed = _slim_dense_outline(glyph, glyf, upm)
         opened = 0
-        if chr(cp) not in LUO_COMPONENT_SIMPLIFY_CHARS:
+        if chr(cp) not in LUO_COMPONENT_SIMPLIFY_CHARS and chr(cp) not in LUO_DENSE_SLIM_GAP_SKIP_CHARS:
             opened = _open_crowded_gaps(glyph, glyf, upm)
         gap_edges += opened
         count += bool(slimmed or opened)
@@ -6752,17 +6763,26 @@ def luo_dense_slim(font: TTFont) -> None:
           f"(max inset {LUO_DENSE_SLIM_EM}em, ink {LUO_DENSE_SLIM_INK_START}-{LUO_DENSE_SLIM_INK_FULL})")
 
 
-def _horizontal_stroke_bodies(glyph, glyf, upm):
+def _horizontal_stroke_bodies(glyph, glyf, upm, *, max_deg: float | None = None, with_spans: bool = False):
     """Return (centreline slope, overlap length) for ink-backed edge pairs.
 
     Short component bars must also vote on posture. Opposing outline edges
     need comparable directions, plausible stroke thickness and actual ink
     between them; a counter's white gap or a tapered foot is not a bar.
+    Downward bottom-zone sweeps (辶 平捺, 竖弯钩, 捺 feet) are excluded so they
+    never skew the rest of the character upward.
     """
     coords = list(glyph.coordinates)
-    width = max(x for x, y in coords) - min(x for x, y in coords)
+    xs = [x for x, _ in coords]
+    ys = [y for _, y in coords]
+    width = max(xs) - min(xs)
+    y_min, y_max = min(ys), max(ys)
+    gh = y_max - y_min
     min_run = max(0.09 * upm, 0.12 * width)
-    max_slope = math.tan(math.radians(LUO_HORIZ_LEVEL_MAX_DEG))
+    max_slope = math.tan(math.radians(LUO_HORIZ_LEVEL_MAX_DEG if max_deg is None else max_deg))
+    neg_sweep_slope = -math.tan(math.radians(2.5))
+    bottom_sweep_y = y_min + 0.30 * gh
+    filter_bottom_sweep = gh > 0.25 * upm
     edges = []
     start = 0
     for end in glyph.endPtsOfContours:
@@ -6773,6 +6793,8 @@ def _horizontal_stroke_bodies(glyph, glyf, upm):
             if abs(dx) < min_run:
                 continue
             slope = (by - ay) / dx
+            if filter_bottom_sweep and slope < neg_sweep_slope and (ay + by) * 0.5 < bottom_sweep_y:
+                continue
             if abs(slope) <= max_slope:
                 lo, hi = sorted((ax, bx))
                 edges.append((lo, hi, slope, ay - slope * ax, dx))
@@ -6800,7 +6822,7 @@ def _horizontal_stroke_bodies(glyph, glyf, upm):
                 if not pen.getResult():
                     break
             else:
-                bodies.append((slope, run))
+                bodies.append((slope, run, lo, hi) if with_spans else (slope, run))
     return bodies
 
 
@@ -6818,9 +6840,10 @@ def luo_horiz_level(font: TTFont) -> None:
         return
     glyf = font["glyf"]
     rcmap = _build_reverse_cmap(font)
+    upm = font["head"].unitsPerEm
     skip = set(LUO_HORIZ_CAP_FLATTEN_FROZEN_CHARS)
-    max_s = math.tan(math.radians(LUO_HORIZ_LEVEL_MAX_DEG))
     target_s = math.tan(math.radians(LUO_HORIZ_LEVEL_TARGET_DEG))
+    neg_sweep_slope = -math.tan(math.radians(2.5))
     glyphs = 0
     total = 0.0
     for gname in font.getGlyphOrder():
@@ -6833,9 +6856,17 @@ def luo_horiz_level(font: TTFont) -> None:
         coords = list(glyph.coordinates)
         flags = glyph.flags
         xs = [c[0] for c in coords]
+        ys = [c[1] for c in coords]
         gw = max(xs) - min(xs)
+        y_min, y_max = min(ys), max(ys)
+        gh = y_max - y_min
         if gw <= 0:
             continue
+        body_vote = chr(cp) in LUO_HORIZ_LEVEL_BODY_CHARS
+        eff_max_deg = LUO_HORIZ_LEVEL_MAX_DEG if body_vote else min(LUO_HORIZ_LEVEL_MAX_DEG, 4.8)
+        max_s = math.tan(math.radians(eff_max_deg))
+        bottom_sweep_y = y_min + 0.30 * gh
+        filter_bottom_sweep = gh > 0.25 * upm
         min_len = LUO_HORIZ_LEVEL_MIN_RATIO * gw
         slopes = []
         weights = []
@@ -6850,15 +6881,16 @@ def luo_horiz_level(font: TTFont) -> None:
                 if abs(dx) < min_len or dx == 0:
                     continue
                 sl = dy / dx
+                if filter_bottom_sweep and sl < neg_sweep_slope and (ay + by) * 0.5 < bottom_sweep_y:
+                    continue
                 if abs(sl) > max_s:
                     continue
                 slopes.append(sl)
                 weights.append(abs(dx))
             start = end + 1
-        body_vote = chr(cp) in LUO_HORIZ_LEVEL_BODY_CHARS
         bodies = None
         if body_vote:
-            bodies = _horizontal_stroke_bodies(glyph, glyf, font["head"].unitsPerEm)
+            bodies = _horizontal_stroke_bodies(glyph, glyf, upm, max_deg=eff_max_deg)
             slopes = [slope for slope, run in bodies]
             weights = [run for slope, run in bodies]
         if not slopes or (len(slopes) < 2 and not body_vote):
@@ -6875,8 +6907,22 @@ def luo_horiz_level(font: TTFont) -> None:
         if abs(med) <= target_s:
             continue
         s_corr = (med - math.copysign(target_s, med)) * min(1.0, LUO_HORIZ_LEVEL_K)
+        body_spans = None
         if bodies is None:
-            bodies = _horizontal_stroke_bodies(glyph, glyf, font["head"].unitsPerEm)
+            body_spans = _horizontal_stroke_bodies(glyph, glyf, upm, max_deg=eff_max_deg, with_spans=True)
+            bodies = [(slope, run) for slope, run, _, _ in body_spans]
+        if not body_vote and body_spans and glyph.numberOfContours >= 3:
+            # Left-right compounds whose horizontal bars only live on ONE half
+            # (副/测/馈/歌/剑/部/则/题) develop a vertical cliff between halves
+            # if globally sheared by 3-4 degrees; symmetric frames (面/用/田/常)
+            # have bars spanning or balancing both sides of cx and level normally.
+            cx_tmp = (max(xs) + min(xs)) / 2.0
+            all_left = all((lo + hi) * 0.5 < cx_tmp + 0.04 * gw and hi < cx_tmp + 0.20 * gw for _, _, lo, hi in body_spans)
+            all_right = all((lo + hi) * 0.5 > cx_tmp - 0.04 * gw and lo > cx_tmp - 0.20 * gw for _, _, lo, hi in body_spans)
+            if all_left or all_right:
+                split_cap = math.tan(math.radians(1.6))
+                if abs(s_corr) > split_cap:
+                    s_corr = math.copysign(split_cap, s_corr)
         if body_vote and bodies:
             # A weighted vote can straighten the longest bar while sending
             # another bar far in the opposite direction. Balance the extremes
@@ -6897,6 +6943,438 @@ def luo_horiz_level(font: TTFont) -> None:
         glyphs += 1
         total += math.degrees(math.atan(s_corr))
     print(f"[luo] horiz level: sheared {glyphs} glyphs, mean {total / max(glyphs, 1):.2f} deg (k={LUO_HORIZ_LEVEL_K})")
+
+
+def luo_refine_chu_shan_structure(font: TTFont) -> None:
+    """Refine 出 and 山 for classical Wei-Jin 上收下展 proportions and 横轻竖重 bars.
+
+    Tapers 出's upper 凵 inward, lightens overly thick horizontal bars, and
+    smoothly tucks the long drooping bottom-right/upper-right vertical feet
+    without introducing corner kinks.
+    """
+    cmap = font.getBestCmap()
+    glyf = font["glyf"]
+    upm = font["head"].unitsPerEm
+    refined = []
+
+    gname = cmap.get(ord("出"))
+    if gname and glyf[gname].numberOfContours == 1:
+        glyph = glyf[gname]
+        coords = list(glyph.coordinates)
+        new_coords = []
+        for x, y in coords:
+            nx, ny = float(x), float(y)
+            xu, yu = nx / upm, ny / upm
+            # 1. Narrow upper 凵 arms inward (上收下展).
+            if yu > 0.335:
+                if xu < 0.36:
+                    nx += 0.024 * upm
+                elif xu > 0.64:
+                    nx -= 0.024 * upm
+            # 2. Lighten bottom horizontal bar (y in [0.00, 0.115]).
+            if 0.14 < xu < 0.785:
+                if -0.005 <= yu <= 0.045:
+                    ny += 0.015 * upm
+                elif 0.080 <= yu <= 0.115:
+                    ny -= 0.005 * upm
+            # 3. Lighten upper horizontal bar (y in [0.375, 0.490]).
+            if 0.21 < xu < 0.735:
+                if 0.375 <= yu <= 0.420:
+                    ny += 0.013 * upm
+                elif 0.455 <= yu <= 0.490:
+                    ny -= 0.005 * upm
+            # 4. Smoothly tuck drooping bottom-right foot (pivot above bar bottom).
+            if xu > 0.72 and yu < 0.032:
+                ny = 0.032 * upm - (0.032 * upm - ny) * 0.50
+            # 5. Smoothly tuck drooping upper-right foot as one continuous curve.
+            if xu > 0.68 and 0.32 <= yu <= 0.408:
+                ny = 0.408 * upm - (0.408 * upm - ny) * 0.62
+            new_coords.append((int(round(nx)), int(round(ny))))
+        for i, pt in enumerate(new_coords):
+            glyph.coordinates[i] = pt
+        glyph.recalcBounds(glyf)
+        refined.append("出")
+
+    gname_s = cmap.get(ord("山"))
+    if gname_s and glyf[gname_s].numberOfContours == 1:
+        glyph = glyf[gname_s]
+        coords = list(glyph.coordinates)
+        new_coords = []
+        for x, y in coords:
+            nx, ny = float(x), float(y)
+            xu, yu = nx / upm, ny / upm
+            # Lighten thick bottom horizontal bar (y in [0.045, 0.155]).
+            if 0.16 < xu < 0.785:
+                if 0.045 <= yu <= 0.080:
+                    ny += 0.013 * upm
+                elif 0.120 <= yu <= 0.155:
+                    ny -= 0.005 * upm
+            # Smoothly tuck drooping bottom-right vertical foot.
+            if xu > 0.72 and yu < 0.068:
+                ny = 0.068 * upm - (0.068 * upm - ny) * 0.52
+            new_coords.append((int(round(nx)), int(round(ny))))
+        for i, pt in enumerate(new_coords):
+            glyph.coordinates[i] = pt
+        glyph.recalcBounds(glyf)
+        refined.append("山")
+
+    gname_si = cmap.get(ord("四"))
+    if gname_si and glyf[gname_si].numberOfContours == 3:
+        # 四's right vertical wall is split on the inside by 儿's bend, so
+        # luo_stem_normalize thins only its left wall (~70) while leaving the
+        # outer right wall at ~94. Trim the outer right wall cleanly inward so
+        # both frame walls read at matched ~74 weight.
+        glyph = glyf[gname_si]
+        coords = list(glyph.coordinates)
+        new_coords = []
+        for x, y in coords:
+            nx, ny = float(x), float(y)
+            xu, yu = nx / upm, ny / upm
+            if xu > 0.84 and 0.04 <= yu <= 0.66:
+                nx -= 0.017 * upm
+            new_coords.append((int(round(nx)), int(round(ny))))
+        for i, pt in enumerate(new_coords):
+            glyph.coordinates[i] = pt
+        glyph.recalcBounds(glyf)
+        refined.append("四")
+
+    if refined:
+        print(f"[luo] refined {''.join(refined)} structure (上收下展, 横轻竖重, smooth tucked feet)")
+
+
+def _inset_glyph_outline(glyph, glyf, upm: int, inset_em: float) -> bool:
+    """Apply a gentle junction-safe inward normal inset to relieve bloated short-stack glyphs."""
+    d = inset_em * upm
+    if d < 0.5 or glyph.numberOfContours <= 0:
+        return False
+    coords = list(glyph.coordinates)
+    new = list(coords)
+    cl = []
+    s1 = 0
+    for e1 in glyph.endPtsOfContours:
+        pts1 = coords[s1:e1 + 1]
+        xs1 = [q[0] for q in pts1]
+        ys1 = [q[1] for q in pts1]
+        cl.append((s1, pts1, min(xs1), max(xs1), min(ys1), max(ys1)))
+        s1 = e1 + 1
+    probe = 3.0 * d
+
+    def _near_other(ci: int, qx: float, qy: float) -> bool:
+        for cj, (_sj, pj, x0, x1, y0, y1) in enumerate(cl):
+            if cj == ci or qx < x0 - probe or qx > x1 + probe or qy < y0 - probe or qy > y1 + probe:
+                continue
+            for ox, oy in ((0, 0), (probe, 0), (-probe, 0), (0, probe), (0, -probe)):
+                tx, ty = qx + ox, qy + oy
+                inside = False
+                for (ax_, ay_), (bx_, by_) in zip(pj, pj[1:] + pj[:1]):
+                    if (ay_ > ty) != (by_ > ty) and tx < ax_ + (bx_ - ax_) * (ty - ay_) / (by_ - ay_):
+                        inside = not inside
+                if inside:
+                    return True
+        return False
+
+    start = 0
+    for ci, end in enumerate(glyph.endPtsOfContours):
+        n = end - start + 1
+        pts = coords[start:end + 1]
+        if n < 3:
+            start = end + 1
+            continue
+        fac = [0.0 if _near_other(ci, pts[j][0], pts[j][1]) else 1.0 for j in range(n)]
+        for _ in range(3):
+            fac = [min(fac[j], (fac[j - 1] + fac[j] + fac[(j + 1) % n]) / 3.0) for j in range(n)]
+        for j in range(n):
+            if fac[j] <= 0.0:
+                continue
+            px, py = pts[j]
+            ax, ay = pts[j - 1]
+            bx, by = pts[(j + 1) % n]
+            nx = ny = 0.0
+            for (x0, y0), (x1, y1) in (((ax, ay), (px, py)), ((px, py), (bx, by))):
+                ex, ey = x1 - x0, y1 - y0
+                el = math.hypot(ex, ey)
+                if el > 1e-6:
+                    nx += ey / el
+                    ny += -ex / el
+            nl = math.hypot(nx, ny)
+            if nl < 1e-6:
+                continue
+            sc = min(1.8, 2.0 / nl) if nl > 1.0 else 1.0
+            dd = d * fac[j]
+            new[start + j] = (int(round(px + dd * sc * nx / nl)), int(round(py + dd * sc * ny / nl)))
+        start = end + 1
+    for i, c in enumerate(new):
+        glyph.coordinates[i] = c
+    glyph.recalcBounds(glyf)
+    return True
+
+
+def luo_separate_fused_radicals(font: TTFont) -> None:
+    """Separate LXGW's fused 讠-甬 contour in 诵 before dense-ink relief runs."""
+    from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
+
+    cmap = font.getBestCmap()
+    glyf = font["glyf"]
+    upm = font["head"].unitsPerEm
+    gname = cmap.get(ord("诵"))
+    if not gname or gname not in glyf:
+        return
+    glyph = glyf[gname]
+    if glyph.numberOfContours < 2:
+        return
+    coords = list(glyph.coordinates)
+    flags = list(glyph.flags)
+    ends = list(glyph.endPtsOfContours)
+    # Find the fused outer contour spanning both 讠 (left) and 甬 (right).
+    start = 0
+    target_ci = None
+    for ci, end in enumerate(ends):
+        pts = coords[start:end + 1]
+        xs = [p[0] for p in pts]
+        area = sum(
+            pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1]
+            for i in range(len(pts))
+        )
+        if area < 0 and min(xs) < 0.15 * upm and max(xs) > 0.80 * upm:
+            target_ci = (ci, start, end)
+            break
+        start = end + 1
+    if target_ci is None:
+        return
+    ci, c_start, c_end = target_ci
+    pts = coords[c_start:c_end + 1]
+    fls = flags[c_start:c_end + 1]
+    n = len(pts)
+
+    # Locate the upper bridge (提 top edge meeting 甬's long upward left wall)
+    # and the lower bridge (甬's lower-left wall returning into 提 bottom edge).
+    i_top = None
+    for k in range(n - 1):
+        x0, y0 = pts[k]
+        x1, y1 = pts[k + 1]
+        if (
+            (fls[k] & 1)
+            and (fls[k + 1] & 1)
+            and 0.35 * upm <= x0 <= 0.46 * upm
+            and 0.18 * upm <= y0 <= 0.28 * upm
+            and (y1 - y0) > 0.20 * upm
+            and abs(x1 - x0) < 0.04 * upm
+        ):
+            i_top = k
+            break
+    if i_top is None:
+        return
+    i_bot = None
+    for k in range(i_top + 2, n - 1):
+        x_prev, y_prev = pts[k - 1]
+        x0, y0 = pts[k]
+        if (
+            (fls[k] & 1)
+            and 0.35 * upm <= x0 <= 0.46 * upm
+            and 0.16 * upm <= y0 <= 0.25 * upm
+            and y_prev < 0.10 * upm
+            and abs(x0 - x_prev) < 0.04 * upm
+        ):
+            i_bot = k
+            break
+    if i_bot is None or i_bot <= i_top + 4:
+        return
+
+    x_wall = min(pts[i_top + 1][0], pts[i_bot - 1][0])
+    x_tip = int(round(x_wall - 0.032 * upm))
+    y_mid = 0.5 * (pts[i_top][1] + pts[i_bot][1])
+    y_tip = int(round(y_mid + 0.008 * upm))
+
+    # Build Contour A (讠 横折提) with a clean calligraphic upward-flicked tip.
+    keep_head = i_top
+    while keep_head > 1 and pts[keep_head][0] > x_tip - 0.022 * upm and pts[keep_head][1] > 0.16 * upm:
+        keep_head -= 1
+    keep_tail = i_bot
+    while keep_tail < n - 1 and pts[keep_tail][0] > x_tip - 0.016 * upm and pts[keep_tail][1] > 0.11 * upm:
+        keep_tail += 1
+    tip_pts = [
+        (int(round(x_tip - 0.014 * upm)), int(round(y_tip - 0.004 * upm))),
+        (x_tip, int(round(y_tip + 0.003 * upm))),
+        (int(round(x_tip + 0.002 * upm)), int(round(y_tip - 0.003 * upm))),
+        (int(round(x_tip - 0.008 * upm)), int(round(y_tip - 0.014 * upm))),
+    ]
+    tip_fls = [0, 1, 0, 1]
+    yan_pts = pts[:keep_head + 1] + tip_pts + pts[keep_tail:]
+    yan_fls = fls[:keep_head + 1] + tip_fls + fls[keep_tail:]
+
+    # Build Contour B (甬 outer) with an unbroken straight vertical left wall.
+    yong_pts = pts[i_top + 1:i_bot]
+    yong_fls = fls[i_top + 1:i_bot]
+
+    # Reassemble glyph contours preserving all other contours in order.
+    new_c: list[tuple[int, int]] = []
+    new_f: list[int] = []
+    new_e: list[int] = []
+    s = 0
+    for idx_c, end in enumerate(ends):
+        if idx_c == ci:
+            new_c.extend(yan_pts)
+            new_f.extend(yan_fls)
+            new_e.append(len(new_c) - 1)
+            new_c.extend(yong_pts)
+            new_f.extend(yong_fls)
+            new_e.append(len(new_c) - 1)
+        else:
+            new_c.extend(coords[s:end + 1])
+            new_f.extend(flags[s:end + 1])
+            new_e.append(len(new_c) - 1)
+        s = end + 1
+
+    glyph.coordinates = GlyphCoordinates(new_c)
+    glyph.flags = bytearray(new_f)
+    glyph.endPtsOfContours = new_e
+    glyph.numberOfContours = len(new_e)
+
+    # Restore 用's shared middle vertical stem in 诵 so it matches the left and
+    # right walls (~0.058em) instead of being pinched by stacked counter opens.
+    coords_b = list(glyph.coordinates)
+    s_b = 0
+    left_h = []
+    right_h = []
+    for e_b in glyph.endPtsOfContours:
+        pts_b = coords_b[s_b:e_b + 1]
+        area_b = sum(
+            pts_b[k][0] * pts_b[(k + 1) % len(pts_b)][1]
+            - pts_b[(k + 1) % len(pts_b)][0] * pts_b[k][1]
+            for k in range(len(pts_b))
+        )
+        if area_b > 0:
+            xs_b = [p[0] for p in pts_b]
+            if max(xs_b) < 0.65 * upm:
+                left_h.append((s_b, e_b, min(xs_b), max(xs_b)))
+            elif min(xs_b) > 0.62 * upm:
+                right_h.append((s_b, e_b, min(xs_b), max(xs_b)))
+        s_b = e_b + 1
+    if len(left_h) == 2 and len(right_h) == 2:
+        cur_mid = min(h[2] for h in right_h) - max(h[3] for h in left_h)
+        target_mid = 0.060 * upm
+        if cur_mid < target_mid:
+            push = int(round((target_mid - cur_mid) * 0.5))
+            for s_h, e_h, xlo, xhi in left_h:
+                xmid = 0.5 * (xlo + xhi)
+                for idx_h in range(s_h, e_h + 1):
+                    px, py = coords_b[idx_h]
+                    if px > xmid:
+                        coords_b[idx_h] = (px - push, py)
+            for s_h, e_h, xlo, xhi in right_h:
+                xmid = 0.5 * (xlo + xhi)
+                for idx_h in range(s_h, e_h + 1):
+                    px, py = coords_b[idx_h]
+                    if px < xmid:
+                        coords_b[idx_h] = (px + push, py)
+            for idx_p, pt in enumerate(coords_b):
+                glyph.coordinates[idx_p] = pt
+
+    glyph.recalcBounds(glyf)
+    print("[luo] separated fused 讠-甬 contours on 诵")
+
+
+def luo_refine_tian_jia_balance(font: TTFont) -> None:
+    """Refine 天 (横轻竖重 bars + softer top caps) and bloated short-stack 驾/笃 weight."""
+    cmap = font.getBestCmap()
+    glyf = font["glyf"]
+    upm = font["head"].unitsPerEm
+    refined = []
+
+    # 1. 天: lighten over-thick top & middle bars (横轻竖重) and soften harsh 45° top bevels.
+    gname_t = cmap.get(ord("天"))
+    if gname_t and glyf[gname_t].numberOfContours == 1:
+        glyph = glyf[gname_t]
+        coords = list(glyph.coordinates)
+        new_coords = []
+        for x, y in coords:
+            nx, ny = float(x), float(y)
+            xu, yu = nx / upm, ny / upm
+            # Top horizontal bar (y ~ 0.697..0.799): slim evenly and soften outer bevels.
+            if 0.14 <= xu <= 0.80 and 0.68 <= yu <= 0.815:
+                if yu <= 0.725:
+                    ny += 0.009 * upm
+                elif yu >= 0.765:
+                    ny -= 0.007 * upm
+                if xu < 0.215 and yu >= 0.735:
+                    nx += 0.009 * upm * min(1.0, (0.215 - xu) / 0.050)
+                elif xu > 0.740 and yu <= 0.785:
+                    nx -= 0.010 * upm * min(1.0, (xu - 0.740) / 0.042)
+            # Middle horizontal bar outside central 撇 junction.
+            elif (xu < 0.410 or xu > 0.545) and 0.390 <= yu <= 0.505:
+                if yu <= 0.430:
+                    ny += 0.006 * upm
+                elif yu >= 0.460:
+                    ny -= 0.004 * upm
+            new_coords.append((int(round(nx)), int(round(ny))))
+        for i, pt in enumerate(new_coords):
+            glyph.coordinates[i] = pt
+        glyph.recalcBounds(glyf)
+        refined.append("天")
+
+    # 2. 驾: relieve full-bolden short-stack bloat across 力/口/马, open 口 counter,
+    #    tame 马's chunky bottom-right hook, and calm 马's bottom horizontal gap/entry.
+    gname_j = cmap.get(ord("驾"))
+    if gname_j and glyf[gname_j].numberOfContours == 5:
+        glyph = glyf[gname_j]
+        _inset_glyph_outline(glyph, glyf, upm, 0.0042)
+        coords = list(glyph.coordinates)
+        ends = list(glyph.endPtsOfContours)
+        s = 0
+        for ci, end in enumerate(ends):
+            pts = coords[s:end + 1]
+            xs = [p[0] for p in pts]
+            ys = [p[1] for p in pts]
+            area = sum(
+                pts[k][0] * pts[(k + 1) % len(pts)][1] - pts[(k + 1) % len(pts)][0] * pts[k][1]
+                for k in range(len(pts))
+            )
+            if area > 0:
+                # 口 inner counter hole: open slightly so it matches 加's airy 口.
+                cx = 0.5 * (min(xs) + max(xs))
+                cy = 0.5 * (min(ys) + max(ys))
+                for i in range(s, end + 1):
+                    px, py = coords[i]
+                    coords[i] = (
+                        int(round(cx + (px - cx) * 1.05)),
+                        int(round(cy + (py - cy) * 1.05)),
+                    )
+            elif max(ys) < 0.20 * upm and min(xs) < 0.20 * upm:
+                # 马 detached bottom horizontal (c3): gently extend right end closer
+                # to the hook and soften the sharp left tip.
+                for i in range(s, end + 1):
+                    px, py = coords[i]
+                    xu, yu = px / upm, py / upm
+                    nx, ny = float(px), float(py)
+                    if xu > 0.55:
+                        nx += 0.018 * upm * min(1.0, (xu - 0.55) / 0.10)
+                    elif xu < 0.145:
+                        nx += 0.008 * upm * min(1.0, (0.145 - xu) / 0.04)
+                    coords[i] = (int(round(nx)), int(round(ny)))
+            elif min(ys) < 0.0 and max(ys) < 0.50 * upm:
+                # 马 upper body + bottom-right 竖折折钩 (c4): lift chunky drooping hook heel.
+                for i in range(s, end + 1):
+                    px, py = coords[i]
+                    xu, yu = px / upm, py / upm
+                    nx, ny = float(px), float(py)
+                    if xu > 0.72 and yu < -0.045:
+                        ny += 0.012 * upm * min(1.0, (-0.045 - yu) / 0.045)
+                    coords[i] = (int(round(nx)), int(round(ny)))
+            s = end + 1
+        for i, pt in enumerate(coords):
+            glyph.coordinates[i] = pt
+        glyph.recalcBounds(glyf)
+        refined.append("驾")
+
+    # 3. 笃: similar short-stack 马-bottom full-bolden relief (lighter inset).
+    gname_d = cmap.get(ord("笃"))
+    if gname_d and glyf[gname_d].numberOfContours >= 3:
+        glyph = glyf[gname_d]
+        _inset_glyph_outline(glyph, glyf, upm, 0.0026)
+        refined.append("笃")
+
+    if refined:
+        print(f"[luo] refined {''.join(refined)} weight and stroke balance")
 
 def luo_pie_tail_fill(font: TTFont) -> None:
     """v0.4.12: give long 撇 tails flesh down to a blunt point (see the
@@ -8157,7 +8635,51 @@ def luo_dense_ink_relief(font: TTFont) -> None:
         if glyph_h <= 0:
             continue
         min_chord_len = 0.22 * glyph_h
+        stem_floor = 0.056 * upm
         moves: dict[int, tuple[float, float]] = {}
+
+        # Precompute flattened contour segments once per glyph for fast exact
+        # horizontal non-zero-winding ink thickness probes along vertical chords.
+        glyph_segs: list[tuple[float, float, float, float]] = []
+        s0 = 0
+        for e0 in ends:
+            m0 = e0 - s0 + 1
+            for j0 in range(m0):
+                p0 = coords[s0 + j0]
+                p1 = coords[s0 + (j0 + 1) % m0]
+                if p0[1] != p1[1]:
+                    glyph_segs.append((float(p0[0]), float(p0[1]), float(p1[0]), float(p1[1])))
+            s0 = e0 + 1
+
+        def _horiz_ink_depth(px: float, py: float, sign: float) -> float:
+            sx_probe = px + sign * 3.0
+            cross: list[tuple[float, int]] = []
+            for x0, y0, x1, y1 in glyph_segs:
+                if (y0 > py) != (y1 > py):
+                    ix = x0 + (x1 - x0) * (py - y0) / (y1 - y0)
+                    cross.append((ix, 1 if y1 > y0 else -1))
+            if not cross:
+                return 0.0
+            cross.sort(key=lambda item: item[0])
+            w = 0
+            idx_c = 0
+            nc = len(cross)
+            while idx_c < nc and cross[idx_c][0] < sx_probe:
+                w += cross[idx_c][1]
+                idx_c += 1
+            if w == 0:
+                return 0.0
+            if sign > 0:
+                for k_c in range(idx_c, nc):
+                    w += cross[k_c][1]
+                    if w == 0:
+                        return cross[k_c][0] - px
+            else:
+                for k_c in range(idx_c - 1, -1, -1):
+                    w -= cross[k_c][1]
+                    if w == 0:
+                        return px - cross[k_c][0]
+            return 0.0
 
         start = 0
         for end in ends:
@@ -8183,10 +8705,34 @@ def luo_dense_ink_relief(font: TTFont) -> None:
                 angle_off_h = math.degrees(math.atan2(abs(dy), abs(dx)))
                 if angle_off_h < 76.0:
                     continue
+                # Preserve tall outer perimeter frame walls (圆/网/面/问/间/阅/周/同)
+                # so dense inner relief never makes box borders skinny or lopsided.
+                mid_x = 0.5 * (ax + bx)
+                if (
+                    length >= 0.42 * glyph_h
+                    and _gw > 0
+                    and (mid_x < _x_min + 0.16 * _gw or mid_x > _x_max - 0.16 * _gw)
+                ):
+                    continue
                 nx = dy / length
                 ny = -dx / length
-                sx = half * nx
-                sy = half * ny
+                # Guard against shaving already-slender vertical stems (e.g. 属's
+                # bottom-left 冂 leg or 诵/通/涌/痛's shared middle 用 stem).
+                sign = 1.0 if nx > 0 else -1.0
+                depths = [
+                    _horiz_ink_depth(ax + dx * t, ay + dy * t, sign)
+                    for t in (0.25, 0.50, 0.75)
+                ]
+                valid_depths = [dp for dp in depths if dp > 4.0]
+                if valid_depths:
+                    min_depth = min(valid_depths)
+                    allowed = min(half, max(0.0, (min_depth - stem_floor) / 2.0), 0.16 * min_depth)
+                else:
+                    allowed = half
+                if allowed < 1.0:
+                    continue
+                sx = allowed * nx
+                sy = allowed * ny
                 idx = ia
                 while True:
                     prev = moves.get(idx)
@@ -8418,7 +8964,12 @@ def _reshape_complete_huo_row(glyph, upm, row):
 
 
 def luo_huo_dot_teardrop(font: TTFont) -> None:
-    """Shape complete four-dot rows; retain the existing connected-row route."""
+    """Gently refine four-dot rows while preserving each glyph's real brush contours.
+
+    Instead of replacing organic calligraphic dots with clone-stamped synthetic
+    teardrops, keep the original hand-drawn contours, subtly balance the first
+    left dot, and gently stand up / flesh out the right dots without collisions.
+    """
     if LUO_HUO_DOT_WMAX_EM <= 0:
         print("[luo] huo dot teardrop: skipped")
         return
@@ -8435,18 +8986,32 @@ def luo_huo_dot_teardrop(font: TTFont) -> None:
         row, infos = _huo_dot_row(glyph, upm)
         if not row:
             continue
-        if len(row) == 4:
-            _reshape_complete_huo_row(glyph, upm, row)
-            glyph.recalcBounds(glyf)
-            touched.append(chr(cp))
-            continue
         coords = glyph.coordinates
         foot = min(d["c"][4] for d in row)
-        rights = row[1:]
-        angles = LUO_HUO_DOT_ANGLES[-len(rights):]
         row_ids = {d["c"][0] for d in row}
         others = [c for c in infos if c[0] not in row_ids]
         changed = False
+        # Subtly settle and align the left-most sweep dot without replacing its real brush shape.
+        if len(row) == 4:
+            d0 = row[0]
+            st0, en0 = d0["c"][0], d0["c"][1]
+            pts0 = [coords[i] for i in range(st0, en0 + 1)]
+            cx0 = sum(p[0] for p in pts0) / len(pts0)
+            cy0 = sum(p[1] for p in pts0) / len(pts0)
+            y0_lo = min(p[1] for p in pts0)
+            dy0 = (foot + 0.014 * upm - y0_lo) * 0.45 if y0_lo > foot + 0.024 * upm else 0.0
+            # Tiny 1.03x cross-axis fleshiness keeps the left dot balanced with the 4th dot.
+            new0 = [
+                (int(round(cx0 + (x - cx0) * 1.03)), int(round(cy0 + (y - cy0) * 1.01 + dy0)))
+                for x, y in pts0
+            ]
+            # Verify no collision with the 2nd dot before applying.
+            if max(p[0] for p in new0) < row[1]["c"][2] - 0.015 * upm:
+                for idx, pt in enumerate(new0):
+                    coords[st0 + idx] = pt
+                changed = True
+        rights = row[1:]
+        angles = LUO_HUO_DOT_ANGLES[-len(rights):]
         for d, ang_t in zip(rights, angles):
             st, en = d["c"][0], d["c"][1]
             pts = [coords[i] for i in range(st, en + 1)]
@@ -8464,14 +9029,16 @@ def luo_huo_dot_teardrop(font: TTFont) -> None:
             width = max(nvals) - min(nvals)
             if width <= 0 or s1 - s0 <= 0:
                 continue
-            k = min(1.5, max(1.0, wmax_t / width))
+            k = min(1.35, max(1.0, wmax_t / width))
             local = []
             for (x, y), sv, nv in zip(pts, svals, nvals):
                 t = (sv - s0) / (s1 - s0)  # 0 at the foot, 1 at the top
                 u = 1.0 - t
-                g = LUO_HUO_DOT_TOP + (1.0 - LUO_HUO_DOT_TOP) * math.sin(0.5 * math.pi * min(1.0, u / 0.8))
+                # Gentle 0.72 top taper keeps real brush fullness (no sharp plastic needles).
+                g = 0.72 + (1.0 - 0.72) * math.sin(0.5 * math.pi * min(1.0, u / 0.8))
                 local.append((sv - s0, (nv - n_mid) * g * k))
-            at = math.radians(ang_t)
+            # Blend 55% toward target angle so each character keeps its natural hand.
+            at = math.radians(d["ang"] + 0.55 * (ang_t - d["ang"]))
             v2 = (-math.cos(at), math.sin(at))
             w2 = (math.sin(at), math.cos(at))
             base_x = fx + n_mid * w[0] + (s0 - (fx * v[0] + fy * v[1])) * v[0]
@@ -8506,6 +9073,34 @@ def luo_huo_dot_teardrop(font: TTFont) -> None:
             for i, (x, y) in zip(range(st, en + 1), new):
                 coords[i] = (int(round(x)), int(round(y)))
             changed = True
+        # Ensure narrow 4-dot rows (e.g. 燃/糕/镳) keep clean horizontal air between adjacent dots.
+        if changed and len(row) == 4:
+            min_gap = max(8, round(0.008 * upm))
+            for _ in range(4):
+                boxes = [
+                    (
+                        min(coords[i][0] for i in range(d["c"][0], d["c"][1] + 1)),
+                        max(coords[i][0] for i in range(d["c"][0], d["c"][1] + 1)),
+                    )
+                    for d in row
+                ]
+                adjusted = False
+                for idx_pair in range(3):
+                    overlap = (boxes[idx_pair][1] + min_gap) - boxes[idx_pair + 1][0]
+                    if overlap <= 0:
+                        continue
+                    for idx_d in (idx_pair, idx_pair + 1):
+                        st_d, en_d = row[idx_d]["c"][0], row[idx_d]["c"][1]
+                        cxs = [coords[i][0] for i in range(st_d, en_d + 1)]
+                        w_d = max(cxs) - min(cxs)
+                        cx_d = (min(cxs) + max(cxs)) / 2.0
+                        if w_d > 0:
+                            scale_x = max(0.82, (w_d - overlap * 0.70) / w_d)
+                            for i in range(st_d, en_d + 1):
+                                coords[i] = (int(round(cx_d + (coords[i][0] - cx_d) * scale_x)), coords[i][1])
+                    adjusted = True
+                if not adjusted:
+                    break
         if changed:
             glyph.recalcBounds(glyf)
             touched.append(chr(cp))
@@ -9291,6 +9886,18 @@ def refine_dot_contours(font: TTFont) -> None:
 
             cx = sum(c_xs) / n_pts
             cy = sum(c_ys) / n_pts
+
+            # Protect structural bottom-right anchor feet (反捺 / 八字底右点 in
+            # 实/贯/共/寒/贤/头/质/贵/赋) from generic small-dot rotation/carving.
+            glyph_w = max(all_xs) - min(all_xs)
+            if (
+                cx > glyph_x_mid
+                and glyph_y_range > 0
+                and (cy - glyph_y_min) / glyph_y_range < 0.34
+                and max(c_w, c_h) >= 0.16 * glyph_w
+            ):
+                start = end + 1
+                continue
 
             rot = DOT_ROTATE_DEG
             is_left = cx < glyph_x_mid
@@ -10974,25 +11581,108 @@ def refine_heart_chars(font: TTFont) -> None:
     )
 
 
+CJK_PUNCT_REQUIRED = "、，。；：！？（）【】《》「」『』“”‘’·…\u3000"
+OPEN_PUNCT_CHARS = "（【《「『"
+CLOSE_PUNCT_CHARS = "）】》」』"
+PAUSE_PUNCT_CHARS = "、，。；：！？"
+
+
 def fit_punctuation_width(font: TTFont, width_ratio: float) -> None:
-    """Compress CJK punctuation advances and keep marks close to preceding text."""
+    """Align and proportion CJK punctuation, quotes, middot and fullwidth space."""
     glyf = font["glyf"]
     hmtx = font["hmtx"]
     cmap = _build_cmap(font)
+    upm = font["head"].unitsPerEm
 
+    # Exact optical layout per punctuation class (in em fractions).
+    # Opening brackets right-align to hug the following word (《笔阵图》).
+    # Closing/pause marks left-align to hug the preceding word.
     count = 0
-    for name in font.getGlyphOrder():
-        if not _is_cjk_punctuation_glyph(name, cmap):
+    for cp in sorted(cmap):
+        ch = chr(cp)
+        name = cmap[cp]
+        glyph = glyf[name]
+        if ch == "\u3000":
+            hmtx[name] = (upm, 0)
+            count += 1
+            continue
+        if ch == "\u00b7":  # middle dot ·
+            if glyph.numberOfContours > 0:
+                glyph.recalcBounds(glyf)
+                target_adv = int(round(upm * 0.36))
+                dx = int(round(target_adv / 2.0 - (glyph.xMin + glyph.xMax) / 2.0))
+                dy = int(round(upm * 0.380 - (glyph.yMin + glyph.yMax) / 2.0))
+                coords = glyph.coordinates
+                for i in range(len(coords)):
+                    x, y = coords[i]
+                    coords[i] = (x + dx, y + dy)
+                glyph.recalcBounds(glyf)
+                hmtx[name] = (target_adv, glyph.xMin)
+                count += 1
+            continue
+        if ch == "\u2026":  # horizontal ellipsis …
+            if glyph.numberOfContours > 0:
+                glyph.recalcBounds(glyf)
+                target_adv = upm
+                dx = int(round(target_adv / 2.0 - (glyph.xMin + glyph.xMax) / 2.0))
+                dy = int(round(upm * 0.380 - (glyph.yMin + glyph.yMax) / 2.0))
+                coords = glyph.coordinates
+                for i in range(len(coords)):
+                    x, y = coords[i]
+                    coords[i] = (x + dx, y + dy)
+                glyph.recalcBounds(glyf)
+                hmtx[name] = (target_adv, glyph.xMin)
+                count += 1
+            continue
+        if ch in "“”‘’":
+            if glyph.numberOfContours > 0:
+                glyph.recalcBounds(glyf)
+                is_double = ch in "“”"
+                is_open = ch in "“‘"
+                target_adv = int(round(upm * (0.48 if is_double else 0.32)))
+                pad = int(round(upm * 0.06))
+                dx = (
+                    int(round(target_adv - pad - glyph.xMax))
+                    if is_open
+                    else int(round(pad - glyph.xMin))
+                )
+                coords = glyph.coordinates
+                for i in range(len(coords)):
+                    x, y = coords[i]
+                    coords[i] = (x + dx, y)
+                glyph.recalcBounds(glyf)
+                hmtx[name] = (target_adv, glyph.xMin)
+                count += 1
+            continue
+        if not _is_cjk_punctuation_cp(cp):
             continue
 
         adv, _lsb = hmtx[name]
-        target_adv = max(320, int(round(adv * width_ratio)))
-        glyph = glyf[name]
+        if ch == "？":
+            target_adv = int(round(upm * 0.82))
+        else:
+            target_adv = max(320, int(round(adv * width_ratio)))
 
         if glyph.numberOfContours > 0:
             glyph.recalcBounds(glyf)
-            left_padding = max(40, int(round(target_adv * 0.16)))
-            dx = int(round(left_padding - glyph.xMin))
+            if ch in OPEN_PUNCT_CHARS:
+                right_pad = max(40, int(round(upm * 0.075)))
+                dx = int(round(target_adv - right_pad - glyph.xMax))
+            elif ch in CLOSE_PUNCT_CHARS:
+                left_pad = max(40, int(round(upm * 0.075)))
+                dx = int(round(left_pad - glyph.xMin))
+            elif ch in "；：":
+                left_pad = max(40, int(round(upm * 0.145)))
+                dx = int(round(left_pad - glyph.xMin))
+            elif ch == "！":
+                left_pad = max(40, int(round(upm * 0.180)))
+                dx = int(round(left_pad - glyph.xMin))
+            elif ch == "？":
+                left_pad = max(40, int(round(upm * 0.110)))
+                dx = int(round(left_pad - glyph.xMin))
+            else:
+                left_pad = max(40, int(round(target_adv * 0.16)))
+                dx = int(round(left_pad - glyph.xMin))
             coords = glyph.coordinates
             for i in range(len(coords)):
                 x, y = coords[i]
@@ -11003,7 +11693,197 @@ def fit_punctuation_width(font: TTFont, width_ratio: float) -> None:
             hmtx[name] = (target_adv, 0)
         count += 1
 
-    print(f"[luo] fitted {count} CJK punctuation glyphs to {width_ratio:.2f}em")
+    print(f"[luo] fitted {count} CJK punctuation glyphs (opening right-aligned, closing/pause left-aligned)")
+
+
+def add_cjk_punctuation_kern(font: TTFont) -> None:
+    """Compress only consecutive CJK punctuation and quote pairs; keep Han strictly 1em."""
+    from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+
+    cmap = _build_cmap(font)
+    upm = font["head"].unitsPerEm
+
+    def sc(v: int) -> int:
+        return int(round(v * upm / 1000.0))
+
+    def grp(chars: str) -> list[str]:
+        return [cmap[ord(c)] for c in chars if ord(c) in cmap]
+
+    stops = grp("、，。；：")
+    ends = grp("！？")
+    opens = grp(OPEN_PUNCT_CHARS)
+    closes = grp(CLOSE_PUNCT_CHARS)
+    open_q = grp("“‘")
+    close_q = grp("”’")
+
+    # Drop stale LXGW chws/halt rules calibrated for 1.0em punctuation so they do not
+    # double-compress our already-fitted 0.75em punctuation.
+    if "GPOS" in font:
+        gpos = font["GPOS"].table
+        if gpos.FeatureList:
+            drop_tags = {"chws", "halt", "vchw", "vhal"}
+            keep_idx = [
+                i for i, rec in enumerate(gpos.FeatureList.FeatureRecord)
+                if rec.FeatureTag not in drop_tags
+            ]
+            if len(keep_idx) < len(gpos.FeatureList.FeatureRecord):
+                remap = {old: new for new, old in enumerate(keep_idx)}
+                gpos.FeatureList.FeatureRecord = [
+                    gpos.FeatureList.FeatureRecord[i] for i in keep_idx
+                ]
+                gpos.FeatureList.FeatureCount = len(gpos.FeatureList.FeatureRecord)
+                for sr in gpos.ScriptList.ScriptRecord:
+                    for ls in [sr.Script.DefaultLangSys] + [
+                        lr.LangSys for lr in sr.Script.LangSysRecord
+                    ]:
+                        if ls:
+                            ls.FeatureIndex = [
+                                remap[i] for i in ls.FeatureIndex if i in remap
+                            ]
+                            ls.FeatureCount = len(ls.FeatureIndex)
+
+    rules = []
+    if stops and opens:
+        rules.append(f"pos @STOP @OPEN {sc(-220)};")
+    if ends and opens:
+        rules.append(f"pos @END @OPEN {sc(-180)};")
+    if closes and stops:
+        rules.append(f"pos @CLOSE @STOP {sc(-220)};")
+    if closes and ends:
+        rules.append(f"pos @CLOSE @END {sc(-180)};")
+    if closes and opens:
+        rules.append(f"pos @CLOSE @OPEN {sc(-240)};")
+    if opens:
+        rules.append(f"pos @OPEN @OPEN {sc(-200)};")
+    if closes:
+        rules.append(f"pos @CLOSE @CLOSE {sc(-200)};")
+    if stops and open_q:
+        rules.append(f"pos @STOP @OPENQ {sc(-240)};")
+    if ends and open_q:
+        rules.append(f"pos @END @OPENQ {sc(-200)};")
+    if stops and close_q:
+        rules.append(f"pos @STOP @CLOSEQ {sc(-240)};")
+    if ends and close_q:
+        rules.append(f"pos @END @CLOSEQ {sc(-200)};")
+    if open_q and opens:
+        rules.append(f"pos @OPENQ @OPEN {sc(-160)};")
+    if closes and close_q:
+        rules.append(f"pos @CLOSE @CLOSEQ {sc(-160)};")
+    if not rules:
+        return
+
+    classes = [
+        f"@{name} = [{' '.join(glyphs)}];"
+        for name, glyphs in (
+            ("STOP", stops),
+            ("END", ends),
+            ("OPEN", opens),
+            ("CLOSE", closes),
+            ("OPENQ", open_q),
+            ("CLOSEQ", close_q),
+        )
+        if glyphs
+    ]
+    fea = "\n".join(
+        [
+            "languagesystem DFLT dflt;",
+            "languagesystem hani dflt;",
+            *classes,
+            "feature kern {",
+            *rules,
+            "} kern;",
+        ]
+    )
+    addOpenTypeFeaturesFromString(font, fea)
+    print(f"[luo] added CJK punctuation kerning ({len(rules)} class rules, Han-to-Han strictly 1em)")
+
+
+def _glyph_ink_centroid(glyph) -> tuple[float, float] | None:
+    """Fast analytical area-weighted centroid of closed contours in font units."""
+    coords = glyph.coordinates
+    if glyph.numberOfContours <= 0 or len(coords) < 3:
+        return None
+    total_a = 0.0
+    cx_num = 0.0
+    cy_num = 0.0
+    start = 0
+    for end in glyph.endPtsOfContours:
+        n = end - start + 1
+        if n < 3:
+            start = end + 1
+            continue
+        a2 = 0.0
+        cx_c = 0.0
+        cy_c = 0.0
+        for k in range(n):
+            x0, y0 = coords[start + k]
+            x1, y1 = coords[start + (k + 1) % n]
+            cross = x0 * y1 - x1 * y0
+            a2 += cross
+            cx_c += (x0 + x1) * cross
+            cy_c += (y0 + y1) * cross
+        # Subtract inner holes (opposite winding) so counters do not skew mass.
+        total_a += a2
+        cx_num += cx_c
+        cy_num += cy_c
+        start = end + 1
+    if abs(total_a) < 10.0:
+        return None
+    return cx_num / (3.0 * total_a), cy_num / (3.0 * total_a)
+
+
+def luo_optical_center_balance(font: TTFont) -> None:
+    """Gently centre CJK optical outliers toward (0.50em, 0.380em), skipping frozen 月."""
+    glyf = font["glyf"]
+    hmtx = font["hmtx"]
+    rcmap = _build_reverse_cmap(font)
+    upm = font["head"].unitsPerEm
+    target_x = upm * 0.500
+    target_y = upm * 0.380
+    deadzone = upm * 0.006
+    max_dx = int(round(upm * 0.042))
+    max_dy = int(round(upm * 0.036))
+    min_x = int(round(upm * 0.020))
+    max_x = int(round(upm * 0.980))
+    min_y = int(round(upm * -0.095))
+    max_y = int(round(upm * 0.870))
+
+    shifted = 0
+    for gname in font.getGlyphOrder():
+        cp = rcmap.get(gname)
+        if cp is None or not (0x4E00 <= cp <= 0x9FFF):
+            continue
+        if chr(cp) == "月":  # frozen anchor checked by check_frozen_glyphs.py
+            continue
+        glyph = glyf[gname]
+        if glyph.numberOfContours <= 0:
+            continue
+        glyph.recalcBounds(glyf)
+        bbox_cx = (glyph.xMin + glyph.xMax) / 2.0
+        bbox_cy = (glyph.yMin + glyph.yMax) / 2.0
+        centroid = _glyph_ink_centroid(glyph)
+        if centroid is None:
+            ink_cx, ink_cy = bbox_cx, bbox_cy
+        else:
+            ink_cx, ink_cy = centroid
+        opt_cx = 0.62 * bbox_cx + 0.38 * ink_cx
+        opt_cy = 0.65 * bbox_cy + 0.35 * ink_cy
+        raw_dx = (target_x - opt_cx) * 0.68
+        raw_dy = (target_y - opt_cy) * 0.68
+        dx = 0 if abs(raw_dx) <= deadzone else max(-max_dx, min(max_dx, int(round(raw_dx))))
+        dy = 0 if abs(raw_dy) <= deadzone else max(-max_dy, min(max_dy, int(round(raw_dy))))
+        dx = max(min_x - glyph.xMin, min(max_x - glyph.xMax, dx))
+        dy = max(min_y - glyph.yMin, min(max_y - glyph.yMax, dy))
+        if dx or dy:
+            coords = glyph.coordinates
+            for i in range(len(coords)):
+                x, y = coords[i]
+                coords[i] = (x + dx, y + dy)
+            glyph.recalcBounds(glyf)
+            adv, _lsb = hmtx[gname]
+            hmtx[gname] = (adv, glyph.xMin)
+            shifted += 1
+    print(f"[luo] optical center balance: gently centered {shifted} CJK glyphs (月 skipped)")
 
 
 def adjust_space_width(font: TTFont, ratio: float) -> None:
@@ -11233,10 +12113,11 @@ ASSET_VERSION_FILES = (
     ROOT / "assets" / "styles" / "luo.css",
     ROOT / "assets" / "styles" / "print.css",
     ROOT / "index.html",
+    ROOT / "proof" / "a4.html",
 )
 ASSET_VERSION_PATH = ROOT / "assets" / "asset_version.txt"
 ASSET_VERSION_PATTERN = re.compile(
-    r"(Luo-Regular\.woff2\?v=|luo\.css\?v=)([^\"'\s)]+)"
+    r"(Luo-Regular\.woff2\?v=|luo\.css\?v=|print\.css\?v=)([^\"'\s)]+)"
 )
 
 
@@ -11391,7 +12272,11 @@ def gb2312_chars() -> tuple[str, str, str]:
 
 
 def site_chars() -> str:
-    chars = "".join(dict.fromkeys(SEED_CHARS + chars_from_files((ROOT / "index.html",))))
+    chars = "".join(
+        dict.fromkeys(
+            SEED_CHARS + CJK_PUNCT_REQUIRED + chars_from_files((ROOT / "index.html",))
+        )
+    )
     print(f"[luo] collected {len(chars)} CJK chars from index.html")
     return chars
 
@@ -11400,6 +12285,7 @@ def starter_chars() -> str:
     chars = "".join(
         dict.fromkeys(
             SEED_CHARS
+            + CJK_PUNCT_REQUIRED
             + cjk_from_text(LANTING_TEXT)
             + cjk_from_text(COMMON_STARTER_CHARS)
             + PRIORITY_CHARS
@@ -11606,6 +12492,7 @@ def main() -> None:
     luo_smooth_shallow_corners(font)
     luo_horiz_weight_rescue(font)  # no-op when EM=0 / chars empty
     luo_free_end_blunt(font)  # no-op when pull=0 / chars empty
+    luo_separate_fused_radicals(font)
     luo_dense_ink_relief(font)
     luo_small_stroke_plump(font)
     luo_face_narrow(font)
@@ -11615,10 +12502,14 @@ def main() -> None:
     luo_huo_dot_teardrop(font)
     luo_posture_contain(font)
     fit_punctuation_width(font, PUNCT_WIDTH_RATIO)
+    add_cjk_punctuation_kern(font)
     adjust_space_width(font, SPACE_WIDTH_RATIO)
     adjust_cjk_spacing(font)
     luo_face_upright(font)
     luo_horiz_level(font)
+    luo_refine_chu_shan_structure(font)
+    luo_refine_tian_jia_balance(font)
+    luo_optical_center_balance(font)
     rewrite_names(font)
     validate_required_chars(font, required_chars, BUILD_CHARS)
     write_debug_reports(font, requested_chars)
