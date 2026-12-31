@@ -1,5 +1,29 @@
 # Font regressions
 
+## 2026-12-31 · Home components and mixed text
+
+Straight edges did not keep the crossing in 鼹 centred under 安. The same
+problem showed up above 口 in 各. The short bar under 冖 in 殼 disappeared,
+and the feet in 其 were too light. Check the compiled Home outlines before
+merging Latin. `scripts/test_kai_home.py` samples the white space on both
+sides of each crossing, the exposed bar and both feet. It checks shared
+components under ink spread as well. In 务 the gap between 夂 and 力 stays
+open at normal weight but can close under 12 units of square spread per side.
+
+Checking Latin and Han separately missed a loss of kerning when a shaper
+chose one script for the whole run in the Literata build. Check both
+directions with `Tw93自己AV` and `自己AV`. A decomposed vowel could also
+look correct in one renderer while CoreText selected Helvetica for ǐ in
+Home Text. `scripts/test_kai_pair.py` and `scripts/test_kai_site.py` check
+the script lookups, direct mappings for all 48 toned vowels and the gaps
+in stacked accents. The site test also samples the three stems of m,
+distinguishes O from 0 and checks the actual line widths used on small screens.
+
+Correct advances still let the serifs touch in very, Spotify and Playwright.
+Both tests measure the facing ink edges on shared rows at 1000 ppem, including
+accented forms and Literata's overhanging Q. This catches accidental joins
+without separating intentional ligatures or widening every word.
+
 ## 2026-12-31 · Home dots and small print
 
 The four dots in 点 looked repetitive in a headline. Several independent

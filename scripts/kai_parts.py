@@ -503,6 +503,43 @@ def evening(x, y, r, b, w=7.55):
     )
 
 
+def top_evening(b, w):
+    """Centre the crossing above the full-width bases in 备, 条 and 务."""
+    return ink(
+        p(35.2, 6.7, 8.3, 34.6, w, 0.095),
+        path(
+            f"29 14.2 L67.8 14.2 L72 12.3 L73.2 12.7 L79.7 17.3 "
+            f"Q62 {b - 8.6} 6.6 {b + 0.3} Q4.1 {b + 0.8} 5.3 {b - 1.35} "
+            f"Q50 {b - 13.2} 66.7 20.25 L26.3 20.25"
+        ),
+        path(
+            f"26.3 21.1 L28.7 18.8 Q50 {b - 16.2} 93.9 {b - 8.2} "
+            f"Q96 {b - 7.5} 94.1 {b - 6.1} L86.7 {b - 0.7} L84.5 {b - 0.7} "
+            f"Q48 {b - 10.7} 26.3 21.1"
+        ),
+    )
+
+
+def side_evening(x, r, b, entry, *, lift_left=1.5):
+    """Narrow 夂. Lift the left tip above 口, but not above the dots in 终."""
+    u = (x + r) / 2 - 7.3
+    tip = b - lift_left
+    return ink(
+        entry,
+        path(
+            f"{u - 4.6} 14.9 L{r - 13.3} 14.9 L{r - 9.9} 13.4 "
+            f"L{r - 8.5} 13.8 L{r - 3.3} 17.8 Q{r - 17.8} {tip - 10.4} {x + 0.5} {tip + 0.3} "
+            f"Q{x - 1.7} {tip + 1} {x - 0.5} {tip - 1.4} "
+            f"Q{r - 23.4} {tip - 16.9} {r - 14.1} 20.7 L{u - 7.3} 20.7"
+        ),
+        path(
+            f"{u - 8.1} 22.2 L{u - 5.1} 19.9 Q{u + 6.5} {b - 17.9} {r + 3.2} {b - 7.9} "
+            f"Q{r + 4.6} {b - 7.2} {r + 3.3} {b - 6} L{r - 3.1} {b - 0.6} "
+            f"L{r - 5} {b - 0.8} Q{u + 5.3} {b - 11.4} {u - 8.1} 22.2"
+        ),
+    )
+
+
 def flip(x, y, r, b, w=7.6):
     """彐."""
     return ink(
@@ -876,16 +913,18 @@ def exchange(x=37, y=6, r=94, b=94):
     )
 
 
-def its(x=5, y=6, r=51, b=95):
+def its(x, y, r, b, foot):
+    """Narrow 其 in 期 and 斯. Leave room for the neighbouring 月 or 斤."""
+    left, right = x + 11.4, r - 11.5
     return ink(
-        h(x, y + 12, r, 5.8),
-        v(x + 11, y, b - 25, 6.85, 0, "flat"),
-        v(r - 11, y, b - 26, 6.95, 0, "flat"),
-        rail(x + 11, y + 28, r - 11, 5.45),
-        rail(x + 11, y + 44, r - 11, 5.55),
-        h(x - 1, b - 28, r, 6.15),
-        p(x + 13, b - 15, x, b, 7.2, 0.075),
-        dot(r - 19, b - 17, r - 8, b - 5, 6.95),
+        h(x + 1.75, y + 12, r - 1.25, 5.8),
+        v(left, y, b - 25.7, 7, 0, "flat"),
+        v(right, y, b - 25.9, 7.05, 0, "flat"),
+        rail(left, y + 27.7, right, 5.35),
+        rail(left, y + 43.55, right, 5.4),
+        h(x - 1.1, b - 28.6, r, 6.2),
+        p(x + 14.8, b - 14.4, x - 1.2, b - 0.2, 7.45, 0.07),
+        foot,
     )
 
 

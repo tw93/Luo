@@ -15,7 +15,6 @@ from kai_parts import (
     dog,
     door,
     earth,
-    evening,
     field,
     fire_dots,
     flat_fall,
@@ -51,6 +50,7 @@ from kai_parts import (
     root,
     sell,
     sheep,
+    side_evening,
     silk,
     sound,
     speech,
@@ -117,7 +117,7 @@ READING = {
     ),
     "络": ink(
         silk(4, 33),
-        evening(38, 5, 92, 57, 7.95),
+        side_evening(38, 92, 57, p(57.7, 6.8, 36, 33.1, 7.95, 0.077)),
         frame(43, 60, 88, 91, w=7.5, t=6.2, inset=0.8, foot=3.25),
     ),
     "遗": ink(

@@ -4,14 +4,17 @@ import hashlib
 import urllib.request
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unicodedata import normalize
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import build_kai_home as home
 from fontTools.fontBuilder import FontBuilder
 from fontTools.merge import Merger
+from fontTools.otlLib.builder import buildLookup, buildPairPosGlyphs, buildValue
 from fontTools.subset import Options, Subsetter
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.scaleUpem import scale_upem
+from fontTools.ttLib.tables import otTables
 from fontTools.ttLib.tables._g_l_y_f import SCALED_COMPONENT_OFFSET
 from fontTools.varLib.featureVars import sortFeatureList
 from fontTools.varLib.instancer import instantiateVariableFont
@@ -26,10 +29,24 @@ SOURCE = (
 SHA256 = "b41138c9373112f32abb589cc22e8674b06ed4048b0c513be922bdd26f274440"
 AXES = {"opsz": 21, "wght": 400}
 LATIN_EM = 940
-RISE = 70
+RISE = 76
 FAMILY = "Luo Home"
 PS_NAME = "LuoHome-Regular"
 OUT = home.OUT / "bilingual"
+
+# Extra clearance in the fitted em, on top of the source kerning. The
+# overhang of f meets high marks and capitals, Q's tail meets descenders.
+LITERATA_KERN = (
+    ("f", "BDEFHIKLNPRÐÞ", 28),
+    ("f", "U17", 50),
+    ("f", "VWXYþ", 66),
+    ("f", "īï", 99),
+    ("f", "ǐìî", 63),
+    ("Q", "gy", 98),
+    ("Q", "pþ", 22),
+    ("ï", "VY", 38),
+    ("x", "ø", 20),
+)
 
 CSS = f'''@font-face {{
   font-family: "{FAMILY}";
@@ -131,11 +148,62 @@ def fit_latin(font, em, rise):
     return font
 
 
+def serif_pairs(font, groups):
+    # Keep the same spacing on accented bases (RA, RÁ, RǍ). A rule
+    # specific to a particular mark, such as fǐ, applies only to that form.
+    forms = {}
+    for cp in font.getBestCmap():
+        char = chr(cp)
+        base = normalize("NFD", char)[0]
+        forms.setdefault(base, []).append(char)
+
+    def expand(bases):
+        return [c for base in bases for c in forms.get(base, base)]
+
+    return {
+        a + b: gap
+        for left, right, gap in groups
+        for a in expand(left)
+        for b in expand(right)
+    }
+
+
+def kern_letters(font, adjustments):
+    gpos = font["GPOS"].table
+    cmap = font.getBestCmap()
+    pairs = {
+        (cmap[ord(a)], cmap[ord(b)]): (buildValue({"XAdvance": v}), None)
+        for (a, b), v in adjustments.items()
+    }
+    lookup = buildLookup(buildPairPosGlyphs(pairs, font.getReverseGlyphMap()))
+    index = len(gpos.LookupList.Lookup)
+    gpos.LookupList.Lookup.append(lookup)
+    features = gpos.FeatureList.FeatureRecord
+    existing = [r.Feature for r in features if r.FeatureTag == "kern"]
+    if existing:
+        for feature in existing:
+            feature.LookupListIndex.append(index)
+        return
+    # The proportional JetBrains study needs a new kern feature alongside
+    # the existing mark and mkmk lookups.
+    record = otTables.FeatureRecord()
+    record.FeatureTag = "kern"
+    record.Feature = otTables.Feature()
+    record.Feature.FeatureParams = None
+    record.Feature.LookupListIndex = [index]
+    features.append(record)
+    for script in gpos.ScriptList.ScriptRecord:
+        script.Script.DefaultLangSys.FeatureIndex.append(len(features) - 1)
+    sortFeatureList(gpos)
+
+
 def latin_proof(path):
     font = TTFont(path)
     subset_latin(font)
     instantiateVariableFont(font, AXES, inplace=True)
-    return fit_latin(font, LATIN_EM, RISE)
+    fit_latin(font, LATIN_EM, RISE)
+    kern_letters(font, serif_pairs(font, LITERATA_KERN))
+    return font
 
 
 def identify(
@@ -199,6 +267,26 @@ def identify(
     os2.recalcCodePageRanges(font)
 
 
+def share_kerning(font):
+    # CoreText may shape a Latin-led mixed run with the Latin script alone.
+    # The default feature contains disjoint Latin and Han pair lookups. Use
+    # both within either script, without adding any cross-script pairs.
+    gpos = font["GPOS"].table
+    features = gpos.FeatureList.FeatureRecord
+    scripts = {r.ScriptTag: r.Script for r in gpos.ScriptList.ScriptRecord}
+    default = scripts["DFLT"].DefaultLangSys
+    both = next(i for i in default.FeatureIndex if features[i].FeatureTag == "kern")
+    for script in scripts.values():
+        for language in [script.DefaultLangSys] + [
+            r.LangSys for r in script.LangSysRecord
+        ]:
+            if language:
+                language.FeatureIndex = [
+                    both if features[i].FeatureTag == "kern" else i
+                    for i in language.FeatureIndex
+                ]
+
+
 def merge_pair(work, latin):
     han = TTFont(work / "home.ttf")
     if han.getBestCmap().keys() & latin.getBestCmap().keys():
@@ -208,6 +296,7 @@ def merge_pair(work, latin):
     # The merger appends the shared default features after mark. Reorder the
     # records by tag while remapping each language's feature indices.
     sortFeatureList(font["GPOS"].table)
+    share_kerning(font)
     return font
 
 

@@ -52,6 +52,77 @@ def check_archive(directory):
     return font
 
 
+def check_mixed_kerning(face):
+    # A single-script shaper must still apply the other script's pairs
+    # inside the same run. Separate Latin and Han tests cannot catch this.
+    table = face["GPOS"].table
+    features = table.FeatureList.FeatureRecord
+    lookups = {}
+    for record in table.ScriptList.ScriptRecord:
+        indices = record.Script.DefaultLangSys.FeatureIndex
+        lookups[record.ScriptTag] = [
+            lookup
+            for i in indices
+            if features[i].FeatureTag == "kern"
+            for lookup in features[i].Feature.LookupListIndex
+        ]
+    assert lookups["DFLT"] == lookups["latn"] == lookups["hani"]
+    assert len(set(lookups["DFLT"])) >= 2
+
+
+def check_serif_gaps(face, pairs):
+    # Compare the actual facing edges on each shared row. The bounding
+    # boxes of f and Q legitimately extend over the neighbouring letter.
+    def edges(char):
+        mask, (x, y) = face.getmask2(char, mode="L", anchor="ls")
+        data, (width, height) = bytes(mask), mask.size
+        result = {}
+        for i in range(height):
+            row = data[i * width : (i + 1) * width]
+            if right := len(row.rstrip(b"\0")):
+                result[y + i] = x + width - len(row.lstrip(b"\0")), x + right
+        return result
+
+    for a, b in pairs:
+        left, right = edges(a), edges(b)
+        offset = face.getlength(a + b) - face.getlength(b)
+        gap = offset + min(right[y][0] - left[y][1] for y in left.keys() & right.keys())
+        assert 12 <= gap <= 48, (a + b, gap)
+
+
+def check_latin_position(face):
+    """Keep ascenders inside the Han body and lowercase off the low baseline."""
+    cmap = face.getBestCmap()
+    cap, x = (face["glyf"][cmap[ord(c)]] for c in "Hx")
+    assert x.yMin == cap.yMin
+    assert 455 <= x.yMax - x.yMin <= 500 and 710 <= cap.yMax <= 750
+    # Average the centres of capitals and lowercase. The Home grid is
+    # centred on y=375. Allow the lowercase to pull the pair down by 20.
+    mid = (cap.yMax + cap.yMin + x.yMax + x.yMin) / 4
+    assert 355 <= mid <= 375, mid
+
+
+def check_tone_vowels(face):
+    # CoreText can select a fallback for a precomposed vowel even when
+    # decomposed text looks right. Test the actual Unicode mapping.
+    tones = "āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ"
+    cmap, glyf = face.getBestCmap(), face["glyf"]
+    missing = [c for c in tones + tones.upper() if ord(c) not in cmap]
+    assert not missing, missing
+    # Only the stem and caron should remain in ǐ.
+    _, ends, _ = glyf[cmap[ord("ǐ")]].getCoordinates(glyf)
+    assert len(ends) == 2, ends
+    for c in "ǖǘǚǜǕǗǙǛ":
+        # Neither the dots nor the tone may run into the preceding level.
+        glyph = glyf[cmap[ord(c)]]
+        body, dots, tone = sorted(
+            (glyf[p.glyphName].yMin + p.y, glyf[p.glyphName].yMax + p.y)
+            for p in glyph.components
+        )
+        gaps = dots[0] - body[1], tone[0] - dots[1]
+        assert min(gaps) >= 32, (c, gaps)
+
+
 def check_drawings(font, han):
     cmap = font.getBestCmap()
     assert set(range(32, 127)) <= cmap.keys()
@@ -66,9 +137,11 @@ def check_drawings(font, han):
             assert font["vmtx"][glyph] == (1000, (1000 - g.yMax + g.yMin) // 2)
     # The lowercase must sit above the Roman baseline while the ascenders
     # stay inside the Han body. Check the accent against its plain base.
-    cap, x, e, acute = (font["glyf"][cmap[ord(c)]] for c in "Hxeé")
-    assert x.yMin == cap.yMin == pair.RISE
-    assert 455 <= x.yMax - x.yMin <= 500 and 710 <= cap.yMax <= 750
+    check_mixed_kerning(font)
+    check_latin_position(font)
+    check_tone_vowels(font)
+    cap, e, acute = (font["glyf"][cmap[ord(c)]] for c in "Heé")
+    assert cap.yMin == pair.RISE
     assert e.yMin == acute.yMin and acute.yMax > e.yMax
 
 
@@ -80,6 +153,7 @@ def check_latin(path):
     for s in ("自A", "A己", "自，己"):
         assert face.getlength(s) == face.getlength(s, features=["-kern"]), s
     assert face.getlength("fi") < face.getlength("fi", features=["-liga"])
+    check_serif_gaps(face, ("Qg", "Qy", "fB", "fU", "fǐ", "fï"))
     assert face.getlength("1") < face.getlength("0")
     assert len({face.getlength(c, features=["tnum"]) for c in "0123456789"}) == 1
     # Real card and narrow footer slots at 15 CSS pixels with normal tracking.

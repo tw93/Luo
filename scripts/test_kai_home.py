@@ -27,7 +27,7 @@ def check_strokes(font):
     """These drawings use one contour per stroke, including covered joins."""
     cmap = font.getBestCmap()
     # The second bar under 立, top bar of 覀 and middle dot of 詹 are easy to miss.
-    for ch, strokes in {"新": 13, "覆": 18, "檐": 17}.items():
+    for ch, strokes in {"新": 13, "覆": 18, "檐": 17, "殼": 12}.items():
         drawn = font["glyf"][cmap[ord(ch)]].numberOfContours
         assert drawn >= strokes, (ch, drawn, strokes)
 
@@ -260,6 +260,30 @@ def check_home_openings(path):
     assert 65 <= right - left <= 110, ("页", left, right)
     upper, lower = (spans("产", y)[0] for y in (246, 546))
     assert upper[1] - upper[0] + 24 < lower[1] - lower[0], ("产", upper, lower)
+
+    # Sample the two white wedges around the crossing. Straight horizontal
+    # strokes alone cannot catch a 女 or 夂 leaning away from its box.
+    def wedge(ch, y):
+        (_, right), (left, _) = spans(ch, y)[-2:]
+        return (right + left) / 2
+
+    for ch, axis, above, below in (
+        ("鼹", sum(spans("鼹", 190)[-1]) / 2, 774, 890),
+        ("各", wedge("各", 666), 288, 480),
+    ):
+        centre = (wedge(ch, above) + wedge(ch, below)) / 2
+        assert abs(centre - axis) <= 18, (ch, centre, axis)
+
+    # The short bar below 冖 must be visible, not just present.
+    left, right = spans("殼", 502)[0]
+    assert 120 <= left < right <= 380 and right - left >= 170, ("殼", left, right)
+    upper, lower = spans("其", 186)[0], spans("其", 664)[0]
+    assert upper[0] - lower[0] >= 50 and lower[1] - upper[1] >= 50, ("其", upper, lower)
+    feet = spans("其", 864)
+    assert len(feet) == 2 and min(r - l for l, r in feet) >= 90, ("其", feet)
+    # In 务, 夂 and 力 must be separate at normal weight. The diagonal
+    # gap can close under the square spread filter used for heavy ink.
+    assert regions(ImageOps.invert(proof_mask(face, "务")), min_area=16) == 2, "务"
     for group, right_side in (
         ("阳阶障阵隐随附陆除限阴隔防陈际降隆阿险队陶陵", False),
         ("那邮部哪", True),
@@ -301,7 +325,15 @@ def check_print_openings(path):
 
     # A closing gap can also link two strokes without trapping any white.
     # Guard the minimum, since subpixel rounding can separate a close pair.
-    for minimum, chars in {3: "做静", 4: "质费断潮", 7: "照鼹", 8: "嘿"}.items():
+    for minimum, chars in {
+        2: "各备",
+        3: "做静条路格络略",
+        4: "质费断潮斯",
+        5: "数终",
+        6: "殼",
+        7: "照鼹",
+        8: "嘿",
+    }.items():
         for ch in chars:
             ink = print_spread(proof_mask(face, ch))
             groups = regions(ImageOps.invert(ink), min_area=16)
