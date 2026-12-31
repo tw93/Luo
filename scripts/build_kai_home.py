@@ -24,7 +24,7 @@ from kai_strokes import bar, bowl, dot, ink, rail, v
 from kai_titles import TITLES
 
 ROOT = Path(__file__).resolve().parents[1]
-REVISION = 1.002
+REVISION = 1.003
 CJK = re.compile(r"[㐀-鿿　-〿！-～]")
 
 # Keep the earlier phrase studies intact. These six drawings have a different
@@ -329,7 +329,7 @@ TITLE_BEARINGS = {
 
 
 def facing_stems(glyph):
-    """Long straight edges near the ink bounds make a gap look smaller."""
+    """Find long edges near the ink bounds, including the entry to a hook."""
     left = right = False
     start = 0
     for end in glyph.endPtsOfContours:
@@ -337,11 +337,35 @@ def facing_stems(glyph):
             j = start if i == end else i + 1
             x, y = glyph.coordinates[i]
             u, v = glyph.coordinates[j]
-            if x == u and abs(y - v) >= 200 and glyph.flags[i] & glyph.flags[j] & 1:
-                left |= x - glyph.xMin <= 45
-                right |= glyph.xMax - x <= 45
+            on_curve = (glyph.flags[i] & 1) + (glyph.flags[j] & 1)
+            straight = on_curve == 2 and x == u and abs(y - v) >= 200
+            # A quadratic control arm measures the tangent, not the whole
+            # visible edge. Require a longer, nearly vertical arm (陶, 动).
+            hook = on_curve == 1 and abs(x - u) <= 15 and abs(y - v) >= 350
+            if straight or hook:
+                left |= min(x, u) - glyph.xMin <= 60
+                right |= glyph.xMax - max(x, u) <= 60
         start = end + 1
     return left, right
+
+
+def pair_room(r, r_stem, l, l_stem):
+    """Bound tightening before the shaper rounds the two origins separately."""
+    gap = r + l
+    # 70 units is just under a pixel at 14 ppem. With less than that
+    # bearing, a stem can occupy the outermost column of its cell.
+    inset = 70
+    exposed = (r_stem and r < inset) or (l_stem and l < inset)
+    if not (r_stem and l_stem):
+        return gap - (100 if exposed else inset)
+
+    # Even a tiny trim can lose a pixel after preceding text (可印刷区).
+    # Only spend that pixel when both stems are inset. Larger adjustments
+    # need the full clearance again, since they can cost two pixels (川区).
+    room = gap - 180
+    if not exposed:
+        room = max(room, min(inset, gap - 2 * inset))
+    return room
 
 
 def fit_han_pairs(font):
@@ -369,9 +393,8 @@ def fit_han_pairs(font):
         for l, l_stem in sorted(left):
             gap = r + l
             # Open edges can tuck in. Long facing stems look closer (删除).
-            # Leave at least 70 units clear, even at the class boundary.
             fit = round(0.45 * gap) - 12 * (r_stem + l_stem)
-            trim = min(125, fit, gap - 70)
+            trim = min(125, fit, pair_room(r, r_stem, l, l_stem))
             if trim > 0:
                 rules.append(f"pos @R{r}_{r_stem} @L{l}_{l_stem} -{trim};")
     if not rules:

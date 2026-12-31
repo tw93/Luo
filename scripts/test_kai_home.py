@@ -166,11 +166,22 @@ def check_shaping(path):
     lead = "把任意网页打包成轻量的跨平台桌面应用"
     assert face.getlength(lead) * 0.016 <= 276
     # Give two facing stems more room than one with similar bearings.
-    assert face.getlength("中文") < face.getlength("删除") < 2000
+    assert face.getlength("中文") < face.getlength("删除") == 2000
     assert face.getlength("自己") < 1900
     assert (
         face.getlength("自己") < face.getlength("每天") < face.getlength("天都") == 2000
     )
+    # The preceding advances put the two origins on opposite sides of a
+    # half pixel. Check their snapped separation in the shaped line.
+    for text, size, minimum in (
+        ("可印刷区", 12, 12),
+        ("是四川区", 13, 12),
+        ("新荆闪", 14, 14),
+    ):
+        small = ImageFont.truetype(str(path), size, layout_engine=ImageFont.Layout.RAQM)
+        first = int(small.getlength(text[:-1]) - size + 0.5)
+        second = int(small.getlength(text) - size + 0.5)
+        assert second - first >= minimum, text
 
 
 def check_spacing(font, web):
@@ -201,20 +212,35 @@ def check_spacing(font, web):
     assert all(shift(i, 0) == 0 for i in range(pairs.Class1Count))
     assert adjustment("自", "己") < adjustment("每", "天") < adjustment("天", "都") == 0
     assert adjustment("自", "己") < -100
-    assert adjustment("中", "文") < adjustment("删", "除") < 0
+    # Any nonzero adjustment can cost one whole pixel in running text.
+    # Check the worst case, even on systems without Raqm.
+    for pair in ("刷区", "陶吧", "荆政", "荆闪", "删除"):
+        assert adjustment(*pair) == 0, pair
+    assert adjustment("中", "文") < adjustment("删", "除")
+    for pair, size in (("川区", 13), ("曷闪", 14)):
+        assert -adjustment(*pair) * size <= 1000, pair
     # Check the closest possible ink for every class pair, even in unseen copy.
     right, left = {}, {}
     for name in pairs.Coverage.glyphs:
-        i = pairs.ClassDef1.classDefs.get(name, 0)
-        bearing = font["hmtx"][name][0] - font["glyf"][name].xMax
-        right[i] = min(right.get(i, bearing), bearing)
+        glyph = font["glyf"][name]
+        key = pairs.ClassDef1.classDefs.get(name, 0), home.facing_stems(glyph)[1]
+        bearing = font["hmtx"][name][0] - glyph.xMax
+        right[key] = min(right.get(key, bearing), bearing)
     for name, j in pairs.ClassDef2.classDefs.items():
-        bearing = font["glyf"][name].xMin
-        left[j] = min(left.get(j, bearing), bearing)
-    for i, r in right.items():
-        for j, l in left.items():
+        glyph = font["glyf"][name]
+        key = j, home.facing_stems(glyph)[0]
+        left[key] = min(left.get(key, glyph.xMin), glyph.xMin)
+    for (i, r_stem), r in right.items():
+        for (j, l_stem), l in left.items():
             delta = shift(i, j)
-            assert -125 <= delta <= 0 and (delta == 0 or l + r + delta >= 70)
+            if not delta:
+                continue
+            gap = l + r + delta
+            assert -125 <= delta < 0 and gap >= 70
+            if (r_stem and r < 70) or (l_stem and l < 70):
+                assert gap >= 100
+            if r_stem and l_stem:
+                assert gap >= 180 or (min(r, l) >= 70 and delta >= -70 and gap >= 140)
 
 
 def check(directory):

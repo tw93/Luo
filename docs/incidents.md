@@ -12,3 +12,9 @@ merging Latin or adding website styles. `scripts/test_kai_home.py` checks
 straight edges in the compiled outlines, counter and join counts, the minimum
 clearance of every kerned class pair and default shaping against the 1em grid.
 The bilingual tests repeat the shaping checks after merging.
+
+At 12 px the two stems in 刷区 could touch. Testing just a pair at the start
+of a line missed a second case in 可印刷区. Fractional advances in 可印 shifted
+the rounded origins by a pixel relative to each other. The same build test
+now checks clearance for exposed stems, including curved hook entries, and
+the snapped positions in running text at 12, 13 and 14 px.
