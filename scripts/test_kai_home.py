@@ -23,10 +23,38 @@ def check_strokes(font):
         drawn = font["glyf"][cmap[ord(ch)]].numberOfContours
         assert drawn >= strokes, (ch, drawn, strokes)
 
+    # A cut ends on the outline. A rounded return puts the extreme at a
+    # control point instead. Check the right tips and both shoulders of each 口.
+    for ch, strokes in {"一": 1, "十": 1, "口": 3, "品": 9}.items():
+        glyph = font["glyf"][cmap[ord(ch)]]
+        axis = 0 if strokes == 1 else 1
+        start = 0
+        assert len(glyph.endPtsOfContours) >= strokes, ch
+        for j, end in enumerate(glyph.endPtsOfContours[:strokes]):
+            if j % 3 != 2:  # skip the bottom rail
+                tip = max(
+                    range(start, end + 1), key=lambda i: glyph.coordinates[i][axis]
+                )
+                assert glyph.flags[tip] & 1, (ch, j)
+            start = end + 1
+
+
+def regions(image, min_area=1):
+    """Count and fill disjoint black regions in a binary proof."""
+    remaining = 0
+    area = image.histogram()[0]
+    while area:
+        pixel = image.tobytes().index(b"\x00")
+        ImageDraw.floodfill(image, (pixel % image.width, pixel // image.width), 255)
+        after = image.histogram()[0]
+        remaining += area - after >= min_area
+        area = after
+    return remaining
+
 
 def check_counters(path):
     """Catch joins that enclose unintended white space and lost openings in boxes."""
-    face = ImageFont.truetype(path, 128)
+    face = ImageFont.truetype(str(path), 128)
     for count, chars in {
         0: "飞逃挑怅疏例烈列老佬炫玄庭霆",
         1: "跳放",
@@ -43,22 +71,33 @@ def check_counters(path):
             # Fill the outside first, then ignore isolated raster specks.
             ImageDraw.floodfill(image, (0, 0), 255)
             image = image.filter(ImageFilter.MaxFilter(3))
-            remaining = 0
-            while (pixel := image.tobytes().find(b"\x00")) >= 0:
-                ImageDraw.floodfill(
-                    image, (pixel % image.width, pixel // image.width), 255
-                )
-                remaining += 1
+            remaining = regions(image)
             assert remaining == count, (ch, remaining, count)
+
+
+def check_joins(path):
+    """Inspect the narrow joins that close up at the normal 128 px proof size."""
+    face = ImageFont.truetype(str(path), 384)
+    for ch, components in {"剑": 7, "智": 3, "疑": 3, "幽": 3}.items():
+        mask = face.getmask(ch, mode="L")
+        image = Image.frombytes("L", mask.size, bytes(mask))
+        paper = ImageOps.expand(image.point(lambda v: 255 if v >= 128 else 0), 1)
+        ink = ImageOps.invert(paper)
+        if ch == "幽":
+            ImageDraw.floodfill(paper, (0, 0), 255)
+            # Eroding the two triangles may leave one-pixel tips at the corners.
+            assert regions(paper.filter(ImageFilter.MaxFilter(3)), min_area=16) == 2, ch
+        assert regions(ink) == components, ch
 
 
 def check_shaping(path):
     """Exercise the shaper as well as the GPOS records when HarfBuzz is available."""
-    face = ImageFont.truetype(path, 1000, layout_engine=ImageFont.Layout.RAQM)
+    face = ImageFont.truetype(str(path), 1000, layout_engine=ImageFont.Layout.RAQM)
     title = "做些自己每天都爱用的产品"
     grid = face.getlength(title, features=["-kern"])
     assert grid == 1000 * len(title)
-    assert 0.95 * grid < face.getlength(title) < 0.98 * grid
+    # Narrowing the new brush tips must not tighten the approved line again.
+    assert 0.963 * grid < face.getlength(title) < 0.967 * grid
     assert face.getlength(title, direction="ttb") == grid
     assert face.getlength("自，己") == 2750
     assert (
@@ -131,10 +170,11 @@ def check(directory):
         assert face["name"].getDebugName(5).startswith("Version ")
     check_strokes(font)
     check_counters(path)
+    check_joins(path)
     check_spacing(font, web)
     if features.check("raqm"):
         check_shaping(path)
-    faces = [ImageFont.truetype(path, size) for size in (12, 14, 16, 24, 48, 96)]
+    faces = [ImageFont.truetype(str(path), size) for size in (12, 14, 16, 24, 48, 96)]
     glyphs = font.getGlyphSet()
     for cp, name in font.getBestCmap().items():
         ch = chr(cp)

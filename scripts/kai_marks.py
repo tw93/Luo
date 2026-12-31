@@ -1,6 +1,6 @@
 """Independent Kai drawings for Chinese punctuation."""
 
-from kai_strokes import ink, path, stem
+from kai_strokes import ink, path
 
 MARKS = {
     "《": ink(
@@ -35,6 +35,6 @@ MARKS = {
         ),
         path("22.5 80 C22.5 71 35.5 71 35.5 80 C35.5 89 22.5 89 22.5 80"),
     ),
-    "｜": stem(50, 4, 96, 6.3),
+    "｜": path("46.85 4 L53.15 4 L53.15 96 L46.85 96"),
     "～": path("10 54 C24 20 63 70 86 43 Q92 40 90 46 C73 82 37 30 14 57 Q9 61 10 54"),
 }
