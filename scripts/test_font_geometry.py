@@ -891,5 +891,325 @@ class SmallTextBalanceTests(unittest.TestCase):
             self.assertGreaterEqual(mid_stem, 0.048 * upm)
 
 
+class SystemicFixRegressionTests(unittest.TestCase):
+    def test_inner_holes_follow_outer_transforms(self):
+        # Outer box with a centered hole sitting in the bottom band + an upper bar
+        # triggers luo_bottom_anchor_settle; top/bottom wall thicknesses must match.
+        fb = FontBuilder(2048, isTTF=True)
+        fb.setupGlyphOrder([".notdef", "box"])
+        fb.setupCharacterMap({ord("吉"): "box"})
+        pen = TTGlyphPen(None)
+        # Upper outer block (CW)
+        for pt in ((500, 1500), (1500, 1500), (1500, 1100), (500, 1100)):
+            pen.moveTo(pt) if pt == (500, 1500) else pen.lineTo(pt)
+        pen.closePath()
+        # Lower outer box (CW): y in [100, 600], x in [400, 1600]
+        for i, pt in enumerate(((400, 600), (1600, 600), (1600, 100), (400, 100))):
+            pen.moveTo(pt) if i == 0 else pen.lineTo(pt)
+        pen.closePath()
+        # Symmetric inner hole (CCW): 100u walls top & bottom
+        for i, pt in enumerate(((500, 200), (1500, 200), (1500, 500), (500, 500))):
+            pen.moveTo(pt) if i == 0 else pen.lineTo(pt)
+        pen.closePath()
+        fb.setupGlyf({".notdef": TTGlyphPen(None).glyph(), "box": pen.glyph()})
+        fb.setupHorizontalMetrics({".notdef": (2048, 0), "box": (2048, 0)})
+        font = fb.font
+        with contextlib.redirect_stdout(io.StringIO()):
+            build.luo_bottom_anchor_settle(font)
+        g = font["glyf"]["box"]
+        e0, e1, e2 = g.endPtsOfContours
+        outer_ys = [y for _, y in g.coordinates[e0 + 1 : e1 + 1]]
+        hole_ys = [y for _, y in g.coordinates[e1 + 1 : e2 + 1]]
+        top_wall = max(outer_ys) - max(hole_ys)
+        bot_wall = min(hole_ys) - min(outer_ys)
+        self.assertLessEqual(abs(top_wall - bot_wall), 2)
+
+    def test_bolden_preserves_narrow_inner_hole_winding_and_area(self):
+        with TTFont(build.BASE_FONT) as font, contextlib.redirect_stdout(io.StringIO()):
+            chars = "粮粉觞瓣辫醉簖"
+            build.subset_to_seed(font, chars)
+            cmap = font.getBestCmap()
+            glyf = font["glyf"]
+            src_holes = {}
+            for ch in chars:
+                g = glyf[cmap[ord(ch)]]
+                areas = []
+                s = 0
+                for e in g.endPtsOfContours:
+                    a = build._contour_signed_area(g.coordinates, s, e)
+                    if a > 0:
+                        areas.append((s, e, a))
+                    s = e + 1
+                src_holes[ch] = areas
+                self.assertTrue(areas)
+            build.bolden_glyphs(font, build.BOLDEN_H, build.BOLDEN_V)
+            for ch, holes in src_holes.items():
+                g = glyf[cmap[ord(ch)]]
+                for s, e, orig_a in holes:
+                    new_a = build._contour_signed_area(g.coordinates, s, e)
+                    with self.subTest(char=ch, start=s):
+                        self.assertGreater(new_a, 0)
+                        self.assertGreaterEqual(new_a / orig_a, 0.39)
+
+    def test_small_stroke_plump_skips_contour_inside_outer_ink(self):
+        fb = FontBuilder(2048, isTTF=True)
+        fb.setupGlyphOrder([".notdef", "trapped"])
+        fb.setupCharacterMap({ord("粮"): "trapped"})
+        pen = TTGlyphPen(None)
+        # Large CW outer block
+        for i, pt in enumerate(((200, 1400), (1400, 1400), (1400, 200), (200, 200))):
+            pen.moveTo(pt) if i == 0 else pen.lineTo(pt)
+        pen.closePath()
+        # Small CW sliver sitting strictly inside outer block ink
+        for i, pt in enumerate(((600, 820), (840, 820), (840, 790), (600, 790))):
+            pen.moveTo(pt) if i == 0 else pen.lineTo(pt)
+        pen.closePath()
+        fb.setupGlyf({".notdef": TTGlyphPen(None).glyph(), "trapped": pen.glyph()})
+        fb.setupHorizontalMetrics({".notdef": (2048, 0), "trapped": (2048, 0)})
+        font = fb.font
+        g = font["glyf"]["trapped"]
+        before = list(g.coordinates)
+        with contextlib.redirect_stdout(io.StringIO()):
+            build.luo_small_stroke_plump(font)
+        self.assertEqual(before, list(g.coordinates))
+
+    def test_heart_chars_exclude_left_radical_and_guard_collisions(self):
+        for ch in "恨忆忙悟惊慎慨":
+            self.assertNotIn(ch, build.HEART_CHARS)
+        # Tight left radical must not shift rightward into its neighbor.
+        fb = FontBuilder(2048, isTTF=True)
+        fb.setupGlyphOrder([".notdef", "lr"])
+        fb.setupCharacterMap({ord("性"): "lr"})
+        pen = TTGlyphPen(None)
+        # Left radical (x in [200, 620], y in [200, 1600])
+        for i, pt in enumerate(((200, 1600), (620, 1600), (620, 200), (200, 200))):
+            pen.moveTo(pt) if i == 0 else pen.lineTo(pt)
+        pen.closePath()
+        # Right radical starting only 20u away (x in [640, 1800])
+        for i, pt in enumerate(((640, 1600), (1800, 1600), (1800, 200), (640, 200))):
+            pen.moveTo(pt) if i == 0 else pen.lineTo(pt)
+        pen.closePath()
+        # Third contour so numberOfContours >= 3
+        for i, pt in enumerate(((900, 1200), (1400, 1200), (1400, 900), (900, 900))):
+            pen.moveTo(pt) if i == 0 else pen.lineTo(pt)
+        pen.closePath()
+        fb.setupGlyf({".notdef": TTGlyphPen(None).glyph(), "lr": pen.glyph()})
+        fb.setupHorizontalMetrics({".notdef": (2048, 0), "lr": (2048, 0)})
+        font = fb.font
+        with contextlib.redirect_stdout(io.StringIO()):
+            build.luo_left_radical_contain(font)
+        g = font["glyf"]["lr"]
+        left_xmax = max(x for x, _ in g.coordinates[: g.endPtsOfContours[0] + 1])
+        self.assertLessEqual(left_xmax, 620)
+
+    def test_band_local_lr_clearance_and_walk_final_scope(self):
+        # 1) 追 is outside WALK_FINAL_CHARS and must not be shrunk by refine_walk_final.
+        with TTFont(build.BASE_FONT) as font, contextlib.redirect_stdout(io.StringIO()):
+            build.subset_to_seed(font, "追")
+            g = font["glyf"][font.getBestCmap()[ord("追")]]
+            before = list(g.coordinates)
+            build.refine_walk_final(font)
+            self.assertEqual(before, list(g.coordinates))
+        # 2) 性/慷: sweeping lower stroke on 生/康 extends left of 忄's right dot;
+        # band-local clearance in refine_site_body_readability & luo_left_radical_contain
+        # must keep the dot from expanding/shifting into the right body.
+        with TTFont(build.BASE_FONT) as font, contextlib.redirect_stdout(io.StringIO()):
+            build.subset_to_seed(font, "性慷")
+            build.bolden_glyphs(font, build.BOLDEN_H, build.BOLDEN_V)
+            cmap = font.getBestCmap()
+            glyf = font["glyf"]
+            upm = font["head"].unitsPerEm
+            def right_dot_gap(ch: str) -> float:
+                g = glyf[cmap[ord(ch)]]
+                coords = list(g.coordinates)
+                outers = [
+                    c for c in build._contour_info(g, coords)
+                    if build._contour_signed_area(coords, int(c["start"]), int(c["end"])) <= 0
+                ]
+                # 忄 right dot sits in x in [0.18, 0.42], y in [0.35, 0.78], small area.
+                dots = [
+                    c for c in outers
+                    if 0.18 * upm <= float(c["cx"]) <= 0.40 * upm
+                    and 0.35 * upm <= float(c["cy"]) <= 0.78 * upm
+                    and (float(c["xmax"]) - float(c["xmin"])) < 0.25 * upm
+                ]
+                self.assertTrue(dots, ch)
+                dot = max(dots, key=lambda c: float(c["xmax"]))
+                rhs = max(outers, key=lambda c: float(c["xmax"]))
+                bx = build._contour_band_x_bounds(
+                    coords, int(rhs["start"]), int(rhs["end"]),
+                    float(dot["ymin"]) - 0.02 * upm, float(dot["ymax"]) + 0.02 * upm,
+                )
+                self.assertIsNotNone(bx, ch)
+                return bx[0] - float(dot["xmax"])
+            before_gaps = {ch: right_dot_gap(ch) for ch in "性慷"}
+            build.luo_left_radical_contain(font)
+            build.refine_site_body_readability(font)
+            for ch in "性慷":
+                with self.subTest(char=ch):
+                    self.assertGreaterEqual(right_dot_gap(ch), before_gaps[ch] - 2.0)
+
+    def test_cap_hook_tail_widths_skips_holes_and_upper_cao_ticks(self):
+        with TTFont(build.BASE_FONT) as font, contextlib.redirect_stdout(io.StringIO()):
+            chars = "萏茎萌荻困圈图"
+            build.subset_to_seed(font, chars)
+            build.bolden_glyphs(font, build.BOLDEN_H, build.BOLDEN_V)
+            cmap = font.getBestCmap()
+            glyf = font["glyf"]
+            # Snapshot inner holes on 困圈图 and upper-half points on 萏茎萌荻.
+            hole_before = {}
+            for ch in "困圈图":
+                g = glyf[cmap[ord(ch)]]
+                s = 0
+                hs = []
+                for e in g.endPtsOfContours:
+                    if build._contour_signed_area(g.coordinates, s, e) > 0:
+                        hs.append((s, e, list(g.coordinates[s : e + 1])))
+                    s = e + 1
+                hole_before[ch] = hs
+            upper_before = {}
+            for ch in "萏茎萌荻":
+                g = glyf[cmap[ord(ch)]]
+                ys = [y for _, y in g.coordinates]
+                y_cut = min(ys) + 0.60 * (max(ys) - min(ys))
+                upper_before[ch] = [(i, g.coordinates[i]) for i, (_, y) in enumerate(g.coordinates) if y > y_cut]
+            build.cap_hook_tail_widths(font)
+            for ch, hs in hole_before.items():
+                g = glyf[cmap[ord(ch)]]
+                for s, e, pts in hs:
+                    self.assertEqual(pts, list(g.coordinates[s : e + 1]), ch)
+            for ch, pts in upper_before.items():
+                g = glyf[cmap[ord(ch)]]
+                for i, xy in pts:
+                    self.assertEqual(xy, g.coordinates[i], ch)
+
+    def test_optical_center_balance_contains_wide_and_tall_glyphs(self):
+        fb = FontBuilder(2048, isTTF=True)
+        fb.setupGlyphOrder([".notdef", "wide", "tall"])
+        fb.setupCharacterMap({ord("太"): "wide", ord("章"): "tall"})
+        glyphs = {".notdef": TTGlyphPen(None).glyph()}
+        for name, box in (("wide", (10, 100, 2060, 1500)), ("tall", (200, -210, 1800, 1860))):
+            pen = TTGlyphPen(None)
+            x0, y0, x1, y1 = box
+            for i, pt in enumerate(((x0, y1), (x1, y1), (x1, y0), (x0, y0))):
+                pen.moveTo(pt) if i == 0 else pen.lineTo(pt)
+            pen.closePath()
+            glyphs[name] = pen.glyph()
+        fb.setupGlyf(glyphs)
+        fb.setupHorizontalMetrics({".notdef": (2048, 0), "wide": (2048, 10), "tall": (2048, 200)})
+        font = fb.font
+        with contextlib.redirect_stdout(io.StringIO()):
+            build.luo_optical_center_balance(font)
+        gw = font["glyf"]["wide"]
+        gt = font["glyf"]["tall"]
+        self.assertGreaterEqual(gw.xMin, 45)
+        self.assertLessEqual(gw.xMax, 2003)
+        self.assertLessEqual(gw.xMax - gw.xMin, int(round(2048 * 0.945)) + 2)
+        self.assertLessEqual(gt.yMax, int(round(2048 * 0.878)) + 2)
+
+    def test_topological_radical_dots_and_huo_protection(self):
+        with TTFont(build.BASE_FONT) as font, contextlib.redirect_stdout(io.StringIO()):
+            chars = "濡谰懒态熏默黛焉煦蔫"
+            build.subset_to_seed(font, chars)
+            build.bolden_glyphs(font, build.BOLDEN_H, build.BOLDEN_V)
+            cmap = font.getBestCmap()
+            glyf = font["glyf"]
+            upm = font["head"].unitsPerEm
+            # Verify 熏/默/黛/焉/煦/蔫 all get protected by _huo_dot_protect_starts.
+            for ch in "熏默黛焉煦蔫":
+                starts = build._huo_dot_protect_starts(glyf[cmap[ord(ch)]], upm)
+                with self.subTest(huo_char=ch):
+                    self.assertGreaterEqual(len(starts), 3)
+            # Verify 濡 (out-of-whitelist 氵) & 谰 (out-of-whitelist 讠) keep >=90%
+            # of their upper-left radical dot area through refine_dot_contours.
+            before_areas = {}
+            for ch in "濡谰":
+                g = glyf[cmap[ord(ch)]]
+                s = 0
+                dots = []
+                for e in g.endPtsOfContours:
+                    pts = list(g.coordinates[s : e + 1])
+                    if max(x for x, _ in pts) < 0.36 * upm and min(y for _, y in pts) > 0.35 * upm and 10 <= len(pts) <= 20:
+                        dots.append((s, e, abs(build._contour_signed_area(g.coordinates, s, e))))
+                    s = e + 1
+                self.assertTrue(dots, ch)
+                before_areas[ch] = dots
+            build.refine_dot_contours(font)
+            for ch, dots in before_areas.items():
+                g = glyf[cmap[ord(ch)]]
+                for s, e, old_a in dots:
+                    new_a = abs(build._contour_signed_area(g.coordinates, s, e))
+                    with self.subTest(soft_char=ch, start=s):
+                        self.assertGreater(new_a / old_a, 0.90)
+
+    def test_generalized_fused_yan_separation(self):
+        with TTFont(build.BASE_FONT) as font, contextlib.redirect_stdout(io.StringIO()):
+            chars = "讪讴诓诤诹谕谟谪谭谳谴谶"
+            build.subset_to_seed(font, chars)
+            build.bolden_glyphs(font, build.BOLDEN_H, build.BOLDEN_V)
+            build.luo_separate_fused_radicals(font)
+            cmap = font.getBestCmap()
+            glyf = font["glyf"]
+            upm = font["head"].unitsPerEm
+            for ch in chars:
+                g = glyf[cmap[ord(ch)]]
+                s = 0
+                fused = False
+                for e in g.endPtsOfContours:
+                    if build._contour_signed_area(g.coordinates, s, e) < 0:
+                        xs = [g.coordinates[i][0] for i in range(s, e + 1)]
+                        if min(xs) < 0.15 * upm and max(xs) > 0.80 * upm:
+                            fused = True
+                    s = e + 1
+                with self.subTest(char=ch):
+                    self.assertFalse(fused)
+
+    def test_punctuation_coverage_narrow_brackets_and_kern_rules(self):
+        for ch in "—〈〉～〔〕•々":
+            self.assertIn(ch, build.CJK_PUNCT_REQUIRED)
+        with TTFont(build.BASE_FONT) as font, contextlib.redirect_stdout(io.StringIO()):
+            build.subset_to_seed(font, build.CJK_PUNCT_REQUIRED + "文")
+            build.fit_punctuation_width(font, build.PUNCT_WIDTH_RATIO)
+            build.add_cjk_punctuation_kern(font)
+            cmap = font.getBestCmap()
+            hmtx = font["hmtx"]
+            upm = font["head"].unitsPerEm
+            for ch in "（【「『〈〔）】」』〉〕":
+                self.assertAlmostEqual(hmtx[cmap[ord(ch)]][0] / upm, 0.64, delta=0.01)
+            for ch in "—～々":
+                self.assertEqual(hmtx[cmap[ord(ch)]][0], upm)
+            # Confirm GPOS kern feature exists and covers the newly added classes.
+            gpos = font["GPOS"].table
+            tags = {rec.FeatureTag for rec in gpos.FeatureList.FeatureRecord}
+            self.assertIn("kern", tags)
+
+    def test_na_excludes_left_radical_ticks_and_dense_slim_keeps_h_floor(self):
+        with TTFont(build.BASE_FONT) as font, patch.dict(build._NA_TIPS, clear=True), \
+             contextlib.redirect_stdout(io.StringIO()):
+            build.subset_to_seed(font, "科烷焖")
+            build.luo_na_modulate(font)
+            cmap = font.getBestCmap()
+            for ch in "科烷焖":
+                with self.subTest(char=ch):
+                    self.assertNotIn(cmap[ord(ch)], build._NA_TIPS)
+        # Verify _slim_dense_outline enforces >=0.046em H-bar floor.
+        fb = FontBuilder(1000, isTTF=True)
+        fb.setupGlyphOrder([".notdef", "bars"])
+        fb.setupCharacterMap({ord("冒"): "bars"})
+        pen = TTGlyphPen(None)
+        # Dense pack of 44-unit horizontal bars (below 0.046em floor, high bbox ink > 0.5)
+        for y in (100, 170, 240, 310, 380, 450):
+            for i, pt in enumerate(((100, y + 44), (900, y + 44), (900, y), (100, y))):
+                pen.moveTo(pt) if i == 0 else pen.lineTo(pt)
+            pen.closePath()
+        fb.setupGlyf({".notdef": TTGlyphPen(None).glyph(), "bars": pen.glyph()})
+        fb.setupHorizontalMetrics({".notdef": (1000, 0), "bars": (1000, 0)})
+        font = fb.font
+        g = font["glyf"]["bars"]
+        before = list(g.coordinates)
+        build._slim_dense_outline(g, font["glyf"], 1000)
+        self.assertEqual(before, list(g.coordinates))
+
+
 if __name__ == "__main__":
     unittest.main()
