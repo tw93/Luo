@@ -20,6 +20,11 @@ def check_bundle(folder):
     members.update(f"OFL-{style}.txt" for style in STYLES)
     css = (folder / "site.css").read_text(encoding="utf8")
     assert ".luo-text" in css and ".luo-sans" in css and ".luo-code" in css
+    # At 320 px Faberon's stats must move together before 万 wraps by itself.
+    assert (
+        ".maker-profile-heading:has(.maker-stats strong:is(.luo-text, .luo-sans)) "
+        "{ flex-wrap: wrap; }" in " ".join(css.split())
+    )
     with ZipFile(folder / "Luo-Home-Site.zip") as bundle:
         assert sorted(bundle.namelist()) == sorted(members)
         for name in members:

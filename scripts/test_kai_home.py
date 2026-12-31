@@ -1,5 +1,6 @@
 """Build and verify the independent homepage study in isolation from dist/."""
 
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -7,7 +8,7 @@ from unittest.mock import patch
 import build_kai_home as home
 from fontTools.pens.areaPen import AreaPen
 from fontTools.ttLib import TTFont
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps, features
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps, features
 
 
 def outline(font, ch):
@@ -111,13 +112,14 @@ def check_counters(path):
     """Catch joins that enclose unintended white space and lost openings in boxes."""
     face = ImageFont.truetype(str(path), 128)
     for count, chars in {
-        0: "飞逃挑怅疏例烈列老佬炫玄庭霆笔",
+        0: "飞逃挑怅疏例烈列老佬炫玄庭霆笔裤襟",
         1: "跳放毫",
-        2: "胀显每日檐",
+        2: "胀显每日檐输熹",
         3: "象像豫品自融",
         4: "用里",
         5: "麟",
         7: "覆",
+        11: "體",
     }.items():
         for ch in chars:
             mask = face.getmask(ch, mode="L")
@@ -140,6 +142,20 @@ def check_joins(path):
         "幽": 3,
         "竖": 6,
         "翳": 9,
+        "琴": 5,
+        "岁": 3,
+        "移": 3,
+        # The sweeping stroke of a shallow 贝 must clear its left wall.
+        "费": 4,
+        "资": 7,
+        "贡": 4,
+        "贯": 4,
+        "贵": 4,
+        "质": 4,
+        "赞": 5,
+        "货": 5,
+        "贺": 5,
+        "贫": 6,
     }.items():
         mask = face.getmask(ch, mode="L")
         image = Image.frombytes("L", mask.size, bytes(mask))
@@ -150,6 +166,183 @@ def check_joins(path):
             # Eroding the two triangles may leave one-pixel tips at the corners.
             assert regions(paper.filter(ImageFilter.MaxFilter(3)), min_area=16) == 2, ch
         assert regions(ink) == components, ch
+
+
+def proof_mask(face, ch):
+    """Render an em square with the Home baseline, preserving the bearings."""
+    image = Image.new("L", (face.size, face.size))
+    ImageDraw.Draw(image).text(
+        (0, face.size * 7 // 8), ch, font=face, fill=255, anchor="ls"
+    )
+    return image.point(lambda v: 255 if v >= 128 else 0)
+
+
+# At 500 px/em, six pixels represent 12 font units on each edge.
+# This is half a printer pixel at 10 pt and 300 dpi.
+PRINT_SIZE = 500
+INK_RADIUS = 6
+
+
+def print_spread(mask):
+    return mask.filter(ImageFilter.MaxFilter(2 * INK_RADIUS + 1))
+
+
+def check_fire_dots(path, font):
+    """A full head on the left, three weighted finishes and four separate dots."""
+
+    def section(mask, bounds, fraction):
+        x, y, r, b = bounds
+        row = round(y + (b - y) * fraction)
+        # The sloping dots may share part of a bounding box, as in 默.
+        runs = re.finditer(b"\xff+", mask.crop((x, row, r, row + 1)).tobytes())
+        line = max((m.span() for m in runs), key=lambda s: s[1] - s[0], default=None)
+        assert line, (bounds, row)
+        return x + (line[0] + line[1]) // 2, row, line[1] - line[0]
+
+    face = ImageFont.truetype(str(path), PRINT_SIZE)
+    for ch in "点然照热烈熟焦黑杰熬熹嘿樵焉鳥墨默":
+        glyph = font["glyf"][font.getBestCmap()[ord(ch)]]
+        # 土 follows the dots of 墨, 犬 follows those in 默.
+        first = glyph.numberOfContours - 4 - {"墨": 3, "默": 4}.get(ch, 0)
+        mask = proof_mask(face, ch)
+        spread = print_spread(mask)
+        tolerance = INK_RADIUS + 1
+        drifts = []
+        areas = []
+        for i in range(first, first + 4):
+            start = glyph.endPtsOfContours[i - 1] + 1
+            xs, ys = zip(*glyph.coordinates[start : glyph.endPtsOfContours[i] + 1])
+            bounds = tuple(
+                round(v * face.size / 1000)
+                for v in (min(xs), 875 - max(ys), max(xs), 875 - min(ys))
+            )
+            head, _, top = section(mask, bounds, 0.27)
+            foot, row, bottom = section(mask, bounds, 0.73)
+            assert top > bottom if i == first else top < bottom, (ch, i)
+            drifts.append(foot - head)
+            # Flooding one dot after ink spread must not reach
+            # a neighbour, the body above it or an enclosing hook.
+            before = spread.copy()
+            ImageDraw.floodfill(spread, (foot, row), 0)
+            dot = ImageChops.difference(before, spread)
+            box = dot.getbbox()
+            areas.append(dot.histogram()[255])
+            x, y, r, b = bounds
+            assert box and box[0] >= x - tolerance and box[1] >= y - tolerance, (
+                ch,
+                i,
+                box,
+            )
+            assert box[2] <= r + tolerance and box[3] <= b + tolerance, (ch, i, box)
+        assert drifts[0] < 0 < drifts[1] < drifts[2] < drifts[3], (ch, drifts)
+        # 樵 already had a leftward taper, but its first stroke outweighed
+        # the finish. Only the three rows tucked beside a hook or 犬 lift it.
+        if ch not in "焉鳥默":
+            assert areas[-1] > areas[0], (ch, areas)
+
+
+def check_home_openings(path):
+    """Sample the crossing, sweep, bowl and clearances in the home lettering."""
+    face = ImageFont.truetype(str(path), 500)
+
+    def spans(ch, y):
+        mask = proof_mask(face, ch)
+        row = mask.crop((0, y // 2, face.size, y // 2 + 1)).tobytes()
+        return [(2 * m.start(), 2 * m.end()) for m in re.finditer(b"\xff+", row)]
+
+    for ch, y, gap in (("友", 790, 65), ("台", 424, 85), ("爱", 692, 100)):
+        strokes = spans(ch, y)
+        assert (
+            len(strokes) >= (3 if ch == "友" else 2)
+            and strokes[-1][0] - strokes[-2][1] >= gap
+        ), (ch, strokes)
+    left, right = spans("页", 730)[0]
+    assert 65 <= right - left <= 110, ("页", left, right)
+    upper, lower = (spans("产", y)[0] for y in (246, 546))
+    assert upper[1] - upper[0] + 24 < lower[1] - lower[0], ("产", upper, lower)
+    for group, right_side in (
+        ("阳阶障阵隐随附陆除限阴隔防陈际降隆阿险队陶陵", False),
+        ("那邮部哪", True),
+    ):
+        for ch in group:
+            for y in (406, 644):
+                row = spans(ch, y)
+                side, fold = row[-2:] if right_side else row[:2]
+                assert fold[0] - side[1] >= 28, (ch, y, side, fold)
+
+
+def check_print_openings(path):
+    """Keep a white channel in each narrow counter after simulated ink spread."""
+    face = ImageFont.truetype(str(path), PRINT_SIZE)
+    for ch, openings in {
+        "熟": ((240, 328, 334, 356),),
+        "醒": ((138, 370, 170, 450), (312, 370, 340, 510)),
+        "酷": ((138, 370, 170, 450), (312, 370, 340, 510)),
+        "境": ((580, 484, 700, 516), (580, 568, 700, 608)),
+        "實": (
+            (350, 328, 450, 354),
+            (560, 328, 650, 354),
+            (350, 406, 450, 432),
+            (560, 406, 650, 432),
+        ),
+        "蝣": ((116, 314, 148, 490), (218, 314, 250, 490)),
+    }.items():
+        mask = print_spread(proof_mask(face, ch))
+        for x, y, r, b in openings:
+            paper = mask.crop((x // 2, y // 2, r // 2, b // 2))
+            # One surviving hairline across a wide box is still too fragile.
+            white = ImageOps.invert(paper).getbbox()
+            assert white and min(white[2] - white[0], white[3] - white[1]) >= 2, (
+                ch,
+                x,
+                y,
+                white,
+            )
+
+    # A closing gap can also link two strokes without trapping any white.
+    # Guard the minimum, since subpixel rounding can separate a close pair.
+    for minimum, chars in {3: "做静", 4: "质费断潮", 7: "照鼹", 8: "嘿"}.items():
+        for ch in chars:
+            ink = print_spread(proof_mask(face, ch))
+            groups = regions(ImageOps.invert(ink), min_area=16)
+            assert groups >= minimum, (ch, groups, minimum)
+
+    # Ink can also close an open passage, for example under 竹 in 篓
+    # or between the strokes of 攵 in 做. Count enclosed spaces after
+    # excluding the connected exterior and tiny raster specks.
+    for count, chars in {
+        0: "殼饭板版端湍卸报断软载烈",
+        1: "做紙篓齡",
+        2: "退输熹",
+        3: "鼹据",
+        4: "書潮静",
+        11: "體",
+    }.items():
+        for ch in chars:
+            ink = print_spread(proof_mask(face, ch))
+            enclosed = regions(ImageOps.expand(ink, 1), min_area=40) - 1
+            assert enclosed == count, (ch, enclosed, count)
+
+    # Check isolated dots inside dense components as well as the four below.
+    # A join to a neighbouring stroke would extend beyond the dot's box.
+    for ch, x, y in (
+        ("随", 400, 185),
+        ("窕", 245, 515),
+        ("岁", 395, 665),
+        ("移", 590, 715),
+        ("琴", 524, 632),
+        ("熟", 278, 80),
+        ("黑", 670, 258),
+        ("默", 365, 275),
+        ("樵", 683, 110),
+        ("然", 270, 308),
+        ("墨", 645, 197),
+    ):
+        ink = print_spread(proof_mask(face, ch))
+        before = ink.copy()
+        ImageDraw.floodfill(ink, (x // 2, y // 2), 0)
+        dot = ImageChops.difference(before, ink).getbbox()
+        assert dot and max(dot[2] - dot[0], dot[3] - dot[1]) <= 105, (ch, dot)
 
 
 def check_shaping(path):
@@ -251,10 +444,11 @@ def check(directory):
     font = TTFont(path, checkChecksums=2)
     web = TTFont(path.with_suffix(".woff2"), checkChecksums=2)
     expected = home.ALL.keys() | home.EXTRA.keys() | {"。"}
-    # The nine homepages, including captions, placeholders and the two readings.
-    assert sum("㐀" <= ch <= "鿿" for ch in expected) >= 1635
+    # The nine homepages, including image descriptions, labels and both readings.
+    assert sum("㐀" <= ch <= "鿿" for ch in expected) >= 1643
     assert set("。、《》【】！（）：；？｜～，\u300c\u300d") <= expected
     assert set("笔文水科技字然月做些自己每天都爱用的产品鼹殼書語宿潮紙落文") <= expected
+    assert set("负载尺寸诊断文稿播放导航线材减少") <= expected
     assert set("归去来兮辞赤壁赋答沙湮迹傍拂汉华昼夜檐悬瞥爪称映簿楚剩") <= expected
     assert (
         set(map(chr, font.getBestCmap()))
@@ -271,6 +465,9 @@ def check(directory):
     check_upright(font)
     check_counters(path)
     check_joins(path)
+    check_fire_dots(path, font)
+    check_home_openings(path)
+    check_print_openings(path)
     check_spacing(font, web)
     if features.check("raqm"):
         check_shaping(path)

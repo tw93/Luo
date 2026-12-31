@@ -299,6 +299,10 @@ def stylesheet():
   overflow-wrap: break-word !important;
   text-wrap-style: balance !important;
 }
+/* Let the stats move below the name before a unit wraps on its own. */
+.maker-profile-heading:has(.maker-stats strong:is(.luo-text, .luo-sans)) {
+  flex-wrap: wrap;
+}
 .luo-code, :is(.luo-text, .luo-sans) :is(pre, code, kbd, samp) {
   font-family: "JetBrains Mono", Menlo, Consolas, monospace !important;
   letter-spacing: normal !important;

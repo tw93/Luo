@@ -1,5 +1,29 @@
 # Font regressions
 
+## 2026-12-31 · Home dots and small print
+
+The four dots in 点 looked repetitive in a headline. Several independent
+drawings used the same falling stroke for all four marks, even for the one
+that should taper to the left. Narrow components also hid small collisions
+in 输 and 费, and the white channels in 醒, 酷, 境, 實 and 蝣 could close
+under simulated ink spread.
+
+Catch these before the Latin merge. The Home drawings now share
+`kai_parts.fire_dots` with separate room for the hook in 焉 and 鳥.
+`scripts/test_kai_home.py` checks each dot's taper, direction and isolation
+in all 17 drawings, counts joined strokes and checks vulnerable openings
+with 12 units of simulated spread on each edge. A surviving counter alone
+does not rule out a new join. After spreading, the last dot in 默 must
+clear 犬, the dots in 随 and 窕 must remain separate, and the space under
+the bamboo in 篓 must still reach the outside. Inspect running text and
+print the two reading samples at actual size to judge the result on paper.
+
+Sampling visible copy missed eight Han characters in alternative text and
+accessibility labels. The Home test includes those words. At 320 px the
+Faberon profile also split 万 from the numbers. Check the statistics as a
+group when applying the packaged stylesheet, including the widths just
+above and below the wrap.
+
 ## 2026-12-31 · Home proof
 
 The homepage lettering looked tilted in running text. The pen raised even

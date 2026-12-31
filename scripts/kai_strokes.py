@@ -183,11 +183,23 @@ def p(x, y, l, b, w=8.1, bend=0.18):
 
 
 def sweep(x, y, l, b, w=7.7):
-    """Extended upright releasing into a left sweep for 广 or 厂."""
+    """Extended upright releasing into a left sweep for 广, 厂 or 贝."""
     a = w / 2
-    d = b - y
+    d, run = b - y, x - l
+    # On a shallow diagonal the original inner controls reverse direction
+    # and push the stroke into the left wall. Limit the pull by the height.
+    if 0.96 * run > 0.55 * d:
+        outside = f"{x + a} {y + 0.5 * d} {x - 0.12 * run} {b - 0.17 * d}"
+        inside = (
+            f"{l + 0.66 * run} {b - min(0.42 * d, 0.65 * run)} {x - a} {y + 0.48 * d}"
+        )
+    else:
+        outside = f"{x + a} {b - 0.53 * d} {x + a + 1} {b - run * 0.51}"
+        inside = f"{x - a - 0.1} {b - run * 0.96} {x - a + 1} {b - 0.55 * d}"
     return path(
-        f"{x - a} {y + 0.4} Q{x - a - 0.35} {y - 1.5} {x - a + 2} {y - 0.75} L{x + a} {y + 1.35} C{x + a} {b - 0.53 * d} {x + a + 1} {b - (x - l) * 0.51} {l + 1} {b + 0.3} Q{l - 1.75} {b + 1.35} {l - 0.2} {b - 0.95} C{x - a - 0.1} {b - (x - l) * 0.96} {x - a + 1} {b - 0.55 * d} {x - a} {y + 0.4}"
+        f"{x - a} {y + 0.4} Q{x - a - 0.35} {y - 1.5} {x - a + 2} {y - 0.75} L{x + a} {y + 1.35} "
+        f"C{outside} {l + 1} {b + 0.3} Q{l - 1.75} {b + 1.35} {l - 0.2} {b - 0.95} "
+        f"C{inside} {x - a} {y + 0.4}"
     )
 
 

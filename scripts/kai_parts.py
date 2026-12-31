@@ -321,8 +321,24 @@ def speech(x=4, r=34, *, first=None):
     )
 
 
-def si(x=37, y=7, r=94, b=93):
+def si(x=37, y=7, r=94, b=93, *, platform=False):
     """Flat-turning '厶' with an open middle."""
+    if platform:
+        # The upper part of 台 has a cut shoulder and a broad turn above 口.
+        d = r - x
+        return ink(
+            path(
+                f"{x + d * 0.39} {y + 0.7} L{x + d * 0.42} {y - 0.4} L{x + d * 0.52 + 1.2} {y + 2.6} L{x + d * 0.52 + 1.3} {y + 4.1} "
+                f"Q{x + d * 0.38} {b - 23} {x + 11} {b - 10.5} L{r - 9} {b - 14} L{r - 6} {b - 9.3} "
+                f"L{x + 7} {b - 2.7} L{x + 3} {b - 1.55} L{x + 1.85} {b - 2.8} L{x} {b - 9.7} "
+                f"Q{x + d * 0.255} {b - 21} {x + d * 0.39} {y + 0.7}"
+            ),
+            path(
+                f"{r - d * 0.36} {y + 14.2} L{r - d * 0.36 + 1.75} {y + 13.6} "
+                f"Q{r - 3.6} {y + 22.5} {r - 0.85} {b - 10} L{r - 0.56} {b - 5.1} L{r - 2.1} {b - 3.35} L{r - 5.1} {b - 2.25} "
+                f"L{r - 7.4} {b - 3.6} Q{r - 10.4} {b - 17} {r - d * 0.36} {y + 14.2}"
+            ),
+        )
     w = r - x
     return ink(
         path(
@@ -387,8 +403,21 @@ def foot(x=4, r=38):
 
 
 def head(x, y, r, b, w=8.3):
+    """人字头. Keep a short shoulder above the join when there is room."""
     c = (x + r) / 2
-    return ink(p(c + 1, y + 2, x, b, w, 0.15), n(c, y + 6, r, b - 2, w + 0.7, 0.11))
+    if b - y < 31:
+        return ink(p(c + 1, y + 2, x, b, w, 0.15), n(c, y + 6, r, b - 2, w + 0.7, 0.11))
+    q = (x + c) / 2 + (b - y) * 0.15
+    s = (b + y) / 2 + (c - x) * 0.14
+    return ink(
+        path(
+            f"{c - 0.29 * w} {y + 0.3} Q{c - 0.24 * w} {y - 2.1} {c + 0.025 * w} {y - 1.55} "
+            f"Q{c + 0.60 * w} {y + 0.15} {c + 0.49 * w} {y + 3.3} "
+            f"Q{q + 0.52 * w} {s + 0.53 * w} {x + 1.1} {b + 0.5} Q{x - 1.75} {b + 1.4} {x} {b - 0.9} "
+            f"Q{q - 0.33 * w} {s - 0.25 * w} {c - 0.29 * w} {y + 0.3}"
+        ),
+        n(c, y + 6, r, b - 2, w + 0.7, 0.11),
+    )
 
 
 def sound(x=9, y=5, r=91, b=66):
@@ -451,14 +480,15 @@ def life(x=32, y=6, r=96, b=91):
     )
 
 
-def fork(x, y, r, b, w=7.5):
-    """又."""
+def fork(x, y, r, b, w=7.5, *, join=False):
+    """又. Keep the gap below the bar or join the diagonal deliberately."""
+    start, drop, bend = (8, 5, 0.085) if join else (9, 11.35, 0.055)
     a = w / 2
     return ink(
         path(
             f"{x + 2} {y - 0.25} L{r - 8.5} {y - 0.25} L{r - 6} {y - 1.6} Q{r - 5} {y - 2.1} {r - 3.6} {y - 1} L{r + 1} {y + 3.4} Q{r - 12} {b - 11} {x + 1} {b + 0.4} Q{x - 2} {b + 1} {x - 0.15} {b - 1.4} Q{r - 19} {b - 19} {r - 2 * a - 1} {y + 6.1} L{x + 5} {y + 6.1} Q{x + 3} {y + 6.3} {x + 2} {y}"
         ),
-        n(x + 9, y + 9, r + 4, b - 2, w + 0.8, 0.075),
+        n(x + start, y + drop, r + 4, b - 2, w + 0.8, bend),
     )
 
 
@@ -514,7 +544,7 @@ def umbrella(x=9, y=10, r=91, b=34):
     return ink(dot(c - 7, y, c + 4, y + 10, 8.2), h(x, y + 14, r, 6.25))
 
 
-def moonlight(x, y, r, b):
+def moonlight(x, y, r, b, *, tuck=False):
     """夕."""
     return ink(
         p(x + (r - x) * 0.36, y + 1, x + 1, y + (b - y) * 0.58, 7.55, 0.11),
@@ -524,8 +554,8 @@ def moonlight(x, y, r, b):
         dot(
             x + (r - x) * 0.27,
             y + (b - y) * 0.49,
-            x + (r - x) * 0.47,
-            y + (b - y) * 0.71,
+            x + (r - x) * (0.44 if tuck else 0.47),
+            y + (b - y) * (0.615 if tuck else 0.71),
             7.25,
         ),
     )
@@ -539,13 +569,49 @@ def door(x=13, y=6, r=87, b=95):
     )
 
 
-def fire_dots(x=7, y=75, r=94, b=94):
-    w = (r - x) / 3
+def fire_dots(x=7.1, y=74, r=95, b=94, *, rise=0):
+    """灬. Release the first stroke to the left. Lift the row beside a hook."""
+    width, height = r - x, b - y
+    scale = min(1, 0.25 + width / 94)
+
+    def left(u, v):
+        return f"{x + u * scale} {y + v * height}"
+
+    def fall(start, span, top, foot, shoulder, heel):
+        def pt(u, v):
+            return f"{start + u * span * scale} {top + v * (foot - top)}"
+
+        return path(
+            f"{pt(0, 0.075)} Q{pt(-0.04, -0.045)} {pt(0.17, 0.02)} "
+            f"C{pt(shoulder, 0.21)} {pt(1, 0.53)} {pt(1, 0.748)} "
+            f"Q{pt(1, 0.93)} {pt(0.83, 0.969)} L{pt(heel + 0.1, 1)} "
+            f"Q{pt(heel, 0.995)} {pt(heel - 0.04, 0.87)} "
+            f"Q{pt(heel - 0.18, 0.46)} {pt(0, 0.075)}"
+        )
+
     return ink(
-        dot(x + 9.1, y + 1.9, x + 2.3, b - 1.6, 7.3),
-        dot(x + w - 3, y + 1, x + w + 3, b - 2, 7.8),
-        dot(x + w * 1.77, y + 1, x + w * 2.1, b - 2, 7.9),
-        dot(r - 16, y, r, b - 2, 8.3),
+        path(
+            f"{left(7.7, 0.05)} Q{left(8.1, -0.02)} {left(9.8, 0)} L{left(13.7, 0.15)} "
+            f"Q{left(14.5, 0.21)} {left(12.9, 0.405)} Q{left(9.6, 0.785)} {left(0.95, 1)} "
+            f"L{left(0, 0.923)} Q{left(6.07, 0.54)} {left(7.7, 0.05)}"
+        ),
+        fall(
+            x + width * 0.32,
+            7.85,
+            y + height * 0.14,
+            b - height * 0.055 - rise * 0.25,
+            0.82,
+            0.23,
+        ),
+        fall(
+            x + width * 0.546,
+            12,
+            y + height * 0.09,
+            b - height * 0.025 - rise * 0.55,
+            0.67,
+            0.48,
+        ),
+        fall(r - 17.7 * scale, 17.7, y + height * 0.02, b - rise, 0.60, 0.615),
     )
 
 
@@ -558,7 +624,8 @@ def altar(x=4, r=41, cloth=False):
         ),
         v(c, 46, 95, 7.5, 0.1),
         dot(c + 1, 50, r - 1, 65, 7),
-        p(r, 44, c + 7, 55, 6.4, 0.04) if cloth else "",
+        # A narrow 衤 needs the short stroke to clear the folded shoulder.
+        p(r, 46 if r - x <= 30 else 44, c + 7, 55, 6.4, 0.04) if cloth else "",
     )
 
 
@@ -672,7 +739,7 @@ def rebel(x=37, r=95):
     return ink(
         flat_fall(r - 10, 11, x + 10, 22, 7.8),
         sweep(x + 12, 20, x - 5, 94, 7.95),
-        fork(x + 11, 37, r - 7, 95, 8.45),
+        fork(x + 12.7, 37, r - 7, 95, 8.45),
     )
 
 
@@ -779,11 +846,21 @@ def open_bottom(x, y, r, b, w=7.45, t=6.05, tail=15):
 
 
 def mound(x=5, r=39):
-    """Left 阝."""
+    """阝. Fit the fold and return between the vertical and the adjacent part."""
+    d = r - x - 33
+    crease = x + 15.8 + d * 0.12
+    tip = x + 20.5 + d * 0.53
     return ink(
         v(x + 8, 11, 95, 7.25, 0.3),
         path(
-            f"{x + 8} 11.5 L{r - 9} 11.5 L{r - 6} 10 L{r} 15 L{x + 20} 42 Q{r + 3} 53 {r} 67 Q{r - 1} 74 {r - 10} 77 L{x + 14} 68 Q{x + 13} 66 {x + 15} 66 L{r - 10} 68 Q{r - 2} 61 {x + 13} 43 L{r - 10} 17.5 L{x + 8} 17.5"
+            f"{x + 7.8} 11.4 L{r - 9.4} 11.4 L{r - 6.7} 10 Q{r - 5.5} 9.5 {r - 4.1} 10.6 "
+            f"L{r - 0.3} 14.3 Q{r + 0.7} 15.4 {r - 0.7} 17.2 L{crease + 6.9 + d * 0.17} 38.3 "
+            f"Q{r} 48 {r - 2.7} 60.9 Q{r - 4.2} 69 {tip + 2.9} 71.6 "
+            f"Q{tip + 1.5} 72.6 {tip + 0.1} 70.5 L{crease + 0.5} 65 "
+            f"Q{crease - 1.7} 61.6 {crease + 1} 62.3 L{tip} 63.5 "
+            f"Q{r - 9.5 - d * 0.17} 63.1 {r - 9.8 - d * 0.17} 55.6 "
+            f"Q{r - 10.5} 48.4 {crease + 0.1} 40.3 "
+            f"L{crease} 38.6 L{r - 9.3 - d * 0.13} 17.5 L{x + 7.8} 17.5"
         ),
     )
 
@@ -847,13 +924,15 @@ def temple(x=34, y=6, r=96, b=95):
 
 
 def car(x=4, r=37):
-    c = (x + r) / 2 + 3
+    # Clear the diagonal at the head of the vertical in the narrow 车 of 输.
+    narrow = r - x < 31
+    c = x + 21.1 if narrow else (x + r) / 2 + 3
     return ink(
         h(x, 22, r, 6),
         path(
             f"{x + 15} 5 Q{x + 16} 3 {x + 18} 4 L{x + 23} 7 L{x + 10} 46.5 L{r - 1} 46.5 L{r - 1} 53 L{x + 5} 53 L{x + 1} 49"
         ),
-        v(c, 34, 95, 7.15, 0.1),
+        v(c, 36 if narrow else 34, 95, 7.15, 0.1),
         rise(x - 1, 78, r + 2, 61, 7.65),
     )
 
@@ -875,7 +954,7 @@ def pig(x=35, y=41, r=95, b=95):
         ),
         p(x + 24, y + 17, x, y + 34, 6.25, 0.042),
         p(x + 28, y + 28, x - 5, b - 4, 6.95, 0.068),
-        p(r - 8, y + 11, x + 32, y + 24, 7.15, 0.045),
+        p(r - 8, y + 11, x + 30, y + 24, 7.15, 0.045),
         n(x + 30, y + 18, r + 1, b - 5, 7.85, 0.082),
     )
 
@@ -1250,9 +1329,11 @@ def cloth(x=17, y=38, r=83, b=95):
 
 def low_shell(x=7, y=54, r=93, b=95):
     c = (x + r) / 2
+    # The short 贝 inside 质 needs room for the dot below its right foot.
+    foot = b - (17.75 if r - x < 80 else 16.5)
     return ink(
         v(x + 16, y, b - 14, 7.15, 0.25, "cut"),
-        turn(x + 16, y + 1, r - 16, b - 16.5, 7.45, 5.9, -0.25, True),
+        turn(x + 16, y + 1, r - 16, foot, 7.45, 5.9, -0.25, True),
         sweep(c, y + 11, x - 1, b, 7.75),
         dot(c + 5, b - 16, r - 1, b - 3, 7.9),
     )
@@ -1534,13 +1615,23 @@ def valuable(x=34, y=5, r=96, b=95):
 
 
 def wine(x=4, r=45):
+    """酉. In the narrow radical keep two channels beside the inner stems."""
     c = (x + r) / 2
+    if r - x <= 45:
+        edge, width, inset = 2.5, 6.05, 0.2
+        left = sweep(c - 4.6, 15, x + 6, 61, 5.65)
+        start, end = c + 1.6, c + 7
+    else:
+        edge, width, inset = 4, 6.45, 0.4
+        left = sweep(c - 4, 15, x + 8, 61, 5.8)
+        start, end = c + 2, c + 8
     return ink(
         h(x, 11, r, 5.95),
-        frame(x + 4, 31, r - 3, 87, w=6.45, t=5.65, inset=0.4, foot=3.4),
-        sweep(c - 4, 15, x + 8, 61, 5.8),
+        frame(x + edge, 31, r - 3, 87, w=width, t=5.65, inset=inset, foot=3.4),
+        left,
         path(
-            f"{c + 2} 15 L{c + 8} 15 L{c + 8} 53 L{r - 3} 53 L{r - 3} 58 L{c + 5} 58 Q{c + 2} 58 {c + 2} 54"
+            f"{start} 15 L{end} 15 L{end} 53 L{r - 3} 53 L{r - 3} 58 "
+            f"L{start + 3} 58 Q{start} 58 {start} 54"
         ),
         rail(x + 5, 67, r - 3, 5.25),
     )
@@ -1567,7 +1658,7 @@ def rich(x=47, y=5, r=96, b=92):
         v(c + 6, y, y + 35, 5.85, 0, "flat"),
         h(x, y + 42, r, 5.35),
         frame(x + 7, y + 53, r - 7, b - 16, w=6.25, t=5.15, inset=0.5, foot=1.45),
-        dot(x + 12, b - 16, x + 17, b - 3, 6.05),
+        dot(x + 13.8, b - 12.6, x + 18.2, b - 3, 6.05),
         p(r - 12, b - 15, r - 19, b - 4, 6.4, 0.026),
         h(x - 2, b - 5, r, 5.9),
     )
@@ -1680,7 +1771,7 @@ def once(x=35, y=5, r=95, b=95):
         p(r - 9, y + 1, m + 5, y + 17, 7.6, 0.055),
         frame(x + 1, y + 16, r - 1, y + 44, w=6.9, t=5.5, inset=0.6, foot=1.75),
         stem(m, y + 19, y + 41, 6.45),
-        dot(x + 12, y + 25, m - 8, y + 36, 5.95),
+        dot(x + 12, y + 25, m - 8, y + 34.5, 5.95),
         p(r - 14, y + 26, m + 9.5, y + 35, 6.25, 0.025),
         frame(x + 7, y + 52, r - 7, b - 3, (y + 66,), 7.05, 5.65, 0.6, 2.8),
     )
@@ -2158,7 +2249,7 @@ def ascent(x=5, y=6, r=95, b=95):
         h(c - 15, y + 29, c + 14, 5.45),
         frame(x + 9, y + 42, r - 9, y + 63, w=6.7, t=5.35, inset=0.5, foot=1.55),
         dot(x + 13, y + 67.5, c - 5, b - 8, 6.7),
-        p(r - 14, y + 68.5, c + 5, b - 6, 7.15, 0.039),
+        p(r - 14, y + 70.5, c + 5, b - 6, 7.15, 0.039),
         h(x - 2, b - 9, r, 6.2),
     )
 
@@ -2298,7 +2389,7 @@ def question_side(x=27):
     return ink(
         lift(x + 5, 6, x + 31, 37, 6.6, 8),
         flat_fall(x + 27, 12, x + 5, 22, 6.85),
-        p(x + 13, 41, x - 1, 61.75, 6.6, 0.062),
+        p(x + 13, 41, x - 1, 60.25, 6.6, 0.062),
         h(x + 9, 47, x + 31, 5.45),
         h(x, 64, x + 29, 5.65),
         p(x + 19, 50, x - 3, 95, 7, 0.178),
@@ -2399,8 +2490,9 @@ def square_side():
 
 def insect(x, r):
     c = (x + r) / 2 - 0.3
+    edge, width, inset = (1.3, 5.8, 0.35) if r - x < 32 else (2.5, 6.15, 0.4)
     return ink(
-        frame(x + 2.5, 24, r - 2.5, 57, w=6.15, t=5.7, inset=0.4, foot=2.3),
+        frame(x + edge, 24, r - edge, 57, w=width, t=5.7, inset=inset, foot=2.3),
         v(c, 5, 81, 6.6, end="flat"),
         rise(x, 90, r - 1, 72, 7.15),
         dot(r - 9, 64, r + 2, 82, 6.55),
@@ -2450,7 +2542,7 @@ def mountain_end():
         h(38, 41, 96, 6.2),
         p(64, 46, 57, 60, 7.5, 0.005),
         v(44, 57, 94, 6.75, 0.3, "cut"),
-        gate(44, 58, 90, 95, 6.85, 5.6, 10),
+        gate(44, 58, 90, 95, 6.85, 5.6, 9),
         stem(59, 61, 89, 6.55),
         stem(74, 61, 88, 6.45),
     )
