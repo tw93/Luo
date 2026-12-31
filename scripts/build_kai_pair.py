@@ -12,6 +12,7 @@ from fontTools.merge import Merger
 from fontTools.subset import Options, Subsetter
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.scaleUpem import scale_upem
+from fontTools.ttLib.tables._g_l_y_f import SCALED_COMPONENT_OFFSET
 from fontTools.varLib.featureVars import sortFeatureList
 from fontTools.varLib.instancer import instantiateVariableFont
 
@@ -56,29 +57,33 @@ CSS = f'''@font-face {{
 '''
 
 
-def source(directory=home.OUT):
-    cache = directory / "Literata-3.103.ttf"
+def pinned_file(cache, url, digest):
     if not cache.exists():
-        with urllib.request.urlopen(SOURCE, timeout=45) as response:
+        with urllib.request.urlopen(url, timeout=45) as response:
             data = response.read()
     else:
         data = cache.read_bytes()
-    if hashlib.sha256(data).hexdigest() != SHA256:
-        raise ValueError(f"Expected the pinned Literata 3.103 font at {cache}")
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError(f"Unexpected contents for pinned font source {cache.name}")
     if not cache.exists():
         cache.parent.mkdir(parents=True, exist_ok=True)
         cache.write_bytes(data)
     return cache
 
 
-def latin_proof(path):
-    font = TTFont(path)
+def source(directory=home.OUT):
+    return pinned_file(directory / "Literata-3.103.ttf", SOURCE, SHA256)
+
+
+def subset_latin(font, *, code_ligatures=True):
     opts = Options()
     opts.hinting = False
     opts.notdef_outline = True
     opts.drop_tables += ["vhea", "vmtx", "STAT", "DSIG"]
     opts.layout_scripts = ["DFLT", "latn"]
     opts.layout_features += ["lnum", "onum", "pnum", "tnum", "zero"]
+    if not code_ligatures:
+        opts.layout_features = [tag for tag in opts.layout_features if tag != "calt"]
     subset = Subsetter(options=opts)
     # Include Latin accents, combining marks, common punctuation, numbers,
     # currencies and math signs. Chinese punctuation belongs to the Kai study.
@@ -95,20 +100,27 @@ def latin_proof(path):
         ]
     )
     subset.subset(font)
-    instantiateVariableFont(font, AXES, inplace=True)
-    # Fit the Latin at 94% of the 1000-unit Han em, including kerning, mark
-    # positions and advances. Leave both scripts' original proportions intact.
-    scale_upem(font, LATIN_EM)
+
+
+def fit_latin(font, em, rise):
+    # Scale the outlines, advances and GPOS together, then return to the Han em.
+    scale_upem(font, em)
     font["head"].unitsPerEm = 1000
-    # Shift the leaves once, including diacritics. Composite offsets and mark
-    # anchor differences stay valid for this font's translation-only components.
+    # Shift each leaf once. The four scaled dots in STIX Two Text need the
+    # remaining fraction of the shift in their component offsets.
     for name in font.getGlyphOrder():
         glyph = font["glyf"][name]
         if glyph.isComposite():
-            if any(hasattr(c, "transform") for c in glyph.components):
-                raise ValueError(f"Unexpected scaled Literata component in {name}")
+            for component in glyph.components:
+                if hasattr(component, "transform"):
+                    if (
+                        component.transform[1][0]
+                        or component.flags & SCALED_COMPONENT_OFFSET
+                    ):
+                        raise ValueError(f"Unsupported Latin component in {name}")
+                    component.y += round((1 - component.transform[1][1]) * rise)
         elif glyph.numberOfContours:
-            glyph.coordinates.translate((0, RISE))
+            glyph.coordinates.translate((0, rise))
     # Instancing and scaling round outlines and bearings separately. Derive
     # each bearing from the finished drawing, including composite accents.
     for name in font.getGlyphOrder():
@@ -119,18 +131,34 @@ def latin_proof(path):
     return font
 
 
-def identify(font, copyright, license_text):
+def latin_proof(path):
+    font = TTFont(path)
+    subset_latin(font)
+    instantiateVariableFont(font, AXES, inplace=True)
+    return fit_latin(font, LATIN_EM, RISE)
+
+
+def identify(
+    font,
+    copyright,
+    license_text,
+    *,
+    family=FAMILY,
+    ps_name=PS_NAME,
+    rise=RISE,
+    latin_name="Literata 3.103",
+):
     name = font["name"]
     name.names.clear()
     for key, value in {
         0: copyright,
-        1: FAMILY,
+        1: family,
         2: "Regular",
-        3: f"1.000;LUO;{PS_NAME}",
-        4: FAMILY,
+        3: f"1.000;LUO;{ps_name}",
+        4: family,
         5: "Version 1.000",
-        6: PS_NAME,
-        10: "Original Luo Home Kai drawings with adapted Latin from Literata 3.103.",
+        6: ps_name,
+        10: f"Original Luo Home Kai drawings with adapted Latin from {latin_name}.",
         13: license_text,
         14: "https://openfontlicense.org/",
     }.items():
@@ -151,8 +179,8 @@ def identify(font, copyright, license_text):
     cmap = font.getBestCmap()
     os2.sCapHeight = glyphs[cmap[ord("H")]].yMax
     os2.sxHeight = glyphs[cmap[ord("x")]].yMax
-    os2.yStrikeoutPosition += RISE
-    font["post"].underlinePosition += RISE
+    os2.yStrikeoutPosition += rise
+    font["post"].underlinePosition += rise
     # Without explicit vertical metrics HarfBuzz uses the taller mixed line
     # for vertical advance too. Preserve the one-em, ink-centred Home grid.
     vertical = {}
@@ -171,6 +199,18 @@ def identify(font, copyright, license_text):
     os2.recalcCodePageRanges(font)
 
 
+def merge_pair(work, latin):
+    han = TTFont(work / "home.ttf")
+    if han.getBestCmap().keys() & latin.getBestCmap().keys():
+        raise ValueError("Conflicting homepage and Latin coverage")
+    latin.save(work / "latin.ttf")
+    font = Merger().merge([str(work / f"{part}.ttf") for part in ("latin", "home")])
+    # The merger appends the shared default features after mark. Reorder the
+    # records by tag while remapping each language's feature indices.
+    sortFeatureList(font["GPOS"].table)
+    return font
+
+
 def build(out=OUT, cache=home.OUT):
     latin = latin_proof(source(cache))
     with TemporaryDirectory() as tmp:
@@ -179,17 +219,10 @@ def build(out=OUT, cache=home.OUT):
         # extract with missing characters or borrowed outlines.
         home.build(out=work)
         han = TTFont(work / "home.ttf")
-        if han.getBestCmap().keys() & latin.getBestCmap().keys():
-            raise ValueError("Conflicting homepage and Latin coverage")
         copyright = "\n".join(f["name"].getDebugName(0) for f in (han, latin))
         ofl = (home.ROOT / "OFL.txt").read_text(encoding="utf-8")
         license_text = copyright + "\n\n" + ofl[ofl.index("This Font Software") :]
-        latin.save(work / "latin.ttf")
-        # Merge layout tables, including both scripts' independent kern lookups.
-        font = Merger().merge([str(work / f"{part}.ttf") for part in ("latin", "home")])
-    # The merger appends the shared default features after mark. Reorder the
-    # records by tag while remapping each language's feature indices.
-    sortFeatureList(font["GPOS"].table)
+        font = merge_pair(work, latin)
     identify(font, copyright, license_text)
     out.mkdir(parents=True, exist_ok=True)
     ttf = out / f"{PS_NAME}.ttf"
