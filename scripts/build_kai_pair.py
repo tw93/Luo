@@ -27,12 +27,33 @@ SOURCE = (
     "Literata%5Bopsz%2Cwght%5D.ttf"
 )
 SHA256 = "b41138c9373112f32abb589cc22e8674b06ed4048b0c513be922bdd26f274440"
-AXES = {"opsz": 21, "wght": 400}
-LATIN_EM = 940
-RISE = 76
+AXES = {"opsz": 16, "wght": 390}
+LATIN_EM = 910
+RISE = 54
+SPACE_ADVANCE = 245
 FAMILY = "Luo Home"
 PS_NAME = "LuoHome-Regular"
 OUT = home.OUT / "bilingual"
+
+# Compress redundant trailing space when fullwidth Chinese punctuation meets
+# curly quotes in mixed reading text (e.g. 歌曰：“桂棹……”客有).
+QUOTE_PUNCT_KERN = {
+    "：“": -240,
+    "；“": -220,
+    "，“": -200,
+    "。“": -220,
+    "、“": -180,
+    "！”": -220,
+    "？”": -180,
+    "。”": -240,
+    "，”": -220,
+    "“《": -160,
+    "“「": -160,
+    "“（": -160,
+    "》”": -160,
+    "」”": -160,
+    "）”": -160,
+}
 
 # Extra clearance in the fitted em, on top of the source kerning. The
 # overhang of f meets high marks and capitals, Q's tail meets descenders.
@@ -145,7 +166,34 @@ def fit_latin(font, em, rise):
         if glyph.numberOfContours:
             glyph.recalcBounds(font["glyf"])
             font["hmtx"][name] = (font["hmtx"][name][0], glyph.xMin)
+    align_shared_marks(font)
+    for cp in (32, 160):
+        if cp in font.getBestCmap():
+            font["hmtx"][font.getBestCmap()[cp]] = (SPACE_ADVANCE, 0)
     return font
+
+
+def align_shared_marks(font):
+    """Centre the middle dot on the Han visual midline (y=376) with clean rhythm."""
+    cmap, glyf = font.getBestCmap(), font["glyf"]
+    if 0x00B7 not in cmap:
+        return
+    name = cmap[0x00B7]
+    glyph = glyf[name]
+    if not glyph.numberOfContours:
+        return
+    glyph.recalcBounds(glyf)
+    advance = 360
+    dx = round(advance / 2.0 - (glyph.xMin + glyph.xMax) / 2.0)
+    dy = round(376.0 - (glyph.yMin + glyph.yMax) / 2.0)
+    if glyph.isComposite():
+        for component in glyph.components:
+            component.x += dx
+            component.y += dy
+    else:
+        glyph.coordinates.translate((dx, dy))
+    glyph.recalcBounds(glyf)
+    font["hmtx"][name] = (advance, glyph.xMin)
 
 
 def serif_pairs(font, groups):
@@ -293,6 +341,14 @@ def merge_pair(work, latin):
         raise ValueError("Conflicting homepage and Latin coverage")
     latin.save(work / "latin.ttf")
     font = Merger().merge([str(work / f"{part}.ttf") for part in ("latin", "home")])
+    cmap = font.getBestCmap()
+    cross = {
+        k: v
+        for k, v in QUOTE_PUNCT_KERN.items()
+        if ord(k[0]) in cmap and ord(k[1]) in cmap
+    }
+    if cross:
+        kern_letters(font, cross)
     # The merger appends the shared default features after mark. Reorder the
     # records by tag while remapping each language's feature indices.
     sortFeatureList(font["GPOS"].table)

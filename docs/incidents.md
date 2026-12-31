@@ -1,5 +1,28 @@
 # Font regressions
 
+## 2026-12-31 · Home 1.007 rhythm, optical uniformity, punctuation and humanist Latin
+
+Aggressive Han-to-Han kerning (`-109u` to `0u`) broke vertical column order and
+introduced erratic spacing gaps across Chinese paragraphs. Mixed drawing batches
+also left wide stroke-weight variance (`41–80u`) and optical-centre jitter, while
+`；：！？` stayed at `1000u` with wide trailing holes and `“”·` lacked Chinese
+punctuation compression or midline alignment. On the Latin side, STIX Two Text
+had sharp academic contrast and hacked proportional JetBrains Mono carried
+monospace boxiness and dotted zeros into prose.
+
+Luo Home 1.007 removes all Han-to-Han kerning to restore strict 1em CJK rhythm,
+applies bounded analytical stroke-weight and optical-centre calibration in
+`scripts/build_kai_home.py`, tightens `；：！` to `750u` and `？` to `820u` with
+`『』` and `U+3000`, restricts CJK GPOS `kern` to consecutive punctuation and
+quote pairs, centres `·` on `y=376`, and replaces the site Latin pairings with
+native SIL OFL 1.1 `Newsreader` (`Text`, `opsz=14, wght=410, rise=52`) and
+`Source Sans 3` (`Sans`, `wght=400, rise=54`) grounded onto the Han optical
+midline while keeping unmodified `JetBrains Mono` for code.
+`scripts/test_kai_home.py`, `scripts/test_kai_pair.py` and
+`scripts/test_kai_site.py` enforce 1em Han advances, optical uniformity bands,
+punctuation compression, grounded Latin alignment, all 48 Pinyin tone vowels
+and clean open zeros.
+
 ## 2026-12-31 · Home components and mixed text
 
 Straight edges did not keep the crossing in 鼹 centred under 安. The same

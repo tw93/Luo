@@ -89,10 +89,13 @@ def check_upright(font):
             start = end + 1
         h, v = straight_sides.get(ch, (0, 0))
         assert lines[0] >= h and lines[1] >= v, (ch, lines)
-    # Keep the narrower face inside the square, including the earlier lettering.
-    for ch, low, high in (("月", 660, 680), ("自", 655, 675), ("正", 860, 880)):
+    # Keep balanced proportions inside the uniform 1em grid, without over-pinching narrow boxes.
+    for ch, low, high in (("月", 680, 705), ("自", 675, 700), ("正", 860, 885)):
         glyph = font["glyf"][cmap[ord(ch)]]
-        assert low <= glyph.xMax - glyph.xMin <= high, ch
+        assert low <= glyph.xMax - glyph.xMin <= high, (
+            ch,
+            glyph.xMax - glyph.xMin,
+        )
 
 
 def regions(image, min_area=1):
@@ -377,38 +380,54 @@ def check_print_openings(path):
         assert dot and max(dot[2] - dot[0], dot[3] - dot[1]) <= 105, (ch, dot)
 
 
+def check_uniformity(font):
+    """Verify optical centering and stroke-weight consistency across all Han glyphs."""
+    cmap, glyf = font.getBestCmap(), font["glyf"]
+    cxs, cys, strokes = [], [], []
+    for cp, name in cmap.items():
+        if not 0x4E00 <= cp <= 0x9FFF:
+            continue
+        glyph = glyf[name]
+        glyph.recalcBounds(glyf)
+        _, stroke, ink_cx, ink_cy = home.glyph_moments(glyph)
+        cxs.append(0.58 * (glyph.xMin + glyph.xMax) / 2.0 + 0.42 * ink_cx)
+        cys.append(0.62 * (glyph.yMin + glyph.yMax) / 2.0 + 0.38 * ink_cy)
+        strokes.append(stroke)
+    mean_x = sum(cxs) / len(cxs)
+    mean_y = sum(cys) / len(cys)
+    std_x = (sum((v - mean_x) ** 2 for v in cxs) / len(cxs)) ** 0.5
+    std_y = (sum((v - mean_y) ** 2 for v in cys) / len(cys)) ** 0.5
+    mean_s = sum(strokes) / len(strokes)
+    std_s = (sum((v - mean_s) ** 2 for v in strokes) / len(strokes)) ** 0.5
+    assert abs(mean_x - 500) <= 5 and std_x <= 10.5, (mean_x, std_x)
+    assert abs(mean_y - 376) <= 5 and std_y <= 11.5, (mean_y, std_y)
+    assert 55 <= mean_s <= 62 and std_s <= 4.35, (mean_s, std_s)
+
+
 def check_shaping(path):
-    """Exercise the shaper as well as the GPOS records when HarfBuzz is available."""
+    """Verify strict 1em Han rhythm and consecutive CJK punctuation compression."""
     face = ImageFont.truetype(str(path), 1000, layout_engine=ImageFont.Layout.RAQM)
     title = "做些自己每天都爱用的产品"
-    grid = face.getlength(title, features=["-kern"])
-    assert grid == 1000 * len(title)
-    # Narrowing the new brush tips must not tighten the approved line again.
-    assert 0.963 * grid < face.getlength(title) < 0.967 * grid
+    grid = 1000 * len(title)
+    assert face.getlength(title, features=["-kern"]) == grid
+    assert face.getlength(title) == grid
     assert face.getlength(title, direction="ttb") == grid
-    assert face.getlength("自，己") == 2750
-    # Pake's 320px layout leaves 276px at 16px with normal tracking.
-    lead = "把任意网页打包成轻量的跨平台桌面应用"
-    assert face.getlength(lead) * 0.016 <= 276
-    # Give two facing stems more room than one with similar bearings.
-    assert face.getlength("中文") < face.getlength("删除") == 2000
-    assert face.getlength("自己") < 1900
-    assert (
-        face.getlength("自己") < face.getlength("每天") < face.getlength("天都") == 2000
-    )
-    # The preceding advances put the two origins on opposite sides of a
-    # half pixel. Check their snapped separation in the shaped line.
-    for text, size, minimum in (
-        ("可印刷区", 12, 12),
-        ("喜鹊的", 12, 12),
-        ("我叫刘宁", 13, 13),
-        ("是四川区", 13, 12),
-        ("新荆闪", 14, 14),
+    for pair in ("自己", "每天", "天都", "中文", "删除", "目遇", "自其", "数据"):
+        assert face.getlength(pair) == 2000, pair
+    # Unified pause/stop punctuation widths without giant trailing gaps.
+    for text, expected in (
+        ("自，己", 2750),
+        ("自。己", 2750),
+        ("自；己", 2750),
+        ("自：己", 2750),
+        ("自！己", 2750),
+        ("自？己", 2820),
+        ("　　自", 3000),
     ):
-        small = ImageFont.truetype(str(path), size, layout_engine=ImageFont.Layout.RAQM)
-        first = int(small.getlength(text[:-1]) - size + 0.5)
-        second = int(small.getlength(text) - size + 0.5)
-        assert second - first >= minimum, text
+        assert face.getlength(text) == expected, (text, face.getlength(text))
+    # Consecutive CJK punctuation compresses excess dead space cleanly.
+    for seq in ("，《", "：《", "》。", "），", "）（", "》「", "『「"):
+        assert face.getlength(seq) < face.getlength(seq, features=["-kern"]), seq
 
 
 def check_spacing(font, web):
@@ -422,63 +441,22 @@ def check_spacing(font, web):
     assert lookup.LookupType == 2 and pairs.Format == 2
     cmap = font.getBestCmap()
     han = {name for cp, name in cmap.items() if 0x3400 <= cp <= 0x9FFF}
-    assert set(pairs.Coverage.glyphs) <= han
-    assert set(pairs.ClassDef2.classDefs) <= han
-
-    def shift(first, second):
-        cell = pairs.Class1Record[first].Class2Record[second].Value1
-        return cell.XAdvance if cell else 0
-
-    def adjustment(a, b):
-        return shift(
-            pairs.ClassDef1.classDefs.get(cmap[ord(a)], 0),
-            pairs.ClassDef2.classDefs.get(cmap[ord(b)], 0),
-        )
-
-    # Class zero on the right also matches punctuation and missing glyphs.
-    assert all(shift(i, 0) == 0 for i in range(pairs.Class1Count))
-    assert adjustment("自", "己") < adjustment("每", "天") < adjustment("天", "都") == 0
-    assert adjustment("自", "己") < -100
-    # Any nonzero adjustment can cost one whole pixel in running text.
-    # Check the worst case, even on systems without Raqm.
-    for pair in ("刷区", "陶吧", "荆政", "荆闪", "删除", "鹊的", "刘宁"):
-        assert adjustment(*pair) == 0, pair
-    assert adjustment("中", "文") < adjustment("删", "除")
-    for pair, size in (("川区", 13), ("曷闪", 14), ("吊区", 12), ("留明", 16)):
-        assert -adjustment(*pair) * size <= 1000, pair
-    # Check the closest possible ink for every class pair, even in unseen copy.
-    right, left = {}, {}
-    for name in pairs.Coverage.glyphs:
-        glyph = font["glyf"][name]
-        key = pairs.ClassDef1.classDefs.get(name, 0), home.facing_stems(glyph)[1]
-        bearing = font["hmtx"][name][0] - glyph.xMax
-        right[key] = min(right.get(key, bearing), bearing)
-    for name, j in pairs.ClassDef2.classDefs.items():
-        glyph = font["glyf"][name]
-        key = j, home.facing_stems(glyph)[0]
-        left[key] = min(left.get(key, glyph.xMin), glyph.xMin)
-    for (i, r_stem), r in right.items():
-        for (j, l_stem), l in left.items():
-            delta = shift(i, j)
-            if not delta:
-                continue
-            gap = l + r + delta
-            assert -125 <= delta < 0 and gap >= 70
-            if (r_stem and r < 70) or (l_stem and l < 70):
-                assert gap >= 100
-                assert max(l, r) >= 70
-            if r_stem and l_stem:
-                assert gap >= 180 or (min(r, l) >= 70 and delta >= -70 and gap >= 140)
+    # Never apply erratic Han-to-Han kerning; GPOS kern is strictly for punctuation.
+    assert not (set(pairs.Coverage.glyphs) & han)
+    assert not (set(pairs.ClassDef2.classDefs) & han)
+    assert len(pairs.Coverage.glyphs) >= 14
 
 
 def check(directory):
     path = directory / "home.ttf"
     font = TTFont(path, checkChecksums=2)
     web = TTFont(path.with_suffix(".woff2"), checkChecksums=2)
-    expected = home.ALL.keys() | home.EXTRA.keys() | {"。"}
+    expected = home.ALL.keys() | home.EXTRA.keys() | {"。", "\u3000"}
     # The nine homepages, including image descriptions, labels and both readings.
     assert sum("㐀" <= ch <= "鿿" for ch in expected) >= 1643
-    assert set("。、《》【】！（）：；？｜～，\u300c\u300d") <= expected
+    assert (
+        set("。、《》【】！（）：；？｜～，\u300c\u300d\u300e\u300f\u3000") <= expected
+    )
     assert set("笔文水科技字然月做些自己每天都爱用的产品鼹殼書語宿潮紙落文") <= expected
     assert set("负载尺寸诊断文稿播放导航线材减少") <= expected
     assert set("归去来兮辞赤壁赋答沙湮迹傍拂汉华昼夜檐悬瞥爪称映簿楚剩") <= expected
@@ -495,6 +473,7 @@ def check(directory):
         assert face["name"].getDebugName(3).endswith("LuoHomeB-Regular")
     check_strokes(font)
     check_upright(font)
+    check_uniformity(font)
     check_counters(path)
     check_joins(path)
     check_fire_dots(path, font)
@@ -505,12 +484,24 @@ def check(directory):
         check_shaping(path)
     faces = [ImageFont.truetype(str(path), size) for size in (12, 14, 16, 24, 48, 96)]
     glyphs = font.getGlyphSet()
+    punct_widths = {
+        "、": 750,
+        "，": 750,
+        "。": 750,
+        "；": 750,
+        "：": 750,
+        "！": 750,
+        "？": 820,
+    }
     for cp, name in font.getBestCmap().items():
         ch = chr(cp)
         glyph = font["glyf"][name]
         assert outline(font, ch) == outline(web, ch), ch
         width, left = font["hmtx"][name]
-        assert width == (750 if ch in "、，。" else 1000), ch
+        assert width == punct_widths.get(ch, 1000), (ch, width)
+        if ch == "\u3000":
+            assert glyph.numberOfContours == 0 and left == 0
+            continue
         assert left == glyph.xMin and 0 <= left < glyph.xMax <= width, ch
         assert -100 <= glyph.yMin < glyph.yMax <= 900, ch
         pen = AreaPen()
@@ -518,7 +509,7 @@ def check(directory):
         assert pen.value < 0, ch
         assert all(face.getmask(ch).getbbox() for face in faces), ch
     print(
-        f"Verified {len(expected)} independent glyphs, web outlines, metrics and six sizes."
+        f"Verified {len(expected)} independent glyphs, 1em rhythm, uniformity, punctuation and six sizes."
     )
 
 

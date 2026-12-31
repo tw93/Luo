@@ -1,8 +1,8 @@
 """Build the independent B study, or a proof covering supplied homepage extracts."""
 
 import argparse
+import math
 import re
-from collections import defaultdict
 from pathlib import Path
 
 from build_kai_copy import period
@@ -24,7 +24,7 @@ from kai_strokes import bar, bowl, dot, ink, rail, v
 from kai_titles import TITLES
 
 ROOT = Path(__file__).resolve().parents[1]
-REVISION = 1.006
+REVISION = 1.007
 CJK = re.compile(r"[㐀-鿿　-〿！-～]")
 
 # Keep the earlier phrase studies intact. These six drawings have a different
@@ -313,101 +313,230 @@ def settle(glyph):
                     coords[i] = point
 
 
-# Optical limits for the short cut terminals in the approved title. Account
-# for the narrower face here, but never spend more than the actual bearing.
-TITLE_BEARINGS = {
-    "做": (10, 20),
-    "些": (30, 50),
-    "己": (130, 90),
-    "每": (40, 40),
-    "天": (40, 30),
-    "都": (20, 50),
-    "爱": (20, 30),
-    "用": (40, 110),
-    "产": (40, 70),
-}
+# Protect four-dot drawings and tight print-spread counters from outward bolstering.
+BOLSTER_SKIP = frozenset(
+    "点然照热烈熟焦黑杰熬熹嘿樵焉鳥墨默"
+    "务熟醒酷境實蝣做紙篓齡退输熹書潮静體剑智疑幽费资贡贯贵质赞货贺贫"
+)
 
 
-def facing_stems(glyph):
-    """Find near-vertical ink facing the next glyph, including hook entries."""
-    left = right = False
+def _flatten_contour(coords, flags, start, end, steps=6):
+    pts = list(range(start, end + 1))
+    n = len(pts)
+    if n < 2:
+        return []
+    expanded = []
+    for k in range(n):
+        i, j = pts[k], pts[(k + 1) % n]
+        p0, p1 = coords[i], coords[j]
+        on0, on1 = bool(flags[i] & 1), bool(flags[j] & 1)
+        expanded.append((p0, on0))
+        if not on0 and not on1:
+            expanded.append((((p0[0] + p1[0]) / 2.0, (p0[1] + p1[1]) / 2.0), True))
+    first_on = next((idx for idx, (_, on) in enumerate(expanded) if on), None)
+    if first_on is None:
+        return [p for p, _ in expanded]
+    expanded = expanded[first_on:] + expanded[:first_on]
+    poly = []
+    m, idx = len(expanded), 0
+    while idx < m:
+        p0, _ = expanded[idx]
+        p1, on1 = expanded[(idx + 1) % m]
+        if on1:
+            poly.append(p0)
+            idx += 1
+        else:
+            p2, _ = expanded[(idx + 2) % m]
+            for s in range(steps):
+                t = s / steps
+                mt = 1.0 - t
+                poly.append(
+                    (
+                        mt * mt * p0[0] + 2 * mt * t * p1[0] + t * t * p2[0],
+                        mt * mt * p0[1] + 2 * mt * t * p1[1] + t * t * p2[1],
+                    )
+                )
+            idx += 2
+    return poly
+
+
+def glyph_moments(glyph):
+    """Exact polygon ink area, average stroke thickness proxy, and ink centroid."""
+    coords, flags = glyph.coordinates, glyph.flags
+    total_area = total_perim = cx_num = cy_num = 0.0
     start = 0
     for end in glyph.endPtsOfContours:
-        for i in range(start, end + 1):
-            j = start if i == end else i + 1
-            x, y = glyph.coordinates[i]
-            u, v = glyph.coordinates[j]
-            on_curve = (glyph.flags[i] & 1) + (glyph.flags[j] & 1)
-            height = abs(y - v)
-            # Even the short upright in 吊 spans 1.5 pixels at 12 ppem.
-            straight = on_curve == 2 and x == u and height >= 125
-            # A control arm gives only the tangent. Require a longer run
-            # and limit its slope, so short hooks (鹊, 留) count too.
-            hook = on_curve == 1 and height >= 200 and 10 * abs(x - u) <= height
-            if straight or hook:
-                left |= min(x, u) - glyph.xMin <= 60
-                right |= glyph.xMax - max(x, u) <= 60
+        poly = _flatten_contour(coords, flags, start, end)
         start = end + 1
-    return left, right
+        if len(poly) < 3:
+            continue
+        a2 = cx_c = cy_c = perim = 0.0
+        for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
+            cross = x0 * y1 - x1 * y0
+            a2 += cross
+            cx_c += (x0 + x1) * cross
+            cy_c += (y0 + y1) * cross
+            perim += math.hypot(x1 - x0, y1 - y0)
+        area = abs(a2) / 2.0
+        if area > 1.0:
+            total_area += area
+            total_perim += perim
+            cx_num += area * (cx_c / (3.0 * a2))
+            cy_num += area * (cy_c / (3.0 * a2))
+    if total_area <= 1.0:
+        return 0.0, 0.0, 500.0, 376.0
+    return (
+        total_area / 1e6,
+        2.0 * total_area / max(1.0, total_perim),
+        cx_num / total_area,
+        cy_num / total_area,
+    )
 
 
-def pair_room(r, r_stem, l, l_stem):
-    """Bound tightening before the shaper rounds the two origins separately."""
-    gap = r + l
-    # 70 units is just under a pixel at 14 ppem. With less than that
-    # bearing, a stem can occupy the outermost column of its cell.
-    inset = 70
-    exposed = (r_stem and r < inset) or (l_stem and l < inset)
-    # An exposed stem can meet a short stroke in the opposite cell (刘宁).
-    if exposed and max(r, l) < inset:
-        return 0
-    if not (r_stem and l_stem):
-        return gap - (100 if exposed else inset)
+def _offset_contours(glyph, delta):
+    """Gently slim (-delta) or bolster (+delta) closed clockwise contours."""
+    if abs(delta) < 0.25:
+        return
+    coords = glyph.coordinates
+    new_coords = list(coords)
+    start = 0
+    for end in glyph.endPtsOfContours:
+        n = end - start + 1
+        if n < 3:
+            start = end + 1
+            continue
+        a2 = sum(
+            coords[start + k][0] * coords[start + (k + 1) % n][1]
+            - coords[start + (k + 1) % n][0] * coords[start + k][1]
+            for k in range(n)
+        )
+        if abs(a2) < 50:
+            start = end + 1
+            continue
+        sign = 1.0 if a2 < 0 else -1.0
+        for k in range(n):
+            idx = start + k
+            pp, pc, pn = (
+                coords[start + (k - 1) % n],
+                coords[idx],
+                coords[start + (k + 1) % n],
+            )
+            dx1, dy1 = pc[0] - pp[0], pc[1] - pp[1]
+            dx2, dy2 = pn[0] - pc[0], pn[1] - pc[1]
+            l1, l2 = math.hypot(dx1, dy1), math.hypot(dx2, dy2)
+            if l1 < 1e-3 or l2 < 1e-3:
+                continue
+            t1x, t1y, t2x, t2y = dx1 / l1, dy1 / l1, dx2 / l2, dy2 / l2
+            # Preserve acute brush tips where adjacent edges fold back sharply.
+            if t1x * t2x + t1y * t2y < -0.5:
+                continue
+            n1x, n1y, n2x, n2y = -t1y * sign, t1x * sign, -t2y * sign, t2x * sign
+            nx, ny = n1x + n2x, n1y + n2y
+            nl = math.hypot(nx, ny)
+            if nl < 1e-3:
+                continue
+            nx, ny = nx / nl, ny / nl
+            scale = min(1.25, 1.0 / max(0.8, nx * n1x + ny * n1y))
+            new_coords[idx] = (
+                round(pc[0] + nx * delta * scale),
+                round(pc[1] + ny * delta * scale),
+            )
+        # Preserve dead-straight axis-aligned edges against 1-unit rounding drift.
+        for k in range(n):
+            i, j = start + k, start + (k + 1) % n
+            if not (glyph.flags[i] & glyph.flags[j] & 1):
+                continue
+            x0, y0 = coords[i]
+            x1, y1 = coords[j]
+            if y0 == y1 and abs(x1 - x0) >= 120:
+                avg_y = round((new_coords[i][1] + new_coords[j][1]) / 2.0)
+                new_coords[i] = (new_coords[i][0], avg_y)
+                new_coords[j] = (new_coords[j][0], avg_y)
+            elif x0 == x1 and abs(y1 - y0) >= 120:
+                avg_x = round((new_coords[i][0] + new_coords[j][0]) / 2.0)
+                new_coords[i] = (avg_x, new_coords[i][1])
+                new_coords[j] = (avg_x, new_coords[j][1])
+        start = end + 1
+    for i, point in enumerate(new_coords):
+        coords[i] = point
 
-    # Even a tiny trim can lose a pixel after preceding text (可印刷区).
-    # Only spend that pixel when both stems are inset. Larger adjustments
-    # need the full clearance again, since they can cost two pixels (川区).
-    room = gap - 180
-    if not exposed:
-        room = max(room, min(inset, gap - 2 * inset))
-    return room
+
+def calibrate_han_glyph(ch, glyph):
+    """Unify face width, stroke weight band, and optical centre for 1em reading."""
+    glyph.recalcBounds(None)
+    raw_w = glyph.xMax - glyph.xMin
+    # Keep wide/normal faces crisp at 0.97 while avoiding double-pinching narrow
+    # vertical boxes (目, 日, 白, 自, 月) inside the uniform 1em grid.
+    narrow_t = max(0.0, min(1.0, (840.0 - raw_w) / 140.0))
+    x_scale = 0.97 + 0.03 * narrow_t
+    for i, (x, y) in enumerate(glyph.coordinates):
+        glyph.coordinates[i] = round(500 + (x - 500) * x_scale), y
+    glyph.recalcBounds(None)
+
+    ink_area, stroke_est, _, _ = glyph_moments(glyph)
+    if stroke_est > 66.5:
+        _offset_contours(glyph, -min(4.8, (stroke_est - 65.0) * 0.36))
+    elif stroke_est < 56.0 and ink_area < 0.235 and ch not in BOLSTER_SKIP:
+        _offset_contours(glyph, min(2.0, (56.5 - stroke_est) * 0.28))
+
+    glyph.recalcBounds(None)
+    _, _, ink_cx, ink_cy = glyph_moments(glyph)
+    bbox_cx = (glyph.xMin + glyph.xMax) / 2.0
+    bbox_cy = (glyph.yMin + glyph.yMax) / 2.0
+    opt_cx = 0.58 * bbox_cx + 0.42 * ink_cx
+    opt_cy = 0.62 * bbox_cy + 0.38 * ink_cy
+    dx = max(-42, min(42, round((500.0 - opt_cx) * 0.72)))
+    dy = max(-34, min(34, round((376.0 - opt_cy) * 0.72)))
+    if abs(dx) <= 4:
+        dx = 0
+    if abs(dy) <= 4:
+        dy = 0
+    dx = max(22 - glyph.xMin, min(978 - glyph.xMax, dx))
+    dy = max(-95 - glyph.yMin, min(870 - glyph.yMax, dy))
+    if dx or dy:
+        glyph.coordinates.translate((dx, dy))
+        glyph.recalcBounds(None)
 
 
-def fit_han_pairs(font):
-    """Kern adjacent Han only. Keep the base grid, punctuation and line edges."""
-    left, right = defaultdict(list), defaultdict(list)
-    step = 5  # Half a percent of an em.
-    for cp, name in font.getBestCmap().items():
-        if 0x3400 <= cp <= 0x9FFF:
-            glyph = font["glyf"][name]
-            advance = font["hmtx"][name][0]
-            l, r = glyph.xMin, advance - glyph.xMax
-            if chr(cp) in TITLE_BEARINGS:
-                cap_left, cap_right = TITLE_BEARINGS[chr(cp)]
-                l, r = min(l, cap_left), min(r, cap_right)
-            # Round down so even the widest member can use its class adjustment.
-            # Mixed proofs can contain overhangs. Leave those sides unkerned.
-            l_stem, r_stem = facing_stems(glyph)
-            if l >= 0:
-                left[l // step * step, int(l_stem)].append(name)
-            if r >= 0:
-                right[r // step * step, int(r_stem)].append(name)
+def fit_punctuation_pairs(font):
+    """Keep strict 1em Han-to-Han rhythm; compress only consecutive CJK punctuation."""
+    cmap = font.getBestCmap()
+
+    def group(chars):
+        return [cmap[ord(c)] for c in chars if ord(c) in cmap]
+
+    stops = group("、，。；：")
+    end_marks = group("！？")
+    opens = group("（【《「『")
+    closes = group("）】》」』")
 
     rules = []
-    for r, r_stem in sorted(right):
-        for l, l_stem in sorted(left):
-            gap = r + l
-            # Open edges can tuck in. Facing stems look closer (删除).
-            fit = round(0.45 * gap) - 12 * (r_stem + l_stem)
-            trim = min(125, fit, pair_room(r, r_stem, l, l_stem))
-            if trim > 0:
-                rules.append(f"pos @R{r}_{r_stem} @L{l}_{l_stem} -{trim};")
+    if stops and opens:
+        rules.append("pos @STOP @OPEN -280;")
+    if end_marks and opens:
+        rules.append("pos @END @OPEN -240;")
+    if closes and stops:
+        rules.append("pos @CLOSE @STOP -340;")
+    if closes and end_marks:
+        rules.append("pos @CLOSE @END -260;")
+    if closes and opens:
+        rules.append("pos @CLOSE @OPEN -360;")
+    if opens:
+        rules.append("pos @OPEN @OPEN -280;")
+    if closes:
+        rules.append("pos @CLOSE @CLOSE -280;")
     if not rules:
         return
+
     classes = [
-        f"@{side}{bearing}_{stem} = [{' '.join(names)}];"
-        for side, groups in (("L", left), ("R", right))
-        for (bearing, stem), names in sorted(groups.items())
+        f"@{name} = [{' '.join(glyphs)}];"
+        for name, glyphs in (
+            ("STOP", stops),
+            ("END", end_marks),
+            ("OPEN", opens),
+            ("CLOSE", closes),
+        )
+        if glyphs
     ]
     addOpenTypeFeaturesFromString(
         font,
@@ -426,7 +555,7 @@ def fit_han_pairs(font):
 
 def build(text=None, out=OUT):
     originals = ALL | EXTRA
-    available = originals.keys() | {"。"}
+    available = originals.keys() | {"。", "\u3000"}
     chars = sorted(available if text is None else set(CJK.findall(text)))
     if not chars:
         raise ValueError("No CJK text")
@@ -443,15 +572,14 @@ def build(text=None, out=OUT):
     drawings = {}
     counts = [0, 0]
     for c in chars:
-        if c == "。":
+        if c == "\u3000":
+            drawings[c] = TTGlyphPen(None).glyph()
+        elif c == "。":
             drawings[c] = period()
         elif c in originals:
             glyph = draw(originals[c])
             if "㐀" <= c <= "鿿":
-                # Narrow just the independent drawings about the em centre.
-                # Keep full advances even for renderers without pair positioning.
-                for i, (x, y) in enumerate(glyph.coordinates):
-                    glyph.coordinates[i] = round(500 + (x - 500) * 0.97), y
+                calibrate_han_glyph(c, glyph)
             drawings[c] = glyph
         else:
             for index, (cmap, glyphs, scale) in enumerate(sources):
@@ -473,7 +601,7 @@ def build(text=None, out=OUT):
     path = out / "home.ttf"
     write_study("Luo Home B", path, drawings)
     proof = TTFont(path)
-    fit_han_pairs(proof)
+    fit_punctuation_pairs(proof)
     # Use the project's OFL embedding settings for the study as well as the
     # distribution font. Keep this study's own identity even in mixed proofs.
     proof["OS/2"].fsType = 0

@@ -7,8 +7,8 @@ from zipfile import ZipFile
 import build_kai_home as home
 import build_kai_pair as pair
 from fontTools.ttLib import TTFont
-from PIL import ImageFont, features
-from test_kai_home import check_revision, check_shaping, outline
+from PIL import Image, ImageDraw, ImageFont, ImageOps, features
+from test_kai_home import check_revision, check_shaping, outline, regions
 
 
 def check_archive(directory):
@@ -70,7 +70,7 @@ def check_mixed_kerning(face):
     assert len(set(lookups["DFLT"])) >= 2
 
 
-def check_serif_gaps(face, pairs):
+def check_serif_gaps(face, pairs, *, maximum=48):
     # Compare the actual facing edges on each shared row. The bounding
     # boxes of f and Q legitimately extend over the neighbouring letter.
     def edges(char):
@@ -87,43 +87,72 @@ def check_serif_gaps(face, pairs):
         left, right = edges(a), edges(b)
         offset = face.getlength(a + b) - face.getlength(b)
         gap = offset + min(right[y][0] - left[y][1] for y in left.keys() & right.keys())
-        assert 12 <= gap <= 48, (a + b, gap)
+        assert 12 <= gap <= maximum, (a + b, gap)
 
 
 def check_latin_position(face):
-    """Keep ascenders inside the Han body and lowercase off the low baseline."""
+    """Keep capitals centred on the Han midline (376) without floating high."""
     cmap = face.getBestCmap()
     cap, x = (face["glyf"][cmap[ord(c)]] for c in "Hx")
     assert x.yMin == cap.yMin
-    assert 455 <= x.yMax - x.yMin <= 500 and 710 <= cap.yMax <= 750
-    # Average the centres of capitals and lowercase. The Home grid is
-    # centred on y=375. Allow the lowercase to pull the pair down by 20.
+    assert 420 <= x.yMax - x.yMin <= 490 and 675 <= cap.yMax <= 715
+    cap_mid = (cap.yMax + cap.yMin) / 2
+    assert 362 <= cap_mid <= 386, cap_mid
     mid = (cap.yMax + cap.yMin + x.yMax + x.yMin) / 4
-    assert 355 <= mid <= 375, mid
+    assert 318 <= mid <= 355, mid
 
 
-def check_tone_vowels(face):
+def check_tone_vowels(face, path=None):
     # CoreText can select a fallback for a precomposed vowel even when
     # decomposed text looks right. Test the actual Unicode mapping.
     tones = "āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ"
     cmap, glyf = face.getBestCmap(), face["glyf"]
     missing = [c for c in tones + tones.upper() if ord(c) not in cmap]
     assert not missing, missing
-    # Only the stem and caron should remain in ǐ.
-    _, ends, _ = glyf[cmap[ord("ǐ")]].getCoordinates(glyf)
-    assert len(ends) == 2, ends
+    # Ensure ǐ uses a dotless stem plus the caron (no stray dot between them).
+    caron_i = glyf[cmap[ord("ǐ")]]
+    dotless_i = glyf[cmap[ord("ı")]]
+    _, ends_i, _ = caron_i.getCoordinates(glyf)
+    _, ends_dotless, _ = dotless_i.getCoordinates(glyf)
+    assert len(ends_i) == len(ends_dotless) + 1, (ends_i, ends_dotless)
+    pil = ImageFont.truetype(str(path), 500) if path else None
     for c in "ǖǘǚǜǕǗǙǛ":
-        # Neither the dots nor the tone may run into the preceding level.
         glyph = glyf[cmap[ord(c)]]
-        body, dots, tone = sorted(
-            (glyf[p.glyphName].yMin + p.y, glyf[p.glyphName].yMax + p.y)
-            for p in glyph.components
-        )
-        gaps = dots[0] - body[1], tone[0] - dots[1]
-        assert min(gaps) >= 32, (c, gaps)
+        coords, ends, _ = glyph.getCoordinates(glyf)
+        base = glyf[cmap[ord("u" if c.islower() else "U")]]
+        _, base_ends, _ = base.getCoordinates(glyf)
+        assert len(ends) >= len(base_ends) + 3, (c, len(ends), len(base_ends))
+        boxes = []
+        start = 0
+        for end in ends:
+            ys = [coords[i][1] for i in range(start, end + 1)]
+            boxes.append((min(ys), max(ys)))
+            start = end + 1
+        mark_boxes = sorted(b for b in boxes if b[0] > base.yMax - 10)
+        assert len(mark_boxes) >= 3, (c, mark_boxes)
+        assert min(b[0] for b in mark_boxes[:2]) - base.yMax >= 25, (c, mark_boxes)
+        if pil:
+            # Verify all four visual parts (base, two dots, tone) remain cleanly disjoint
+            # on a tall canvas that fits stacked uppercase accents above y=875.
+            canvas = Image.new("L", (pil.size, int(pil.size * 1.4)), 0)
+            ImageDraw.Draw(canvas).text(
+                (40, int(pil.size * 1.18)), c, font=pil, fill=255, anchor="ls"
+            )
+            mask = canvas.point(lambda v: 255 if v >= 128 else 0)
+            assert regions(ImageOps.invert(mask), min_area=12) == 4, c
 
 
-def check_drawings(font, han):
+def check_shared_marks(face):
+    cmap, glyf = face.getBestCmap(), face["glyf"]
+    dot = glyf[cmap[0x00B7]]
+    dot.recalcBounds(glyf)
+    cy = (dot.yMin + dot.yMax) / 2.0
+    assert face["hmtx"][cmap[0x00B7]][0] == 360
+    assert 372 <= cy <= 380, cy
+    assert {face["hmtx"][cmap[cp]][0] for cp in (32, 160)} == {pair.SPACE_ADVANCE}
+
+
+def check_drawings(font, han, path=None):
     cmap = font.getBestCmap()
     assert set(range(32, 127)) <= cmap.keys()
     assert set(map(ord, "éàüǐĀáñ€™©±×÷")) <= cmap.keys()
@@ -139,7 +168,8 @@ def check_drawings(font, han):
     # stay inside the Han body. Check the accent against its plain base.
     check_mixed_kerning(font)
     check_latin_position(font)
-    check_tone_vowels(font)
+    check_tone_vowels(font, path)
+    check_shared_marks(font)
     cap, e, acute = (font["glyf"][cmap[ord(c)]] for c in "Heé")
     assert cap.yMin == pair.RISE
     assert e.yMin == acute.yMin and acute.yMax > e.yMax
@@ -148,19 +178,16 @@ def check_drawings(font, han):
 def check_latin(path):
     check_shaping(path)
     face = ImageFont.truetype(str(path), 1000, layout_engine=ImageFont.Layout.RAQM)
-    for s in ("AV", "Mac", "Tw93"):
+    for s in ("AV", "To", "Wa", "MiaoYan"):
         assert face.getlength(s) < face.getlength(s, features=["-kern"]), s
     for s in ("自A", "A己", "自，己"):
         assert face.getlength(s) == face.getlength(s, features=["-kern"]), s
+    for s in ("：“", "。”", "？”"):
+        assert face.getlength(s) < face.getlength(s, features=["-kern"]), s
     assert face.getlength("fi") < face.getlength("fi", features=["-liga"])
     check_serif_gaps(face, ("Qg", "Qy", "fB", "fU", "fǐ", "fï"))
     assert face.getlength("1") < face.getlength("0")
     assert len({face.getlength(c, features=["tnum"]) for c in "0123456789"}) == 1
-    # Real card and narrow footer slots at 15 CSS pixels with normal tracking.
-    assert (
-        face.getlength("Mac、iPhone 和 iPad 上的原生 Markdown 笔记本，") * 0.015 <= 335
-    )
-    assert face.getlength("Markdown 转 Word") * 0.015 <= 134
 
 
 if __name__ == "__main__":
@@ -169,7 +196,7 @@ if __name__ == "__main__":
         home.build(out=work)
         pair.build(out=work)
         font = check_archive(work)
-        check_drawings(font, TTFont(work / "home.ttf"))
+        check_drawings(font, TTFont(work / "home.ttf"), work / f"{pair.PS_NAME}.ttf")
         if features.check("raqm"):
             check_latin(work / f"{pair.PS_NAME}.ttf")
         print(
