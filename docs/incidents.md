@@ -18,3 +18,9 @@ of a line missed a second case in 可印刷区. Fractional advances in 可印 sh
 the rounded origins by a pixel relative to each other. The same build test
 now checks clearance for exposed stems, including curved hook entries, and
 the snapped positions in running text at 12, 13 and 14 px.
+
+Checking the homepage copy alone missed 喜鹊的 at 12 px and 我叫刘宁 at
+13 px. The former has a short hook and the latter has only one long stem
+at the boundary. The Home test now covers both in running text, checks
+the short edges in 吊区 and 留明, and keeps the grid when both bearings
+are below 0.07em and either edge has a stem.

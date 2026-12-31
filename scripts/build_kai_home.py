@@ -24,7 +24,7 @@ from kai_strokes import bar, bowl, dot, ink, rail, v
 from kai_titles import TITLES
 
 ROOT = Path(__file__).resolve().parents[1]
-REVISION = 1.003
+REVISION = 1.004
 CJK = re.compile(r"[㐀-鿿　-〿！-～]")
 
 # Keep the earlier phrase studies intact. These six drawings have a different
@@ -329,7 +329,7 @@ TITLE_BEARINGS = {
 
 
 def facing_stems(glyph):
-    """Find long edges near the ink bounds, including the entry to a hook."""
+    """Find near-vertical ink facing the next glyph, including hook entries."""
     left = right = False
     start = 0
     for end in glyph.endPtsOfContours:
@@ -338,10 +338,12 @@ def facing_stems(glyph):
             x, y = glyph.coordinates[i]
             u, v = glyph.coordinates[j]
             on_curve = (glyph.flags[i] & 1) + (glyph.flags[j] & 1)
-            straight = on_curve == 2 and x == u and abs(y - v) >= 200
-            # A quadratic control arm measures the tangent, not the whole
-            # visible edge. Require a longer, nearly vertical arm (陶, 动).
-            hook = on_curve == 1 and abs(x - u) <= 15 and abs(y - v) >= 350
+            height = abs(y - v)
+            # Even the short upright in 吊 spans 1.5 pixels at 12 ppem.
+            straight = on_curve == 2 and x == u and height >= 125
+            # A control arm gives only the tangent. Require a longer run
+            # and limit its slope, so short hooks (鹊, 留) count too.
+            hook = on_curve == 1 and height >= 200 and 10 * abs(x - u) <= height
             if straight or hook:
                 left |= min(x, u) - glyph.xMin <= 60
                 right |= glyph.xMax - max(x, u) <= 60
@@ -356,6 +358,9 @@ def pair_room(r, r_stem, l, l_stem):
     # bearing, a stem can occupy the outermost column of its cell.
     inset = 70
     exposed = (r_stem and r < inset) or (l_stem and l < inset)
+    # An exposed stem can meet a short stroke in the opposite cell (刘宁).
+    if exposed and max(r, l) < inset:
+        return 0
     if not (r_stem and l_stem):
         return gap - (100 if exposed else inset)
 
@@ -392,7 +397,7 @@ def fit_han_pairs(font):
     for r, r_stem in sorted(right):
         for l, l_stem in sorted(left):
             gap = r + l
-            # Open edges can tuck in. Long facing stems look closer (删除).
+            # Open edges can tuck in. Facing stems look closer (删除).
             fit = round(0.45 * gap) - 12 * (r_stem + l_stem)
             trim = min(125, fit, pair_room(r, r_stem, l, l_stem))
             if trim > 0:

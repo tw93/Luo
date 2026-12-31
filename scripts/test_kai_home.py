@@ -175,6 +175,8 @@ def check_shaping(path):
     # half pixel. Check their snapped separation in the shaped line.
     for text, size, minimum in (
         ("可印刷区", 12, 12),
+        ("喜鹊的", 12, 12),
+        ("我叫刘宁", 13, 13),
         ("是四川区", 13, 12),
         ("新荆闪", 14, 14),
     ):
@@ -214,10 +216,10 @@ def check_spacing(font, web):
     assert adjustment("自", "己") < -100
     # Any nonzero adjustment can cost one whole pixel in running text.
     # Check the worst case, even on systems without Raqm.
-    for pair in ("刷区", "陶吧", "荆政", "荆闪", "删除"):
+    for pair in ("刷区", "陶吧", "荆政", "荆闪", "删除", "鹊的", "刘宁"):
         assert adjustment(*pair) == 0, pair
     assert adjustment("中", "文") < adjustment("删", "除")
-    for pair, size in (("川区", 13), ("曷闪", 14)):
+    for pair, size in (("川区", 13), ("曷闪", 14), ("吊区", 12), ("留明", 16)):
         assert -adjustment(*pair) * size <= 1000, pair
     # Check the closest possible ink for every class pair, even in unseen copy.
     right, left = {}, {}
@@ -239,6 +241,7 @@ def check_spacing(font, web):
             assert -125 <= delta < 0 and gap >= 70
             if (r_stem and r < 70) or (l_stem and l < 70):
                 assert gap >= 100
+                assert max(l, r) >= 70
             if r_stem and l_stem:
                 assert gap >= 180 or (min(r, l) >= 70 and delta >= -70 and gap >= 140)
 
