@@ -15,6 +15,13 @@ def outline(font, ch):
     return font["glyf"][glyph].compile(font["glyf"]), font["hmtx"][glyph]
 
 
+def check_revision(font):
+    version = f"{home.REVISION:.3f}"
+    assert f"{font['head'].fontRevision:.3f}" == version
+    assert font["name"].getDebugName(3).split(";")[0] == version
+    assert font["name"].getDebugName(5).split(";")[0] == f"Version {version}"
+
+
 def check_strokes(font):
     """These drawings use one contour per stroke, including covered joins."""
     cmap = font.getBestCmap()
@@ -39,6 +46,54 @@ def check_strokes(font):
             start = end + 1
 
 
+def check_upright(font):
+    """Count straight sides in the finished outlines, including closing edges."""
+    cmap = font.getBestCmap()
+    straight_sides = {
+        "十": (2, 2),
+        "口": (4, 4),
+        "品": (12, 12),
+        "自": (8, 4),
+        "用": (6, 4),
+        "落": (8, 8),
+        "正": (6, 4),
+        "水": (2, 2),
+        "文": (2, 0),
+    }
+    # One dot (秋) and two returning hooks (紙, 记) have intentionally
+    # tapered edges. Other long, almost level lines need a second look.
+    tapers = {("秋", 5), ("紙", 9), ("记", 4)}
+    for cp, name in cmap.items():
+        if not 0x3400 <= cp <= 0x9FFF:
+            continue
+        ch = chr(cp)
+        glyph = font["glyf"][name]
+        lines = [0, 0]
+        start = 0
+        for stroke, end in enumerate(glyph.endPtsOfContours):
+            for i in range(start, end + 1):
+                j = start if i == end else i + 1
+                if not (glyph.flags[i] & glyph.flags[j] & 1):
+                    continue
+                x, y = glyph.coordinates[i]
+                a, b = glyph.coordinates[j]
+                dx, dy = abs(x - a), abs(y - b)
+                length, drift = max(dx, dy), min(dx, dy)
+                if length < 150:
+                    continue
+                if 0 < drift < 0.03 * length:
+                    assert (ch, stroke) in tapers, (ch, stroke, dx, dy)
+                lines[0] += dy == 0
+                lines[1] += dx == 0
+            start = end + 1
+        h, v = straight_sides.get(ch, (0, 0))
+        assert lines[0] >= h and lines[1] >= v, (ch, lines)
+    # Keep the narrower face inside the square, including the earlier lettering.
+    for ch, low, high in (("月", 660, 680), ("自", 655, 675), ("正", 860, 880)):
+        glyph = font["glyf"][cmap[ord(ch)]]
+        assert low <= glyph.xMax - glyph.xMin <= high, ch
+
+
 def regions(image, min_area=1):
     """Count and fill disjoint black regions in a binary proof."""
     remaining = 0
@@ -56,8 +111,8 @@ def check_counters(path):
     """Catch joins that enclose unintended white space and lost openings in boxes."""
     face = ImageFont.truetype(str(path), 128)
     for count, chars in {
-        0: "飞逃挑怅疏例烈列老佬炫玄庭霆",
-        1: "跳放",
+        0: "飞逃挑怅疏例烈列老佬炫玄庭霆笔",
+        1: "跳放毫",
         2: "胀显每日檐",
         3: "象像豫品自融",
         4: "用里",
@@ -78,7 +133,14 @@ def check_counters(path):
 def check_joins(path):
     """Inspect the narrow joins that close up at the normal 128 px proof size."""
     face = ImageFont.truetype(str(path), 384)
-    for ch, components in {"剑": 7, "智": 3, "疑": 3, "幽": 3}.items():
+    for ch, components in {
+        "剑": 7,
+        "智": 3,
+        "疑": 3,
+        "幽": 3,
+        "竖": 6,
+        "翳": 9,
+    }.items():
         mask = face.getmask(ch, mode="L")
         image = Image.frombytes("L", mask.size, bytes(mask))
         paper = ImageOps.expand(image.point(lambda v: 255 if v >= 128 else 0), 1)
@@ -100,6 +162,12 @@ def check_shaping(path):
     assert 0.963 * grid < face.getlength(title) < 0.967 * grid
     assert face.getlength(title, direction="ttb") == grid
     assert face.getlength("自，己") == 2750
+    # Pake's 320px layout leaves 276px at 16px with normal tracking.
+    lead = "把任意网页打包成轻量的跨平台桌面应用"
+    assert face.getlength(lead) * 0.016 <= 276
+    # Give two facing stems more room than one with similar bearings.
+    assert face.getlength("中文") < face.getlength("删除") < 2000
+    assert face.getlength("自己") < 1900
     assert (
         face.getlength("自己") < face.getlength("每天") < face.getlength("天都") == 2000
     )
@@ -132,6 +200,8 @@ def check_spacing(font, web):
     # Class zero on the right also matches punctuation and missing glyphs.
     assert all(shift(i, 0) == 0 for i in range(pairs.Class1Count))
     assert adjustment("自", "己") < adjustment("每", "天") < adjustment("天", "都") == 0
+    assert adjustment("自", "己") < -100
+    assert adjustment("中", "文") < adjustment("删", "除") < 0
     # Check the closest possible ink for every class pair, even in unseen copy.
     right, left = {}, {}
     for name in pairs.Coverage.glyphs:
@@ -144,7 +214,7 @@ def check_spacing(font, web):
     for i, r in right.items():
         for j, l in left.items():
             delta = shift(i, j)
-            assert -75 <= delta <= 0 and (delta == 0 or l + r + delta >= 50)
+            assert -125 <= delta <= 0 and (delta == 0 or l + r + delta >= 70)
 
 
 def check(directory):
@@ -164,11 +234,12 @@ def check(directory):
     )
     assert font["head"].unitsPerEm == 1000
     for face in font, web:
+        check_revision(face)
         assert face["OS/2"].fsType == 0
         assert face["name"].getDebugName(6) == "LuoHomeB-Regular"
         assert face["name"].getDebugName(3).endswith("LuoHomeB-Regular")
-        assert face["name"].getDebugName(5).startswith("Version ")
     check_strokes(font)
+    check_upright(font)
     check_counters(path)
     check_joins(path)
     check_spacing(font, web)

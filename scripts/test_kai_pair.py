@@ -8,7 +8,7 @@ import build_kai_home as home
 import build_kai_pair as pair
 from fontTools.ttLib import TTFont
 from PIL import ImageFont, features
-from test_kai_home import check_shaping, outline
+from test_kai_home import check_revision, check_shaping, outline
 
 
 def check_archive(directory):
@@ -30,6 +30,7 @@ def check_archive(directory):
     font = TTFont(path, checkChecksums=2)
     browser = TTFont(web, checkChecksums=2)
     for face in (font, browser):
+        check_revision(face)
         name = face["name"]
         assert (
             name.getDebugName(1) == pair.FAMILY and name.getDebugName(6) == pair.PS_NAME

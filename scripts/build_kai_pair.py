@@ -154,16 +154,16 @@ def identify(
         0: copyright,
         1: family,
         2: "Regular",
-        3: f"1.000;LUO;{ps_name}",
+        3: f"{home.REVISION:.3f};LUO;{ps_name}",
         4: family,
-        5: "Version 1.000",
+        5: f"Version {home.REVISION:.3f}",
         6: ps_name,
         10: f"Original Luo Home Kai drawings with adapted Latin from {latin_name}.",
         13: license_text,
         14: "https://openfontlicense.org/",
     }.items():
         name.setName(value, key, 3, 1, 1033)
-    font["head"].fontRevision = 1.0
+    font["head"].fontRevision = home.REVISION
     os2 = font["OS/2"]
     os2.achVendID = "LUO "
     os2.fsType = 0

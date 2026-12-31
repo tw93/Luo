@@ -115,14 +115,15 @@
 
 - 独立样字实验的锚字为笔、文（第二轮 A，`aaa7a21`）、水、科、技（第三轮 E，`9b446d9`）和字、然、月（`e33c737` 三字均选 B）。`scripts/build_kai_phrases.py` 直接沿用 `scripts/build_kai_five.py` 的五字轮廓与字宽，字、然、月的 B 版轮廓由连排脚本维护，候选脚本引用同一份数据。新字用清风明月、落笔自然、科技人文、落文连排，大小字号分别验收。实验不改变正式字体的冻结边界。
 - 首页独立样字沿用 B 的端正骨架，按乙稿收笔。用“做些自己每天都爱用的产品”连排检查圆感，重点看己的底弯、每的两点、都的耳旁、用的中竖和品的三个口。一、十的长横在右端斜切，口、品的上角保留折点，左右竖脚分开收，三个口按位置调整宽度和高度。小字号重点核对里、重、量的横画层次，保留长底横，别让副横堵住内白。
-- 首页样字保留 1em 字宽，横排用 OpenType `kern` 按相邻汉字的左右留白收紧。“自己”多收，“每天”少收，“天都”保留原距，标点和西文不参与。先在原字号、原字距下单独开关字偶距对比，再用 `letter-spacing: normal` 核对原先另加字距的标题和介绍。小屏检查单字落行和中英文断行，别给整页叠加负字距。等宽排版可用 `font-kerning: none`。
+- 首页独立样字的横画中段放平，直竖两侧平行，保留起收笔的斜切和五、语、每的斜笔。早期锚字在 `scripts/kai_anchors.py` 单独校正，原选字稿仍可复现。只把独立绘制的汉字绕字身中线横向收窄 3%，高度和 1em 字宽不变，别再削细小字的横竖。正式版和混排时补入的字不套用这一步。
+- 首页样字横排用 OpenType `kern` 按相邻汉字的左右留白和相对长竖调整间距。“自己”多收，“每天”少收，“天都”保留原距。留白相近时，“删除”两边都有长竖，要比“中文”多留一点空。左右留白按 0.005em 向下分档。字对收紧后至少留 0.07em，原本更近的保持原距。标点和西文不参与汉字字偶距。先只指定字体和字号看默认效果，再单独开关字偶距对比。网页用 `letter-spacing: normal` 核对标题和介绍，小屏检查单字落行和中英文断行，别给整页叠加负字距。等宽排版可用 `font-kerning: none`。
 - `python3 scripts/build_kai_home.py` 只打包独立样字，输出到 `local/kai-studies/home.ttf` 和同名 WOFF2。九站首页样本含 1,635 个汉字和 17 个标点与符号，包含图注、输入提示和两篇试读。传入页面文本文件时按需补入正式落文和霞鹜文楷，核对构建输出里的来源计数。
 - `python3 scripts/test_kai_home.py` 在临时目录检查独立构建、轮廓、字宽、字偶距、内白、网页字体和六档字号。放大看飞的点与钩、胀和怅的提与捺、象和像的钩尾，核对剑的短横、智和疑的接笔、幽的两处内白，再缩到手机正文看连排。CI 只在 starter 任务里跑一次独立样字检查。
 - `python3 scripts/build_kai_pair.py` 生成可选的中英合排样字 Luo Home。首次构建从 Google Fonts 下载 [Literata 3.103](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/literata)，固定字重 400、光学尺寸 21，西文等比缩至 94%，在千单位字身上抬高 70。中文每次从独立样字重建。压缩包 `local/kai-studies/bilingual/Luo-Home.zip` 包含 TTF、WOFF2、`home.css` 和双方的 OFL 1.1 声明。正式版 `dist/` 仍只含中文及标点。
 - 合排时给标题或段落本身加 `luo-home`，短介绍可加 `luo-lead` 保持词组完整，保留产品标志和代码原来的字体。西文用 Literata 自己的字偶距，数字列用 `font-variant-numeric: tabular-nums`。用 `python3 scripts/test_kai_pair.py` 检查压缩包、授权、两种格式和中文轮廓。在支持 Raqm 的环境再核对横竖排、连字、数字及“Markdown 转 Word”的行宽。
 - 官网对照保留各站原来的英文产品名，只给标题中的中文和介绍换字。`python3 scripts/build_kai_site.py` 另生成 `local/kai-studies/site/Luo-Home-Site.zip`，含 TTF、WOFF2、`site.css` 和各自的 OFL 声明。首次构建下载 [STIX Two Text 2.13](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/stixtwotext) 和 [JetBrains Mono 2.304](https://github.com/JetBrains/JetBrainsMono/tree/v2.304)。两款试样沿用同一套独立中文，均不写入正式版。
 - `luo-text` 选用 Luo Home Text，英文取 STIX Two Text 的常规字重。`luo-sans` 选用 Luo Home Sans，收短 JetBrains Mono 里 i、l 的横脚，放开 M、m 的内白，字母按比例排，数字保留等宽。代码用 `luo-code` 调用原版 JetBrains Mono。用 `python3 scripts/test_kai_site.py` 核对字形、授权、压缩包和字偶距。复看 Tw93、MiaoYan、iPhone 和 Markdown，分别让中文和英文排在句首，确认两种情况下汉字间距都生效。
-- 有分句的短介绍可叠加 `luo-lead`。320px 宽时，Pake 整句没有断点，只给这一行收紧 `0.01em` 就能放下。Faberon 的数字和“万”要排在一起，放不下时让整组统计换行。这两处只在对应的窄屏校样里单独调整，保留通用样式里的正常字距。
+- 有分句的短介绍可叠加 `luo-lead`。320px 宽时，Pake 首页介绍用 16px 默认字距应当排进 276px 的一行，不再另加负字距。Faberon 的数字和“万”要排在一起，放不下时让整组统计换行，别靠压缩字距解决。
 
 - 核心锚字：`落文字书心清骨风纸印国回月雨霜藏魔赢道远家亭序集章兰永天玄黄`
 - 基准气质：`文字书心用爱清端骨筋开源落纸风永国家设计回馈社会旅行妙言终章印排版兰亭集序`

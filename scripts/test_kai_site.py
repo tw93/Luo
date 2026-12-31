@@ -8,7 +8,7 @@ import build_kai_home as home
 import build_kai_site as site
 from fontTools.ttLib import TTFont
 from PIL import ImageFont, features
-from test_kai_home import check_shaping, outline
+from test_kai_home import check_revision, check_shaping, outline
 
 STYLES = ("Text", "Sans")
 
@@ -83,6 +83,7 @@ def check_face(folder, style, han):
     assert (site.CACHE / f"{source}-OFL.txt").read_text(encoding="utf8") in license_text
     assert han["name"].getDebugName(0) in license_text
     for font in (face, web):
+        check_revision(font)
         assert font["name"].getDebugName(1) == f"Luo Home {style}"
         assert font["name"].getDebugName(6) == path.stem
         assert font["name"].getDebugName(13) == license_text

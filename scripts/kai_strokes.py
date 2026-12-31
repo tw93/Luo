@@ -23,64 +23,58 @@ def ink(*paths):
     return "\n".join(filter(None, paths))
 
 
+def level(y, length):
+    """Retain the optical height of the old rising stroke at its midpoint."""
+    return y - length * 0.007
+
+
 def bar(x, y, right, thickness=62):
-    """Cut entry, nearly level body and an angled shoulder with a short return."""
+    """Straight body with a short cut at the entry and a raised shoulder."""
     length = right - x
     w = thickness
     if length < 140:
         return _rail(x, y, right, w)
-    z = y - 0.014 * length
+    y = level(y, length)
     a = min(w, 0.23 * length)
     start = x + 0.54 * a
-    mid, avg = x + 0.45 * length, (y + z) / 2
     end = right - 0.69 * a
     return _contour(
-        f"{x} {y - 5} Q{x + a * 0.24} {y + 2} {start + 7} {y + 2} "
-        f"Q{mid} {avg - 1} {end - a * 0.72} {z - 2} L{end - 3} {z - 14} "
-        f"Q{end + 7} {z - 17} {end + 17} {z - 7} L{right - 4} {z + w - 22} "
-        f"L{right - 1} {z + w - 5} L{right - 14} {z + w + 2} "
-        f"Q{mid} {avg + w - 1} {start + 8} {y + w + 5} L{start - 7} {y + w + 3} "
-        f"Q{x + 8} {y + w - 1} {x} {y - 5}"
+        f"{x} {y - 6} Q{x + a * 0.24} {y} {start + 7} {y} "
+        f"L{end - a * 0.72} {y} L{end - 3} {y - 12} "
+        f"Q{end + 7} {y - 15} {end + 17} {y - 5} L{right - 4} {y + w - 21} "
+        f"L{right - 1} {y + w - 5} L{right - 14} {y + w + 1} "
+        f"L{start + 8} {y + w + 1} L{start - 7} {y + w - 1} "
+        f"Q{x + 8} {y + w - 4} {x} {y - 6}"
     )
 
 
-def _rail(x, y, r, w, rise=None):
-    z = y - ((r - x) * 0.014 if rise is None else rise)
-    mid, avg = (x + r) / 2, (y + z) / 2
-    if w >= 50:
-        return _contour(
-            f"{x} {y - 1} Q{mid} {avg} {r} {z - 2} L{r} {z + w + 1} "
-            f"Q{mid} {avg + w + 1} {x} {y + w + 1}"
-        )
-    # Dense boxes have less room for the internal rails to swell at the join.
-    relief = w * 0.0575
+def _rail(x, y, r, w):
+    top = level(y, r - x)
+    # Leave the narrower bars in dense boxes a little room at the joins.
+    inset = 0.5 if w < 50 else -1
     return _contour(
-        f"{x} {y} Q{mid} {avg + relief * 0.68} {r} {z - 1} L{r} {z + w + 0.5} "
-        f"Q{mid} {avg + w - 1.4 * relief} {x} {y + w + 1.5}"
+        f"{x} {top + inset} L{r} {top + inset} L{r} {top + w - inset} L{x} {top + w - inset}"
     )
 
 
 def bowl(x, y, r, b, w=72, *, inset=15, foot=28, rail=56, inside=()):
-    """Three strokes with an open inner shoulder and two distinct cut feet."""
-    left, right = x + inset, r - inset
-    wall = w - 3
-    m = (y + b) / 2
-    z = y - (r - x) * 0.014
+    """Parallel walls. Keep the two cuts, shoulder and feet outside the counter."""
+    left, right = x + inset / 2, r - (inset + 9) / 2
+    wall = w - 2
+    y = level(y, r - x)
     cap = r - w * 0.74 - 4.5
     return ink(
         _contour(
-            f"{x} {y - 17} L{x + 12} {y - 19.5} L{x + w + 2} {y + 5.5} "
-            f"Q{x + w + inset * 0.42 - w * 0.022} {m} {left + wall} {b + 3} "
-            f"L{left + wall - 9} {b + foot - 8} L{left + 11} {b + foot} L{left} {b - 6} "
-            f"Q{x + inset * 0.6 + w * 0.07} {m} {x} {y - 17}"
+            f"{x} {y - 17} L{x + 12} {y - 19.5} L{left + wall} {y + 5.5} "
+            f"L{left + wall} {b + 3} L{left + wall - 9} {b + foot - 8} "
+            f"L{left + 11} {b + foot} L{left} {b - 6} L{left} {y + 22}"
         ),
         _contour(
-            f"{x + 40} {y + 1} Q{(x + r) / 2} {(y + z) / 2} {cap - 28} {z - 1} "
-            f"L{cap} {z - 15} L{cap + 14} {z - 13} L{r + 1} {z + 27} L{r - 9} {z + 55} "
-            f"Q{r - inset * 0.64 - w * 0.08} {m} {right} {b + 7} L{right - 21} {b + foot - 8} "
+            f"{x + 40} {y} L{cap - 28} {y} L{cap} {y - 14} "
+            f"L{cap + 14} {y - 12} L{r + 1} {y + 27} L{right} {y + 55} "
+            f"L{right} {b + 7} L{right - 21} {b + foot - 8} "
             f"L{right - wall + 19} {b + foot} L{right - wall} {b - 9} "
-            f"Q{r - w - inset * 0.5 + 3} {m} {r - w - 6} {z + rail + 1} "
-            f"Q{(x + r) / 2} {(y + z) / 2 + rail} {x + 41} {y + rail + 1}"
+            f"L{right - wall} {y + rail + 1} L{x + 41} {y + rail + 1}"
         ),
         _rail(x + 45, b - rail, r - 44, rail),
         *(_rail(x + w * 0.64, pos, r - w * 0.66, rail - 4) for pos in inside),
@@ -92,43 +86,36 @@ def h(x, y, r, w=6.2):
     if r - x >= 15:
         return bar(round(x * 10), round(y * 10), round(r * 10), round(w * 10))
     return path(
-        f"{x} {y} L{r - 3} {y - 0.3} Q{r + 1} {y + w * 0.7} {r - 0.5} {y + w - 0.3} L{x + 2} {y + w}"
+        f"{x} {y} L{r - 3} {y} Q{r + 1} {y + w * 0.7} {r - 0.5} {y + w} L{x + 2} {y + w}"
     )
 
 
-def rail(x, y, r, w=5.8, rise=None):
-    """Joined horizontal, also used for the slanted rail inside a turn."""
-    return _rail(x * 10, y * 10, r * 10, w * 10, None if rise is None else rise * 10)
+def rail(x, y, r, w=5.8):
+    """Joined horizontal."""
+    return _rail(x * 10, y * 10, r * 10, w * 10)
 
 
 def v(x, y, b, w=7.7, dx=0, end="tip", *, join=False):
-    """Keep the stem straight between its sloped entry and its foot."""
-    x, y, b, w, dx = (n * 10 for n in (x, y, b, w, dx))
+    """Keep the old stem's midpoint, including offsets in narrow components."""
+    x, y, b, w = (n * 10 for n in (x + dx / 2, y, b, w))
     left, right = x - w / 2, x + w / 2
-    lo, hi = x + dx - w / 2, x + dx + w / 2
-    mid = (y + b) / 2
-    taper = w * 0.052
     if join:
-        start = f"{left} {y}"
-        top = f"{start} L{right} {y}"
+        top = f"{left} {y} L{right} {y}"
     else:
-        start = f"{left - 1} {y - 2}"
-        top = f"{start} L{left + 18} {y - 4.5} L{right - 6} {y + 17} L{right} {y + 25}"
+        top = f"{left} {y - 2} L{left + 18} {y - 4.5} L{right - 6} {y + 17} L{right} {y + 25}"
     if end == "tip":
         depth = min(110, (b - y) * 0.23)
         tail = (
-            f"{hi - 3} {b - depth} Q{hi - 5} {b - 33} {lo + 0.46 * w} {b} "
-            f"L{lo + 0.28 * w} {b - 7} L{lo + 3} {b - 40}"
+            f"{right} {b - depth} Q{right - 3} {b - 33} {left + 0.46 * w} {b} "
+            f"L{left + 0.28 * w} {b - 7} L{left} {b - 40}"
         )
     elif end == "cut":
-        tail = f"{hi} {b - 29.5} L{hi - 13} {b - 11} L{lo + 9} {b + 1} L{lo} {b - 28}"
+        tail = f"{right} {b - 29.5} L{right - 13} {b - 11} L{left + 9} {b + 1} L{left} {b - 28}"
     elif end == "flat":
-        tail = f"{hi} {b} L{lo} {b}"
+        tail = f"{right} {b} L{left} {b}"
     else:
         raise ValueError(f"Unexpected terminal {end}")
-    return _contour(
-        f"{top} Q{right + dx / 2 - taper} {mid} {tail} Q{left + dx / 2 + taper} {mid + 3} {start}"
-    )
+    return _contour(f"{top} L{tail}")
 
 
 def stem(x, y, b, w=7.5, dx=0):
@@ -138,7 +125,7 @@ def stem(x, y, b, w=7.5, dx=0):
 def hook(x, y, b, w=7.8, tail=15, dx=0, join=False):
     """A short upturned finish for 丁 or the right side of 月."""
     a = w / 2
-    r = x + dx
+    x += dx / 2
     top = (
         f"{x - a} {y} L{x + a} {y} "
         if join
@@ -146,7 +133,7 @@ def hook(x, y, b, w=7.8, tail=15, dx=0, join=False):
     )
     return path(
         top
-        + f"L{r + a} {b - 12} Q{r + a + 0.2} {b - 4.2} {r - 1.9} {b - 0.3} Q{r - 3.3} {b + 0.9} {r - 4.7} {b - 1.1} L{r - tail} {b - 8.9} Q{r - tail - 1.6} {b - 10.5} {r - tail + 1.1} {b - 10} L{r - a - 2.6} {b - 9.35} Q{r - a} {b - 9.1} {r - a} {b - 12.2}"
+        + f"L{x + a} {b - 12} Q{x + a + 0.2} {b - 4.2} {x - 1.9} {b - 0.3} Q{x - 3.3} {b + 0.9} {x - 4.7} {b - 1.1} L{x - tail} {b - 8.9} Q{x - tail - 1.6} {b - 10.5} {x - tail + 1.1} {b - 10} L{x - a - 2.6} {b - 9.35} Q{x - a} {b - 9.1} {x - a} {b - 12.2}"
     )
 
 
@@ -164,22 +151,20 @@ def frame(x, y, r, b, lines=(), w=7.3, t=5.9, inset=1.25, foot=2.7):
 def turn(x, y, r, b, w=7.3, t=6, dx=-0.6, join=False):
     """Horizontal turning down. Lighter inside corner, raised shoulder."""
     a = w / 2
-    z = y - (r - x) * 0.014
-    left = (
-        f"L{x} {y + t}"
-        if join
-        else f"L{x + 3.1} {y + t} Q{x + 1} {y + t} {x} {y + 0.2}"
-    )
+    y = level(y, r - x)
+    r += dx / 2
+    left = f"L{x} {y + t}" if join else f"L{x + 3.1} {y + t} Q{x + 1} {y + t} {x} {y}"
     return path(
-        f"{x} {y + 0.2} L{r - a - 3} {z} L{r - a} {z - 1.25} Q{r - a + 1.1} {z - 1.7} {r - a + 2.2} {z - 0.9} L{r + a + 0.5} {z + 2.2} L{r + a} {z + 4.6} L{r + dx + a} {b} L{r + dx - a} {b + 0.3} L{r - a} {z + t} {left}"
+        f"{x} {y} L{r - a - 3} {y} L{r - a} {y - 1.25} Q{r - a + 1.1} {y - 1.7} {r - a + 2.2} {y - 0.9} L{r + a + 0.5} {y + 2.2} L{r + a} {y + 4.6} L{r + a} {b} L{r - a} {b + 0.3} L{r - a} {y + t} {left}"
     )
 
 
 def gate(x, y, r, b, w=7.6, t=6.1, tail=15, dx=0, join=True):
-    z = y - (r - x) * 0.014
+    r += dx / 2
+    z = level(y, r - x)
     return ink(
         turn(x, y, r, z + t + 0.8, w, t, 0, join),
-        hook(r, z + t * 0.65, b, w, tail, dx, True),
+        hook(r, z + t * 0.65, b, w, tail, 0, True),
     )
 
 
