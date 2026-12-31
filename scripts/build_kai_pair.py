@@ -1,0 +1,209 @@
+"""Build Luo Home, the optional bilingual proof. Never read or replace dist/."""
+
+import hashlib
+import urllib.request
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZIP_DEFLATED, ZipFile
+
+import build_kai_home as home
+from fontTools.fontBuilder import FontBuilder
+from fontTools.merge import Merger
+from fontTools.subset import Options, Subsetter
+from fontTools.ttLib import TTFont
+from fontTools.ttLib.scaleUpem import scale_upem
+from fontTools.varLib.featureVars import sortFeatureList
+from fontTools.varLib.instancer import instantiateVariableFont
+
+# Literata 3.103, upright, SIL OFL 1.1. Pin both the source and the outlines
+# whose component transforms and metrics the baseline adjustment assumes.
+SOURCE = (
+    "https://raw.githubusercontent.com/google/fonts/"
+    "d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/literata/"
+    "Literata%5Bopsz%2Cwght%5D.ttf"
+)
+SHA256 = "b41138c9373112f32abb589cc22e8674b06ed4048b0c513be922bdd26f274440"
+AXES = {"opsz": 21, "wght": 400}
+LATIN_EM = 940
+RISE = 70
+FAMILY = "Luo Home"
+PS_NAME = "LuoHome-Regular"
+OUT = home.OUT / "bilingual"
+
+CSS = f'''@font-face {{
+  font-family: "{FAMILY}";
+  src: url("./{PS_NAME}.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}}
+
+/* Apply to individual text blocks. Keep the original stack for missing Han. */
+.luo-home {{
+  font-family: "{FAMILY}", var(--luo-fallback, Charter, Georgia, "Songti SC", serif) !important;
+  font-synthesis: none;
+  font-kerning: normal !important;
+  letter-spacing: normal !important;
+  text-wrap-style: pretty !important;
+}}
+
+/* Optional for a short mixed-language introduction. */
+.luo-home.luo-lead {{
+  word-break: keep-all !important;
+  overflow-wrap: break-word !important;
+  text-wrap-style: balance !important;
+}}
+'''
+
+
+def source(directory=home.OUT):
+    cache = directory / "Literata-3.103.ttf"
+    if not cache.exists():
+        with urllib.request.urlopen(SOURCE, timeout=45) as response:
+            data = response.read()
+    else:
+        data = cache.read_bytes()
+    if hashlib.sha256(data).hexdigest() != SHA256:
+        raise ValueError(f"Expected the pinned Literata 3.103 font at {cache}")
+    if not cache.exists():
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_bytes(data)
+    return cache
+
+
+def latin_proof(path):
+    font = TTFont(path)
+    opts = Options()
+    opts.hinting = False
+    opts.notdef_outline = True
+    opts.drop_tables += ["vhea", "vmtx", "STAT", "DSIG"]
+    opts.layout_scripts = ["DFLT", "latn"]
+    opts.layout_features += ["lnum", "onum", "pnum", "tnum", "zero"]
+    subset = Subsetter(options=opts)
+    # Include Latin accents, combining marks, common punctuation, numbers,
+    # currencies and math signs. Chinese punctuation belongs to the Kai study.
+    subset.populate(
+        unicodes=[
+            cp
+            for cp in font.getBestCmap()
+            if 0x20 <= cp <= 0x7E
+            or 0xA0 <= cp <= 0x24F
+            or 0x300 <= cp <= 0x36F
+            or 0x1E00 <= cp <= 0x1EFF
+            or 0x2000 <= cp <= 0x21FF
+            or cp in (0x2212, 0x2248, 0x2260, 0x2264, 0x2265)
+        ]
+    )
+    subset.subset(font)
+    instantiateVariableFont(font, AXES, inplace=True)
+    # Fit the Latin at 94% of the 1000-unit Han em, including kerning, mark
+    # positions and advances. Leave both scripts' original proportions intact.
+    scale_upem(font, LATIN_EM)
+    font["head"].unitsPerEm = 1000
+    # Shift the leaves once, including diacritics. Composite offsets and mark
+    # anchor differences stay valid for this font's translation-only components.
+    for name in font.getGlyphOrder():
+        glyph = font["glyf"][name]
+        if glyph.isComposite():
+            if any(hasattr(c, "transform") for c in glyph.components):
+                raise ValueError(f"Unexpected scaled Literata component in {name}")
+        elif glyph.numberOfContours:
+            glyph.coordinates.translate((0, RISE))
+    # Instancing and scaling round outlines and bearings separately. Derive
+    # each bearing from the finished drawing, including composite accents.
+    for name in font.getGlyphOrder():
+        glyph = font["glyf"][name]
+        if glyph.numberOfContours:
+            glyph.recalcBounds(font["glyf"])
+            font["hmtx"][name] = (font["hmtx"][name][0], glyph.xMin)
+    return font
+
+
+def identify(font, copyright, license_text):
+    name = font["name"]
+    name.names.clear()
+    for key, value in {
+        0: copyright,
+        1: FAMILY,
+        2: "Regular",
+        3: f"1.000;LUO;{PS_NAME}",
+        4: FAMILY,
+        5: "Version 1.000",
+        6: PS_NAME,
+        10: "Original Luo Home Kai drawings with adapted Latin from Literata 3.103.",
+        13: license_text,
+        14: "https://openfontlicense.org/",
+    }.items():
+        name.setName(value, key, 3, 1, 1033)
+    font["head"].fontRevision = 1.0
+    os2 = font["OS/2"]
+    os2.achVendID = "LUO "
+    os2.fsType = 0
+    os2.usWeightClass = 400
+    os2.fsSelection = 0xC0  # REGULAR | USE_TYPO_METRICS
+    # Centre a natural line on the study's 375-unit visual centre. Reserve
+    # additional Win bounds for stacked accents without changing line spacing.
+    hhea = font["hhea"]
+    hhea.ascent = os2.sTypoAscender = 1000
+    hhea.descent = os2.sTypoDescender = -250
+    hhea.lineGap = os2.sTypoLineGap = 0
+    glyphs = font["glyf"]
+    cmap = font.getBestCmap()
+    os2.sCapHeight = glyphs[cmap[ord("H")]].yMax
+    os2.sxHeight = glyphs[cmap[ord("x")]].yMax
+    os2.yStrikeoutPosition += RISE
+    font["post"].underlinePosition += RISE
+    # Without explicit vertical metrics HarfBuzz uses the taller mixed line
+    # for vertical advance too. Preserve the one-em, ink-centred Home grid.
+    vertical = {}
+    em = font["head"].unitsPerEm
+    os2.usWinAscent, os2.usWinDescent = hhea.ascent, -hhea.descent
+    for name in font.getGlyphOrder():
+        glyph = glyphs[name]
+        top, bottom = getattr(glyph, "yMax", 0), getattr(glyph, "yMin", 0)
+        os2.usWinAscent = max(os2.usWinAscent, top)
+        os2.usWinDescent = max(os2.usWinDescent, -bottom)
+        vertical[name] = (em, (em - (top - bottom)) // 2)
+    builder = FontBuilder(font=font)
+    builder.setupVerticalMetrics(vertical)
+    builder.setupVerticalHeader(ascent=em // 2, descent=-em // 2, caretSlopeRun=1)
+    os2.recalcUnicodeRanges(font)
+    os2.recalcCodePageRanges(font)
+
+
+def build(out=OUT, cache=home.OUT):
+    latin = latin_proof(source(cache))
+    with TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        # Build from drawings every time. An earlier home.ttf may be a page
+        # extract with missing characters or borrowed outlines.
+        home.build(out=work)
+        han = TTFont(work / "home.ttf")
+        if han.getBestCmap().keys() & latin.getBestCmap().keys():
+            raise ValueError("Conflicting homepage and Latin coverage")
+        copyright = "\n".join(f["name"].getDebugName(0) for f in (han, latin))
+        ofl = (home.ROOT / "OFL.txt").read_text(encoding="utf-8")
+        license_text = copyright + "\n\n" + ofl[ofl.index("This Font Software") :]
+        latin.save(work / "latin.ttf")
+        # Merge layout tables, including both scripts' independent kern lookups.
+        font = Merger().merge([str(work / f"{part}.ttf") for part in ("latin", "home")])
+    # The merger appends the shared default features after mark. Reorder the
+    # records by tag while remapping each language's feature indices.
+    sortFeatureList(font["GPOS"].table)
+    identify(font, copyright, license_text)
+    out.mkdir(parents=True, exist_ok=True)
+    ttf = out / f"{PS_NAME}.ttf"
+    web = ttf.with_suffix(".woff2")
+    font.save(ttf)
+    font.flavor = "woff2"
+    font.save(web)
+    (out / "OFL.txt").write_text(license_text, encoding="utf-8")
+    (out / "home.css").write_text(CSS, encoding="utf-8")
+    with ZipFile(out / "Luo-Home.zip", "w", compression=ZIP_DEFLATED) as bundle:
+        for entry in (ttf, web, out / "OFL.txt", out / "home.css"):
+            bundle.write(entry, entry.name)
+    print(f"{FAMILY}: {len(font.getBestCmap())} code points, {out / 'Luo-Home.zip'}")
+
+
+if __name__ == "__main__":
+    build()

@@ -118,6 +118,8 @@
 - 首页样字保留 1em 字宽，横排用 OpenType `kern` 按相邻汉字的左右留白收紧。“自己”多收，“每天”少收，“天都”保留原距，标点和西文不参与。先在原字号、原字距下单独开关字偶距对比，再用 `letter-spacing: normal` 核对原先另加字距的标题和介绍。小屏检查单字落行和中英文断行，别给整页叠加负字距。等宽排版可用 `font-kerning: none`。
 - `python3 scripts/build_kai_home.py` 只打包独立样字，输出到 `local/kai-studies/home.ttf` 和同名 WOFF2。九站首页样本含 1,635 个汉字和 17 个标点与符号，包含图注、输入提示和两篇试读。传入页面文本文件时按需补入正式落文和霞鹜文楷，核对构建输出里的来源计数。
 - `python3 scripts/test_kai_home.py` 在临时目录检查独立构建、轮廓、字宽、字偶距、内白、网页字体和六档字号。放大看飞的点与钩、胀和怅的提与捺、象和像的钩尾，核对剑的短横、智和疑的接笔、幽的两处内白，再缩到手机正文看连排。CI 只在 starter 任务里跑一次独立样字检查。
+- `python3 scripts/build_kai_pair.py` 生成可选的中英合排样字 Luo Home。首次构建从 Google Fonts 下载 [Literata 3.103](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/literata)，固定字重 400、光学尺寸 21，西文等比缩至 94%，在千单位字身上抬高 70。中文每次从独立样字重建。压缩包 `local/kai-studies/bilingual/Luo-Home.zip` 包含 TTF、WOFF2、`home.css` 和双方的 OFL 1.1 声明。正式版 `dist/` 仍只含中文及标点。
+- 合排时给标题或段落本身加 `luo-home`，短介绍可加 `luo-lead` 保持词组完整，保留产品标志和代码原来的字体。西文用 Literata 自己的字偶距，数字列用 `font-variant-numeric: tabular-nums`。用 `python3 scripts/test_kai_pair.py` 检查压缩包、授权、两种格式和中文轮廓。在支持 Raqm 的环境再核对横竖排、连字、数字及“Markdown 转 Word”的行宽。
 
 - 核心锚字：`落文字书心清骨风纸印国回月雨霜藏魔赢道远家亭序集章兰永天玄黄`
 - 基准气质：`文字书心用爱清端骨筋开源落纸风永国家设计回馈社会旅行妙言终章印排版兰亭集序`
