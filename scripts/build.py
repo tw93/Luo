@@ -69,11 +69,12 @@ BASE_FONT = Path(
 )
 
 # --- Narrowing ---
-# Complexity-aware: complex chars narrower, simple chars wider.
-# Complexity is estimated by contour count as a proxy for stroke count.
-NARROW_SIMPLE = float(os.environ.get("LUO_NARROW_SIMPLE", "1.000"))   # 简字不收，大方舒展
-NARROW_REGULAR = float(os.environ.get("LUO_NARROW_REGULAR", "0.975")) # 常规字轻收，保持端正
-NARROW_COMPLEX = float(os.environ.get("LUO_NARROW_COMPLEX", "0.950")) # 复杂字适度收，不挤不糊
+# Complexity-aware width hierarchy (Plan A · 书卷骨感版):
+# Simple/few-stroke chars stay compact and poised; dense/multi-stroke chars
+# keep generous breathing width so running lines stay optically even.
+NARROW_SIMPLE = float(os.environ.get("LUO_NARROW_SIMPLE", "0.935"))
+NARROW_REGULAR = float(os.environ.get("LUO_NARROW_REGULAR", "0.990"))
+NARROW_COMPLEX = float(os.environ.get("LUO_NARROW_COMPLEX", "1.005"))
 # Legacy single-value override; if set, disables complexity split.
 NARROW_X = os.environ.get("LUO_NARROW_X")
 
@@ -92,7 +93,7 @@ PUNCT_WIDTH_RATIO = float(os.environ.get("LUO_PUNCT_WIDTH", "0.75"))
 # --- Boldening ---
 # Direction-aware: horizontal strokes get less delta, vertical strokes more,
 # producing the 横细竖重 feel without uniform fattening.
-BOLDEN_H = float(os.environ.get("LUO_BOLDEN_H", "1"))   # v0.4.12 round 11: 0 -> 1. Multi-horizontal chars (言/重/量/章) read thin at 20-34px at 0; +2 (maintainer's first pick) pushed the level-1 set to d_dens +0.0311 / over_w05 17.3%, +1 lands on the band edge (+0.0289 / 15.0%) and was chosen. Graduating +H by contour count or source ink ratio did not help: the rise is population-wide. Round 2 history: 6 -> 4 -> 0 after a five-font probe found Luo the heaviest.
+BOLDEN_H = float(os.environ.get("LUO_BOLDEN_H", "0"))   # Plan A: restore true 横轻竖重 (0 vs frozen BOLDEN_V=14) with 0.006em long-horizontal thinning.
 BOLDEN_V = float(os.environ.get("LUO_BOLDEN_V", "14"))  # v0.4.2 回补: 13 在补偿参数被撤后主竖发虚，回到 v0.3 档
 # Diagonal bonus: linear interpolation gives 撇/捺 about 10.5 at 45° — visually
 # too thin next to 15-unit verticals. Add a parabolic bonus that peaks at
@@ -129,9 +130,9 @@ ENDPOINT_DIAG_BLEND = float(os.environ.get("LUO_ENDPOINT_DIAG_BLEND", "0.020")) 
 # Three blends apply by chord direction (the more axial the chord, the more
 # we want to flatten it; diagonals carry stroke speed and need lighter
 # treatment so 撇/捺 don't go geometric):
-STRAIGHTEN_H_BLEND = float(os.environ.get("LUO_STRAIGHTEN_H_BLEND", "0.65"))  # v0.4.10 polish: tried 0.72 to chase Tsanger's flat horizontal but it pulled cap off-curves BELOW the leftmost top on-curve (bolden raises corners, straighten flattens cap controls — net inverted step on 正/晋 at heading sizes). 0.65 keeps cap geometry slightly above the leftmost top corner so the top edge reads as a smooth subtle cap, not a notch. Tsanger's truly-flat top would require redoing the cap geometry at the bolden stage, not over-straightening.
-STRAIGHTEN_V_BLEND = float(os.environ.get("LUO_STRAIGHTEN_V_BLEND", "0.60"))
-STRAIGHTEN_DIAG_BLEND = float(os.environ.get("LUO_STRAIGHTEN_DIAG_BLEND", "0.30"))
+STRAIGHTEN_H_BLEND = float(os.environ.get("LUO_STRAIGHTEN_H_BLEND", "0.36"))  # Plan A: moderate straightening preserves natural Kai brush waist & warmth instead of ruler pipes.
+STRAIGHTEN_V_BLEND = float(os.environ.get("LUO_STRAIGHTEN_V_BLEND", "0.40"))
+STRAIGHTEN_DIAG_BLEND = float(os.environ.get("LUO_STRAIGHTEN_DIAG_BLEND", "0.18"))
 # Chord-angle bands (degrees from nearest axis). H = chord within this many
 # degrees of horizontal, V = within this many of vertical, DIAG = remainder.
 STRAIGHTEN_H_BAND = float(os.environ.get("LUO_STRAIGHTEN_H_BAND", "30.0"))
@@ -329,7 +330,7 @@ LUO_BOTTOM_ANCHOR_MIN_WIDTH = float(os.environ.get("LUO_BOTTOM_ANCHOR_MIN_WIDTH"
 # KAI_BALANCE_SIDE_SPLIT (currently 11 chars) to every glyph that exhibits
 # the same topology, without reaching into glyphs that already have
 # dedicated speech / water / frame / walk passes.
-LUO_LEFT_RADICAL_X = float(os.environ.get("LUO_LEFT_RADICAL_X", "0.940"))
+LUO_LEFT_RADICAL_X = float(os.environ.get("LUO_LEFT_RADICAL_X", "0.980"))
 LUO_LEFT_RADICAL_Y = float(os.environ.get("LUO_LEFT_RADICAL_Y", "0.975"))
 LUO_LEFT_RADICAL_GAP_EM = float(os.environ.get("LUO_LEFT_RADICAL_GAP_EM", "0.006"))
 LUO_LEFT_RADICAL_SPLIT = float(os.environ.get("LUO_LEFT_RADICAL_SPLIT", "0.46"))
@@ -430,7 +431,7 @@ LUO_FRAME_INNER_Y = float(os.environ.get("LUO_FRAME_INNER_Y", "1.006"))
 # Scale 1.0 = no-op early return (same kill-switch pattern as the v0.4.10
 # retired signature passes).
 LUO_POSTURE_PIVOT_EM = float(os.environ.get("LUO_POSTURE_PIVOT_EM", "0.80"))
-LUO_POSTURE_SCALE_Y = float(os.environ.get("LUO_POSTURE_SCALE_Y", "0.978"))
+LUO_POSTURE_SCALE_Y = float(os.environ.get("LUO_POSTURE_SCALE_Y", "0.950"))
 # Round 22: after the affine, the population centroid still sat 0.019em
 # below the reference (audit d_cy) while LXGW sits there; lift every Han
 # glyph by one uniform em offset so the face stands where print kai stands.
@@ -459,7 +460,7 @@ LUO_HUO_DOT_CLEAR_EM = 0.025      # min gap to any contour above after reshaping
 # picked 0.97 from a 1.00 / 0.97 / 0.94 side-by-side; 0.94 opened the running
 # text too much. Runs after adjust_cjk_spacing so the frozen check can replay
 # it on the final advance. 1.0 = no-op.
-LUO_FACE_SCALE_X = float(os.environ.get("LUO_FACE_SCALE_X", "0.97"))
+LUO_FACE_SCALE_X = float(os.environ.get("LUO_FACE_SCALE_X", "0.975"))
 
 # --- v0.4.12 long-horizontal thinning (luo_long_horiz_thin) ---
 # LXGW's substrate already carries long horizontals thicker than the W04
@@ -473,7 +474,7 @@ LUO_FACE_SCALE_X = float(os.environ.get("LUO_FACE_SCALE_X", "0.97"))
 # shorter than the MIN_RATIO gate and keep their v0.4.3 readability weight.
 # Small-text B: retain more horizontal ink without changing the midline.
 # Delta 0 = no-op early return (kill-switch pattern).
-LUO_LONG_HORIZ_THIN_EM = float(os.environ.get("LUO_LONG_HORIZ_THIN_EM", "0.003"))
+LUO_LONG_HORIZ_THIN_EM = float(os.environ.get("LUO_LONG_HORIZ_THIN_EM", "0.006"))
 LUO_LONG_HORIZ_THIN_MIN_RATIO = float(os.environ.get("LUO_LONG_HORIZ_THIN_MIN_RATIO", "0.35"))
 LUO_LONG_HORIZ_THIN_ANGLE_DEG = float(os.environ.get("LUO_LONG_HORIZ_THIN_ANGLE_DEG", "10.0"))
 # Tang-flagged 玄云两来清: long-H thin stacks with gesture free-end taper into
@@ -572,7 +573,7 @@ LUO_LONG_DIAG_THIN_ANGLE_HI = float(os.environ.get("LUO_LONG_DIAG_THIN_ANGLE_HI"
 # over TAPER_EM so no kinks appear. Main strokes are untouched, so the
 # body tightens while 撇捺钩 keep their reach.
 # PROTOTYPE: gated to an explicit char list until visually validated.
-LUO_GESTURE_H_SHORTEN_EM = float(os.environ.get("LUO_GESTURE_H_SHORTEN_EM", "0.035"))
+LUO_GESTURE_H_SHORTEN_EM = float(os.environ.get("LUO_GESTURE_H_SHORTEN_EM", "0.014"))
 LUO_GESTURE_TAPER_EM = float(os.environ.get("LUO_GESTURE_TAPER_EM", "0.10"))
 LUO_GESTURE_CAP_MAX_DROP_EM = float(os.environ.get("LUO_GESTURE_CAP_MAX_DROP_EM", "0.12"))
 LUO_GESTURE_CAP_MIN_DROP_EM = float(os.environ.get("LUO_GESTURE_CAP_MIN_DROP_EM", "0.025"))
@@ -725,7 +726,7 @@ LUO_READING_STROKE_FLOOR_EM = (0.060, 0.045)
 # Target the median of long edges, not short cap/dot fragments. Affine
 # leveling is safe for walk/heart curves; only the frozen 月 is exempt.
 LUO_HORIZ_LEVEL_K = float(os.environ.get("LUO_HORIZ_LEVEL_K", "1.0"))
-LUO_HORIZ_LEVEL_TARGET_DEG = 1.0
+LUO_HORIZ_LEVEL_TARGET_DEG = float(os.environ.get("LUO_HORIZ_LEVEL_TARGET_DEG", "2.2"))
 LUO_HORIZ_LEVEL_MAX_DEG = float(os.environ.get("LUO_HORIZ_LEVEL_MAX_DEG", "9.0"))
 LUO_HORIZ_LEVEL_MIN_RATIO = float(os.environ.get("LUO_HORIZ_LEVEL_MIN_RATIO", "0.22"))
 # Reviewed counter restorations and weight changes alter the long-edge vote.
@@ -945,9 +946,9 @@ IDENTITY_ALL_COUNTER_EXPAND_Y = float(os.environ.get("LUO_IDENTITY_ALL_COUNTER_E
 IDENTITY_ALL_COMPONENT_SHIFT_EM = float(os.environ.get("LUO_IDENTITY_ALL_COMPONENT_SHIFT_EM", "0.002"))
 IDENTITY_ALL_COMPONENT_Y_EM = float(os.environ.get("LUO_IDENTITY_ALL_COMPONENT_Y_EM", "0.001"))
 IDENTITY_ALL_EDGE_TENSION_EM = float(os.environ.get("LUO_IDENTITY_ALL_EDGE_TENSION_EM", "0.001"))
-IDENTITY_SIMPLE_FACE_X = float(os.environ.get("LUO_IDENTITY_SIMPLE_FACE_X", "1.020"))  # v0.4: 简单字字面更舒展
+IDENTITY_SIMPLE_FACE_X = float(os.environ.get("LUO_IDENTITY_SIMPLE_FACE_X", "0.975"))  # Plan A: keep simple chars compact & poised
 IDENTITY_SIMPLE_FACE_Y = float(os.environ.get("LUO_IDENTITY_SIMPLE_FACE_Y", "1.006"))
-IDENTITY_REGULAR_FACE_X = float(os.environ.get("LUO_IDENTITY_REGULAR_FACE_X", "1.012"))  # v0.4: 常规字字面更舒展
+IDENTITY_REGULAR_FACE_X = float(os.environ.get("LUO_IDENTITY_REGULAR_FACE_X", "1.000"))  # Plan A: balanced regular face
 IDENTITY_REGULAR_FACE_Y = float(os.environ.get("LUO_IDENTITY_REGULAR_FACE_Y", "1.004"))
 IDENTITY_COMPLEX_FACE_X = float(os.environ.get("LUO_IDENTITY_COMPLEX_FACE_X", "1.002"))
 IDENTITY_COMPLEX_FACE_Y = float(os.environ.get("LUO_IDENTITY_COMPLEX_FACE_Y", "1.002"))
@@ -7683,7 +7684,7 @@ def luo_separate_fused_radicals(font: TTFont) -> None:
                         break
             if i_top is not None and i_bot is not None and i_bot > i_top + 4:
                 x_wall = min(pts[i_top + 1][0], pts[i_bot - 1][0])
-                x_tip = int(round(x_wall - 0.032 * upm))
+                x_tip = int(round(x_wall - 0.037 * upm))
                 y_mid = 0.5 * (pts[i_top][1] + pts[i_bot][1])
                 y_tip = int(round(y_mid + 0.008 * upm))
 
