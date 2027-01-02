@@ -504,6 +504,144 @@ READING_KEEP = frozenset("月纸面魔鬣诵")
 PRINT_OPENINGS = frozenset("熟各备质斯数静黑")
 
 
+# Stroke order follows the authored paths. The selected reading proof was
+# drawn on the final 2048-unit grid, after optical centring and rounding.
+READING_REFINEMENTS = frozenset("明品田用爱产页台文水天友然点鼹楷都")
+
+
+def _reading_point(c, i, point, x, y):
+    """Fit one control point of stroke i."""
+    def taper(cx, cy, w, t):
+        nonlocal x, y
+        y += (x - cx) * 0.026
+        x += (x - cx) * ((y - cy) * t + w)
+    if c == '明':
+        if i < 4:
+            taper(495, 850, -0.02, 8.3e-05)
+            x -= 24
+            y = 860 + (y - 860) * 0.93
+        elif i == 4:
+            x -= 65 * max(0, 1 - y / 800) ** 2
+        else:
+            y += (x - 1100) * 0.022
+    elif c == '品':
+        if i < 3:
+            taper(1018, 1280, 0.015, 0.00021)
+            y -= 14
+        elif i < 6:
+            taper(530, 330, -0.012, 0.00021)
+            y = 315 + (y - 330) * 0.94
+            x += 26
+        else:
+            taper(1510, 330, 0.01, 0.00018)
+            x -= 35
+    elif c == '田':
+        taper(1024, 752, -0.018, 8.5e-05)
+    elif c == '用':
+        if i == 0:
+            x -= 78 * max(0, 1 - y / 970) ** 2
+        if i in (1, 2, 3):
+            y += (x - 1050) * 0.026
+        if i == 4:
+            y = 1450 + (y - 1450) * 0.964
+    elif c == '爱':
+        if i < 4:
+            y -= 35
+        if i in (4, 5):
+            y -= 6
+        if i >= 6:
+            y += 32
+        if i == 9:
+            y += 60 * (max(0, x - 1300) / 630) ** 2
+    elif c == '产':
+        if i == 0:
+            y -= 52
+            x -= 42
+        if i in (2, 3):
+            y -= 18
+            x += 24 if i == 2 else -42
+        if i in (4, 5):
+            y += 50 + (x - 1050) * 0.017
+        if i == 5:
+            # Limit the left sweep below the baseline to preserve the sidebearing.
+            x -= 80 * max(0, 1 - max(0, y) / 460) ** 2
+    elif c == '页':
+        if i in (2, 3):
+            taper(1020, 760, 0.035, 8.5e-05)
+            y += 25
+        if i == 5:
+            x -= 35
+            y += 36
+    elif c == '台':
+        if i < 2:
+            y -= 35
+        else:
+            taper(1045, 305, 0.012, 0.00015)
+            y += 26
+    elif c in '文水天友':
+        a, b = {'文': (2, 3), '水': (1, 3), '天': (2, 3), '友': (2, 3)}[c]
+        if i == a:
+            y += 68 * max(0, (710 - x) / 690) ** 2
+        if i == b:
+            z = max(0, (x - 1380) / 580)
+            y += 103 * z * z - 25 * z
+            if (c == '文' and 7 <= point <= 11) or (c == '水' and 6 <= point <= 10):
+                y -= 18
+        if c == '文' and i == 0:
+            y -= 42
+            x += 26
+        if c == '天' and i < 2:
+            y += 0.022 * (x - 1000)
+        if c == '友' and i == 1:
+            x -= 49 * max(0, 1 - y / 880) ** 2
+    elif c in '然点':
+        a = i - (8 if c == '然' else 5)
+        if a >= 0:
+            y = 55 + (y - 55) * [0.84, 0.9, 0.86, 0.84][a]
+            x += [18, -18, -27, -26][a] + [0.12, -0.22, -0.24, -0.23][a] * (y - 55)
+        elif c == '点' and i >= 2:
+            taper(1000, 700, 0.02, 0.00013)
+    elif c == '鼹':
+        if 13 <= i <= 16:
+            taper(1460, 1360, 0.005, 0.00011)
+        if i == 17:
+            x += 36
+        if i in (21, 22):
+            y = 206 + (y - 206) * 0.935
+        if i <= 12:
+            x -= 16
+    elif c == '楷':
+        if i >= 10:
+            taper(1390, 250, 0.045, 0.00011)
+            x -= 22
+        if i in (4, 5, 6, 7, 8):
+            y -= 29
+        if i == 3:
+            y -= 48
+    elif c == '都':
+        if i in (4, 5, 6, 7):
+            taper(710, 260, -0.035, 0.00013)
+            x -= 18
+        if i in (8, 9):
+            x += 22
+        if i in (0, 2):
+            y += 0.025 * (x - 550)
+    return round(x), round(y)
+
+
+def _fit_reading_form(ch, glyph, em):
+    if ch not in READING_REFINEMENTS:
+        return
+    scale = em / 2048
+    start = 0
+    for stroke, end in enumerate(glyph.endPtsOfContours):
+        for index in range(start, end + 1):
+            x, y = glyph.coordinates[index]
+            x, y = _reading_point(ch, stroke, index - start, x / scale, y / scale)
+            glyph.coordinates[index] = round(x * scale), round(y * scale)
+        start = end + 1
+
+
 def apply_reading_drawings(font):
     """Set only authored Han drawings. Missing glyphs keep their existing outlines.
 
@@ -531,6 +669,7 @@ def apply_reading_drawings(font):
                 glyph.coordinates[i] = (centre + (x - centre) * expansion, y - 5)
         for i, (x, y) in enumerate(glyph.coordinates):
             glyph.coordinates[i] = round(x * scale), round(y * scale)
+        _fit_reading_form(ch, glyph, font["head"].unitsPerEm)
         glyph.recalcBounds(None)
         font["glyf"][name] = glyph
         font["hmtx"][name] = (font["hmtx"][name][0], glyph.xMin)

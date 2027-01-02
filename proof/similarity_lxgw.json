@@ -6,8 +6,8 @@
   "raster_size": 256,
   "char_count": 30,
   "skipped": [],
-  "avg_raster_iou": 0.5071,
-  "avg_bbox_centered_iou": 0.5267,
+  "avg_raster_iou": 0.5055,
+  "avg_bbox_centered_iou": 0.5284,
   "regular_gate": 0.6,
   "simple_gate": 0.75,
   "above_gate": [
@@ -32,8 +32,8 @@
     {
       "char": "文",
       "codepoint": "U+6587",
-      "raster_iou": 0.7177,
-      "bbox_centered_iou": 0.705,
+      "raster_iou": 0.6891,
+      "bbox_centered_iou": 0.714,
       "gate": 0.6,
       "pass": false
     },
@@ -240,8 +240,8 @@
     {
       "char": "天",
       "codepoint": "U+5929",
-      "raster_iou": 0.6406,
-      "bbox_centered_iou": 0.6207,
+      "raster_iou": 0.6207,
+      "bbox_centered_iou": 0.6634,
       "gate": 0.6,
       "pass": false
     },

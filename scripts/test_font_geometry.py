@@ -1164,6 +1164,25 @@ class SystemicFixRegressionTests(unittest.TestCase):
                 with self.subTest(char=ch):
                     self.assertFalse(fused)
 
+    def test_selected_reading_forms(self):
+        # One landmark per corrected character, in the approved 2048-unit grid.
+        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / f"{build.OUTPUT_PREFIX}.ttf"))
+        with TTFont(path) as font:
+            cmap = font.getBestCmap()
+            for ch, point in {
+                "明": 117, "品": 114, "田": 198, "用": 27, "产": 49,
+                "友": 50, "点": 133, "鼹": 90,
+            }.items():
+                self.assertEqual(font["glyf"][cmap[ord(ch)]].xMin, point, ch)
+            for ch, point in {
+                "爱": -134, "台": -114, "文": -122, "天": -80,
+                "然": -151, "楷": -171,
+            }.items():
+                self.assertEqual(font["glyf"][cmap[ord(ch)]].yMin, point, ch)
+            for ch, point in {"页": (1819, -32), "水": (1996, 314), "都": (1974, 672)}.items():
+                coords = font["glyf"][cmap[ord(ch)]].coordinates
+                self.assertIn(point, list(coords), ch)
+
     def test_reading_drawings_reach_full_font_without_changing_advances(self):
         import build_kai_home as home
 
