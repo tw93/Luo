@@ -77,7 +77,9 @@
 - 结构白名单要按整组验收：框形字先看内部白和外框稳定，上下多层字先看中宫透气和副横层级；如果某个字因同类参数更像源字体，宁可暂时保留 guardrail，也不要硬改。
 - `月` 是 v0.4.8 冻结锚字：最终轮廓必须与 Luo v0.3 baseline 完全同点位。它不能再被通用 frame/grid pass 重新解释；局部模拟 v0.3 会混出不自然的左扫笔和右下钩节奏。
 - `答` 只修底部口框下边存在感，不全字加粗，也不撑大内白。它是 final visible-defect correction，不代表所有上下结构都应该补底。
-- Tsanger W04 是当前唯一主参考；W05 只看是否超过黑度上限，不把 W05 的更重状态当成下一轮方向。
+- 独立稿接入正式版时，以同一批字在霞鹜文楷屏幕版和今楷 W04 的字面宽高、重心、密度和横竖粗细比的均值为设计参考。W05 只检查黑度上限。构建不读取私有字体，平均风格参数不能解释为逐字轮廓重合率。
+- `apply_reading_drawings` 只用仓库内的独立笔画稿，保留月、纸面、魔鬣和诵的专门校正。其他无稿汉字沿用开源底稿的修整流程。每次扩充独立稿须核对与保留字混排时的字面、黑度、内白和 1em 字宽。
+- 正式版中文标点用 `scripts/reading_marks.py` 甲稿，先确定字宽再绘制。问号、叹号的点与上笔保留至少 0.085em 的空隙，句号外径在 0.20 至 0.23em，连续破折号平接。
 - `HOMEPAGE_P6_LEFT_RIGHT_GLYPHS` 是 homepage/starter 当前可见队列，不是 GB2312 扩字入口。左右结构风险用 `luo_homepage_p6_left_right` 的共享 topology refiner 处理：左旁降灰、中宫开白、右下尾轻收。
 - `luo_horiz_cap_flatten` 和 `luo_diag_endpoint_clean` 是目标队列 final polish，只服务当前截图风险字；不要全局化，也不要把它们扩大成新的大覆盖 pass。
 - `luo_curve_tail_polish` 只处理截图反馈的 `风气成` 右下曲尾，目标是连续、短、收住；不要用它替代全局 hook/tail 规则。`荒` / `自` / `蔼` 的单字修补也只属于 final visible-defect correction，不代表 dense-top 或 frame 字可以整体加码。

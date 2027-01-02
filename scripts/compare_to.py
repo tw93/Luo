@@ -22,8 +22,7 @@ Reference targets:
                     Source reports stay in proof/; private reports stay in
                     ignored local/ref/ outputs. This is the default.
 
-Contours are rasterised with the even-odd rule so counters in 国/回/日/目
-read as actual holes, not over-filled solid blocks.
+Signed contour coverage preserves counters and overlapping ink strokes.
 
 Public output JSON:
   proof/similarity_lxgw.json
@@ -291,10 +290,9 @@ def render_glyph(
     scale = drawable / upm
     offset = raster_size * margin
 
-    # Even-odd rule via XOR-fold: counters in 国/回/日/目 read as actual
-    # holes. Simple polygon fill would over-credit similarity exactly where
-    # Luo deliberately diverges from a reference's counter shape.
-    accum = Image.new("1", (raster_size, raster_size), 0)
+    # Bias signed coverage by 128. Overlapping strokes of the same winding
+    # add ink; reverse-wound counters cancel it. XOR erases stroke joins.
+    accum = Image.new("L", (raster_size, raster_size), 128)
     for poly in polys:
         if len(poly) < 3:
             continue
@@ -305,10 +303,11 @@ def render_glyph(
             )
             for p in poly
         ]
-        layer = Image.new("1", (raster_size, raster_size), 0)
+        layer = Image.new("L", (raster_size, raster_size), 0)
         ImageDraw.Draw(layer).polygon(flipped, fill=1)
-        accum = ImageChops.logical_xor(accum, layer)
-    img = accum.convert("L").point(lambda v: 255 if v else 0)
+        signed_area = sum(x * v - y * u for (x, y), (u, v) in zip(poly, poly[1:] + poly[:1]))
+        accum = (ImageChops.add if signed_area < 0 else ImageChops.subtract)(accum, layer)
+    img = accum.point(lambda v: 0 if v == 128 else 255)
     bbox = img.getbbox()
     return GlyphRender(mask=img, bbox=bbox)
 

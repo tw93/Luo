@@ -1164,6 +1164,102 @@ class SystemicFixRegressionTests(unittest.TestCase):
                 with self.subTest(char=ch):
                     self.assertFalse(fused)
 
+    def test_reading_drawings_reach_full_font_without_changing_advances(self):
+        import build_kai_home as home
+
+        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / f"{build.OUTPUT_PREFIX}.ttf"))
+        with TTFont(path) as font:
+            cmap = font.getBestCmap()
+            em = font["head"].unitsPerEm
+            originals = home.ALL | home.EXTRA
+            applied = 0
+            for ch, strokes in originals.items():
+                if not "㐀" <= ch <= "鿿" or ch in home.READING_KEEP or ord(ch) not in cmap:
+                    continue
+                name = cmap[ord(ch)]
+                glyph = font["glyf"][name]
+                self.assertEqual(font["hmtx"][name], (em, glyph.xMin), ch)
+                self.assertGreater(glyph.xMin, 0, ch)
+                self.assertLess(glyph.xMax, em, ch)
+                self.assertEqual(glyph.numberOfContours, len(strokes.strip().splitlines()), ch)
+                applied += 1
+            self.assertGreaterEqual(applied, 1500)
+
+    def test_comparison_keeps_intersecting_strokes_and_open_counters(self):
+        import compare_to
+
+        # Two intersecting strokes and a separate rectangular ring.
+        paths = [
+            [(100, 900), (100, 1100), (900, 1100), (900, 900)],
+            [(400, 400), (400, 1500), (600, 1500), (600, 400)],
+            [(1100, 400), (1100, 1500), (1900, 1500), (1900, 400)],
+            [(1300, 600), (1700, 600), (1700, 1300), (1300, 1300)],
+        ]
+        with TTFont(build.BASE_FONT) as font, contextlib.redirect_stdout(io.StringIO()):
+            build.subset_to_seed(font, "和")
+            with patch.object(compare_to, "glyph_polylines", return_value=paths):
+                image = compare_to.render_glyph(font, "和", 256).mask
+            self.assertEqual(image.getpixel((69, 131)), 255)
+            self.assertEqual(image.getpixel((146, 131)), 255)
+            self.assertEqual(image.getpixel((182, 131)), 0)
+
+    def test_partial_proof_uses_current_font_and_upstream(self):
+        import build_kai_home as home
+
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
+            home.build("笔丁丂", Path(directory))
+            with TTFont(Path(directory) / "home.ttf") as proof:
+                self.assertTrue(set(map(ord, "笔丁丂")) <= proof.getBestCmap().keys())
+
+    def test_download_uses_font_cache_version(self):
+        link = 'href="dist/MoonlightKai-Regular.ttf?v=old"'
+        self.assertEqual(build.ASSET_VERSION_PATTERN.sub(r"\g<1>new", link),
+                         link.replace("old", "new"))
+
+    def test_reading_drawings_keep_print_openings(self):
+        from PIL import ImageChops, ImageDraw, ImageFont, ImageOps
+        from test_kai_home import PRINT_SIZE, print_spread, proof_mask, regions
+
+        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / f"{build.OUTPUT_PREFIX}.ttf"))
+        face = ImageFont.truetype(str(path), PRINT_SIZE)
+        for ch, minimum in {"各": 2, "备": 2, "质": 4, "斯": 4, "数": 5}.items():
+            ink = print_spread(proof_mask(face, ch))
+            self.assertGreaterEqual(regions(ImageOps.invert(ink), min_area=16), minimum, ch)
+        ink = print_spread(proof_mask(face, "静"))
+        self.assertEqual(regions(ImageOps.expand(ink, 1), min_area=40) - 1, 4)
+        ink = print_spread(proof_mask(face, "熟"))
+        gap = ImageOps.invert(ink.crop((120, 164, 167, 178))).getbbox()
+        self.assertIsNotNone(gap)
+        self.assertGreaterEqual(min(gap[2] - gap[0], gap[3] - gap[1]), 2)
+        ink = print_spread(proof_mask(face, "黑"))
+        before = ink.copy()
+        ImageDraw.floodfill(ink, (335, 129), 0)
+        dot = ImageChops.difference(before, ink).getbbox()
+        self.assertIsNotNone(dot)
+        self.assertLessEqual(max(dot[2] - dot[0], dot[3] - dot[1]), 105)
+
+    def test_reading_marks_match_body_text(self):
+        with TTFont(build.BASE_FONT) as font, contextlib.redirect_stdout(io.StringIO()):
+            build.subset_to_seed(font, build.CJK_PUNCT_REQUIRED + "文")
+            build.fit_punctuation_width(font, build.PUNCT_WIDTH_RATIO)
+            cmap = font.getBestCmap()
+            em = font["head"].unitsPerEm
+            for ch in "？！":
+                glyph = font["glyf"][cmap[ord(ch)]]
+                self.assertEqual(glyph.numberOfContours, 2)
+                split = glyph.endPtsOfContours[0] + 1
+                dot, stem = sorted((glyph.coordinates[:split], glyph.coordinates[split:]),
+                                   key=lambda points: min(y for x, y in points))
+                self.assertGreater(min(y for x, y in stem) - max(y for x, y in dot), em * .085)
+                self.assertLess(max(x for x, y in dot) - min(x for x, y in dot), em * .125)
+            ring = font["glyf"][cmap[ord("。")]]
+            self.assertEqual(ring.numberOfContours, 2)
+            self.assertTrue(.20 < (ring.xMax - ring.xMin) / em < .23)
+            dash = font["glyf"][cmap[0x2014]]
+            self.assertEqual(len(dash.coordinates), 4)
+            self.assertLess(dash.xMin, 0)
+            self.assertGreater(dash.xMax, em)
+
     def test_punctuation_coverage_narrow_brackets_and_kern_rules(self):
         for ch in "—〈〉～〔〕•々":
             self.assertIn(ch, build.CJK_PUNCT_REQUIRED)

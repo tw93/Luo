@@ -374,6 +374,7 @@ class SubsetDeliveryTestCase(unittest.TestCase):
             )
 
     def test_pack_subset_on_homepage_and_a4_specimen(self) -> None:
+        self.assertEqual(subset_packer.parse_args(["--text", "月"]).name_prefix, "MoonlightKai-Subset")
         with tempfile.TemporaryDirectory(prefix="luo-test-pack-") as tmp:
             out_dir = Path(tmp)
             report_file = out_dir / "report.json"

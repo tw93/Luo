@@ -12814,6 +12814,9 @@ def fit_punctuation_width(font: TTFont, width_ratio: float) -> None:
             hmtx[name] = (target_adv, 0)
         count += 1
 
+    from reading_marks import fit_reading_marks
+
+    fit_reading_marks(font)
     print(f"[luo] fitted {count} CJK punctuation glyphs (opening right-aligned, closing/pause left-aligned)")
 
 
@@ -13372,7 +13375,7 @@ ASSET_VERSION_FILES = (
 )
 ASSET_VERSION_PATH = ROOT / "assets" / "asset_version.txt"
 ASSET_VERSION_PATTERN = re.compile(
-    r"(MoonlightKai-Regular\.woff2\?v=|moonlight-kai-sliced\.css\?v=|Luo-Regular\.woff2\?v=|luo-sliced\.css\?v=|luo\.css\?v=|print\.css\?v=)([^\"'\s)]+)"
+    r"(MoonlightKai-Regular\.(?:ttf|woff2)\?v=|moonlight-kai-sliced\.css\?v=|Luo-Regular\.woff2\?v=|luo-sliced\.css\?v=|luo\.css\?v=|print\.css\?v=)([^\"'\s)]+)"
 )
 
 
@@ -13765,6 +13768,11 @@ def main() -> None:
     luo_refine_chu_shan_structure(font)
     luo_refine_tian_jia_balance(font)
     luo_optical_center_balance(font)
+    # The home drawings are already balanced. Do not run source-specific
+    # outline repairs on their one-contour-per-stroke construction.
+    from build_kai_home import apply_reading_drawings
+
+    apply_reading_drawings(font)
     rewrite_names(font)
     validate_required_chars(font, required_chars, BUILD_CHARS)
     write_debug_reports(font, requested_chars)

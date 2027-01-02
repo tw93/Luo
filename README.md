@@ -37,7 +37,7 @@
 
 ### 1. 网页按需分片加载（推荐）
 
-浏览器仅根据当前页面实际出现的汉字自动拉取对应 WOFF2 分片（全套 65 片合计约 1.82 MB，常规文章首屏仅拉取数十至两百多 KB）：
+浏览器根据页面用字，从 65 个 WOFF2 分片中按需加载。
 
 ```css
 @import url("https://moonlightfont.com/dist/slices/moonlight-kai-sliced.css");

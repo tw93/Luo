@@ -498,6 +498,46 @@ def calibrate_han_glyph(ch, glyph):
         glyph.recalcBounds(None)
 
 
+# Keep the frozen moon, the two proof pairs and the separated 讠/甬.
+READING_KEEP = frozenset("月纸面魔鬣诵")
+# At 10 pt / 300 dpi these openings cannot afford extra ink or a grid shift.
+PRINT_OPENINGS = frozenset("熟各备质斯数静黑")
+
+
+def apply_reading_drawings(font):
+    """Set only authored Han drawings. Missing glyphs keep their existing outlines.
+
+    On the shared sample the midpoint targets are .901em width, .896em
+    height, .371em ink centre, .345 density and .882 horizontal/vertical
+    contrast. The build needs only our own paths on their 1000-unit grid.
+    """
+    originals = ALL | EXTRA
+    cmap = font.getBestCmap()
+    scale = font["head"].unitsPerEm / 1000
+    count = 0
+    for ch, paths in originals.items():
+        if not "㐀" <= ch <= "鿿" or ch in READING_KEEP or ord(ch) not in cmap:
+            continue
+        name = cmap[ord(ch)]
+        glyph = draw(paths)
+        calibrate_han_glyph(ch, glyph)
+        if ch not in PRINT_OPENINGS:
+            _offset_contours(glyph, 1.0)
+            glyph.recalcBounds(None)
+            centre = (glyph.xMin + glyph.xMax) / 2
+            expansion = min(1.025, (centre - 12) / (centre - glyph.xMin),
+                            (988 - centre) / (glyph.xMax - centre))
+            for i, (x, y) in enumerate(glyph.coordinates):
+                glyph.coordinates[i] = (centre + (x - centre) * expansion, y - 5)
+        for i, (x, y) in enumerate(glyph.coordinates):
+            glyph.coordinates[i] = round(x * scale), round(y * scale)
+        glyph.recalcBounds(None)
+        font["glyf"][name] = glyph
+        font["hmtx"][name] = (font["hmtx"][name][0], glyph.xMin)
+        count += 1
+    print(f"[luo] set {count} original reading drawings")
+
+
 def fit_punctuation_pairs(font):
     """Keep strict 1em Han-to-Han rhythm; compress only consecutive CJK punctuation."""
     cmap = font.getBestCmap()
@@ -564,7 +604,7 @@ def build(text=None, out=OUT):
     if not available.issuperset(chars):
         fonts = [
             TTFont(ROOT / path)
-            for path in ("dist/MoonlightKai-Regular.ttf", "dist/Luo-Regular.ttf", "source/LXGWWenKaiScreen-Regular.ttf")
+            for path in ("dist/MoonlightKai-Regular.ttf", "source/LXGWWenKaiScreen-Regular.ttf")
         ]
     sources = [
         (f.getBestCmap(), f.getGlyphSet(), 1000 / f["head"].unitsPerEm) for f in fonts
@@ -625,7 +665,7 @@ def build(text=None, out=OUT):
     proof.flavor = "woff2"
     proof.save(path.with_suffix(".woff2"))
     print(
-        f"{len(chars)} glyphs: {len(chars) - sum(counts)} drawn, {counts[0]} Luo, {counts[1]} WenKai"
+        f"{len(chars)} glyphs: {len(chars) - sum(counts)} drawn, {counts[0]} Moonlight Kai, {counts[1]} WenKai"
     )
 
 

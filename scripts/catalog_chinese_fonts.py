@@ -464,7 +464,7 @@ def font_face_css(records: list[dict[str, object]], include_records: bool = True
     return "\n".join(rules)
 
 
-CROWD_REPO = "tw93/MoonlightFont"
+CROWD_REPO = "tw93/Luo"
 CROWD_LABEL = "众测"
 
 
