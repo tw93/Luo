@@ -1210,6 +1210,24 @@ class SystemicFixRegressionTests(unittest.TestCase):
         build._slim_dense_outline(g, font["glyf"], 1000)
         self.assertEqual(before, list(g.coordinates))
 
+    def test_built_font_carries_symmetric_gasp_table(self):
+        fb = FontBuilder(1000, isTTF=True)
+        fb.setupGlyphOrder([".notdef"])
+        fb.setupCharacterMap({})
+        fb.setupGlyf({".notdef": TTGlyphPen(None).glyph()})
+        fb.setupHorizontalMetrics({".notdef": (1000, 0)})
+        unit_font = fb.font
+        build.set_gasp_table(unit_font)
+        self.assertIn("gasp", unit_font)
+        self.assertEqual(unit_font["gasp"].version, 1)
+        self.assertEqual(unit_font["gasp"].gaspRange, {0xFFFF: 0x000A})
+
+        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / "Luo-Regular.ttf"))
+        with TTFont(path) as built_font:
+            self.assertIn("gasp", built_font)
+            self.assertEqual(built_font["gasp"].version, 1)
+            self.assertEqual(built_font["gasp"].gaspRange, {0xFFFF: 0x000A})
+
 
 if __name__ == "__main__":
     unittest.main()

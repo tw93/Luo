@@ -49,6 +49,9 @@ jobs:
           LUO_BUILD_CHARS: ${{ matrix.build_mode }}
         run: python scripts/build.py
 
+      - name: Verify web slices and static subset delivery
+        run: python scripts/test_subset_delivery.py
+
       - name: Verify font tables
         run: |
           python -m fontTools.ttx -l dist/Luo-Regular.ttf

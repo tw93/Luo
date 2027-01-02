@@ -1,11 +1,4 @@
-@font-face {
-  font-family: "Luo";
-  src: url("../../dist/Luo-Regular.woff2?v=0.4.12-6c8685cb") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+4E00-9FFF, U+3400-4DBF, U+3000-303F, U+FF00-FFEF, U+2018-201D, U+2026, U+00B7;
-}
+@import url("../../dist/slices/luo-sliced.css?v=0.4.12-88114d01");
 
 @font-face {
   font-family: "Luo Latin";
@@ -93,6 +86,28 @@ body {
   font-size: 15px;
   line-height: 1.6;
   letter-spacing: 0;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+}
+
+/* Keep grayscale antialiasing on >=20px display typography and dark surfaces;
+   <=18px body copy on light parchment uses native CoreText stem darkening (auto). */
+.hero h1,
+.hero-title,
+.hero .tagline,
+.section-title,
+.rules .n,
+.pillar-char,
+.glyph-display:not(.body-sample),
+.scale-sample,
+.latin-line.serif-pair,
+.glyph-grid .cell,
+.paper-title,
+.part-sample,
+.footer .wm-name,
+.reverse,
+.dark,
+[data-theme="dark"] {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

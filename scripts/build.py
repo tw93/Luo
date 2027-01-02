@@ -69,10 +69,10 @@ BASE_FONT = Path(
 )
 
 # --- Narrowing ---
-# Complexity-aware width hierarchy (Plan A · 书卷骨感版):
-# Simple/few-stroke chars stay compact and poised; dense/multi-stroke chars
-# keep generous breathing width so running lines stay optically even.
-NARROW_SIMPLE = float(os.environ.get("LUO_NARROW_SIMPLE", "0.935"))
+# Complexity-aware width hierarchy (Plan A + Proto-A small-size calibration):
+# Simple/few-stroke chars stay compact and poised without starving small-size body area;
+# dense/multi-stroke chars keep generous breathing width so running lines stay optically even.
+NARROW_SIMPLE = float(os.environ.get("LUO_NARROW_SIMPLE", "0.955"))
 NARROW_REGULAR = float(os.environ.get("LUO_NARROW_REGULAR", "0.990"))
 NARROW_COMPLEX = float(os.environ.get("LUO_NARROW_COMPLEX", "1.005"))
 # Legacy single-value override; if set, disables complexity split.
@@ -93,7 +93,7 @@ PUNCT_WIDTH_RATIO = float(os.environ.get("LUO_PUNCT_WIDTH", "0.75"))
 # --- Boldening ---
 # Direction-aware: horizontal strokes get less delta, vertical strokes more,
 # producing the 横细竖重 feel without uniform fattening.
-BOLDEN_H = float(os.environ.get("LUO_BOLDEN_H", "0"))   # Plan A: restore true 横轻竖重 (0 vs frozen BOLDEN_V=14) with 0.006em long-horizontal thinning.
+BOLDEN_H = float(os.environ.get("LUO_BOLDEN_H", "1.35"))  # Proto-A: small-size horizontal stroke parity with W04 while preserving 横轻竖重 vs frozen BOLDEN_V=14.
 BOLDEN_V = float(os.environ.get("LUO_BOLDEN_V", "14"))  # v0.4.2 回补: 13 在补偿参数被撤后主竖发虚，回到 v0.3 档
 # Diagonal bonus: linear interpolation gives 撇/捺 about 10.5 at 45° — visually
 # too thin next to 15-unit verticals. Add a parabolic bonus that peaks at
@@ -431,11 +431,10 @@ LUO_FRAME_INNER_Y = float(os.environ.get("LUO_FRAME_INNER_Y", "1.006"))
 # Scale 1.0 = no-op early return (same kill-switch pattern as the v0.4.10
 # retired signature passes).
 LUO_POSTURE_PIVOT_EM = float(os.environ.get("LUO_POSTURE_PIVOT_EM", "0.80"))
-LUO_POSTURE_SCALE_Y = float(os.environ.get("LUO_POSTURE_SCALE_Y", "0.950"))
-# Round 22: after the affine, the population centroid still sat 0.019em
-# below the reference (audit d_cy) while LXGW sits there; lift every Han
-# glyph by one uniform em offset so the face stands where print kai stands.
-LUO_POSTURE_LIFT_EM = float(os.environ.get("LUO_POSTURE_LIFT_EM", "0.012"))
+LUO_POSTURE_SCALE_Y = float(os.environ.get("LUO_POSTURE_SCALE_Y", "0.962"))
+# Round 22 + Proto-A: after the affine, lift every Han glyph by one uniform em
+# offset so the face stands where print kai stands without over-compressing H bars.
+LUO_POSTURE_LIFT_EM = float(os.environ.get("LUO_POSTURE_LIFT_EM", "0.009"))
 
 # --- round 23 四点底 teardrops (luo_huo_dot_teardrop) ---
 # LXGW's 灬 dots are even-width bars at 35-55 deg; the print-kai reference
@@ -460,7 +459,7 @@ LUO_HUO_DOT_CLEAR_EM = 0.025      # min gap to any contour above after reshaping
 # picked 0.97 from a 1.00 / 0.97 / 0.94 side-by-side; 0.94 opened the running
 # text too much. Runs after adjust_cjk_spacing so the frozen check can replay
 # it on the final advance. 1.0 = no-op.
-LUO_FACE_SCALE_X = float(os.environ.get("LUO_FACE_SCALE_X", "0.975"))
+LUO_FACE_SCALE_X = float(os.environ.get("LUO_FACE_SCALE_X", "0.980"))
 
 # --- v0.4.12 long-horizontal thinning (luo_long_horiz_thin) ---
 # LXGW's substrate already carries long horizontals thicker than the W04
@@ -474,7 +473,7 @@ LUO_FACE_SCALE_X = float(os.environ.get("LUO_FACE_SCALE_X", "0.975"))
 # shorter than the MIN_RATIO gate and keep their v0.4.3 readability weight.
 # Small-text B: retain more horizontal ink without changing the midline.
 # Delta 0 = no-op early return (kill-switch pattern).
-LUO_LONG_HORIZ_THIN_EM = float(os.environ.get("LUO_LONG_HORIZ_THIN_EM", "0.006"))
+LUO_LONG_HORIZ_THIN_EM = float(os.environ.get("LUO_LONG_HORIZ_THIN_EM", "0.0025"))
 LUO_LONG_HORIZ_THIN_MIN_RATIO = float(os.environ.get("LUO_LONG_HORIZ_THIN_MIN_RATIO", "0.35"))
 LUO_LONG_HORIZ_THIN_ANGLE_DEG = float(os.environ.get("LUO_LONG_HORIZ_THIN_ANGLE_DEG", "10.0"))
 # Tang-flagged 玄云两来清: long-H thin stacks with gesture free-end taper into
@@ -716,7 +715,7 @@ LUO_DENSE_SLIM_CONNECTED_SKIP_CHARS = "榧"
 # Floors are (vertical stem width, horizontal stroke height), not global weight.
 LUO_READING_GAP_EM = 0.10
 LUO_READING_GAP_MAX_MOVE_EM = 0.012
-LUO_READING_STROKE_FLOOR_EM = (0.060, 0.045)
+LUO_READING_STROKE_FLOOR_EM = (0.060, 0.050)
 
 
 # --- v0.4.12 round 20 horizontal leveling (luo_horiz_level) ---
@@ -1934,7 +1933,7 @@ DENSE_TOP_REDUCE_EXTRA = float(os.environ.get("LUO_DENSE_TOP_REDUCE_EXTRA", "0.9
 # pulled secondary horizontals down to ~0.96 — body text 荒 草头第二横, 无 中横,
 # 东 中横, 起 己内两横, 代 弋横钩 went missing. Raise the floor and have the
 # all-glyph pass skip H_LAYER compression for chars that already passed here.
-MULTI_HORIZ_SECONDARY = float(os.environ.get("LUO_MULTI_HORIZ_SECONDARY", "0.985"))  # v0.4.3 audit fix: 0.978 与 H_LAYER 叠后 secondary 横画仍偏弱，再抬一档
+MULTI_HORIZ_SECONDARY = float(os.environ.get("LUO_MULTI_HORIZ_SECONDARY", "0.992"))  # Proto-A: keep multi-horizontal secondary bars above sub-0.65px AA threshold at 12-15px
 TOP_BOTTOM_UPPER_CONTRACT = 0.98
 
 # Final walk-radical containment. The category pass above opens the enclosed
@@ -7051,7 +7050,7 @@ def _slim_dense_outline(glyph, glyf, upm: int) -> bool:
 
     # Precompute flattened contour segments once for fast local stroke-thickness
     # probing along inward normals so inner horizontal bars never pinch below
-    # 0.046em and vertical stems never pinch below 0.058em.
+    # 0.051em and vertical stems never pinch below 0.058em.
     all_segs: list[tuple[float, float, float, float]] = []
     for _sj, pj, *_rest in cl:
         m_p = len(pj)
@@ -7116,8 +7115,8 @@ def _slim_dense_outline(glyph, glyf, upm: int) -> bool:
             ux, uy = nx / nl, ny / nl
             sc = min(2.0, 2.0 / nl) if nl > 1.0 else 1.0
             dd = d * fac[j] * sc
-            # Enforce local stroke-thickness floor (>=0.046em H, >=0.058em V).
-            local_floor = (0.046 * abs(uy) + 0.058 * abs(ux)) * upm
+            # Enforce local stroke-thickness floor (>=0.051em H, >=0.058em V).
+            local_floor = (0.051 * abs(uy) + 0.058 * abs(ux)) * upm
             depth = _inward_ink_depth(float(px), float(py), ux, uy, local_floor + 2.5 * dd)
             allowed = max(0.0, (depth - local_floor) / 2.0)
             dd = min(dd, allowed)
@@ -13213,7 +13212,19 @@ def rewrite_names(font: TTFont) -> None:
     print(f"[luo] rewrote name table -> {full_name}")
 
 
+def set_gasp_table(font: TTFont) -> None:
+    """Attach symmetric grayscale + ClearType smoothing gasp table across all ppem."""
+    from fontTools.ttLib import newTable
+
+    gasp = newTable("gasp")
+    gasp.version = 1
+    # GASP_DOGRAY (0x0002) | GASP_SYMMETRIC_SMOOTHING (0x0008) = 0x000A
+    gasp.gaspRange = {0xFFFF: 0x000A}
+    font["gasp"] = gasp
+
+
 def save_outputs(font: TTFont) -> None:
+    set_gasp_table(font)
     DIST_DIR.mkdir(parents=True, exist_ok=True)
 
     ttf_path = DIST_DIR / f"{OUTPUT_PREFIX}.ttf"
@@ -13238,6 +13249,29 @@ def save_outputs(font: TTFont) -> None:
     font.flavor = "woff2"
     font.save(str(woff2_path))
     print(f"[luo] wrote {woff2_path.relative_to(ROOT)}")
+
+
+def build_dist_slices() -> None:
+    """Build dynamic unicode-range WOFF2 web slices into DIST_DIR / 'slices'."""
+    scripts_dir = str(Path(__file__).resolve().parent)
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    from build_web_slices import build_web_slices
+
+    ttf_path = DIST_DIR / f"{OUTPUT_PREFIX}.ttf"
+    if not ttf_path.exists():
+        return
+    slices_dir = DIST_DIR / "slices"
+    manifest = build_web_slices(
+        font_path=ttf_path,
+        out_dir=slices_dir,
+        url_prefix="./",
+    )
+    rel_dir = slices_dir.relative_to(ROOT) if slices_dir.is_relative_to(ROOT) else slices_dir
+    print(
+        f"[luo] wrote {manifest['slice_count']} web slices "
+        f"({manifest['total_sliced_woff2_kb']:.1f} KB) -> {rel_dir}"
+    )
 
 
 def sync_installed_font() -> None:
@@ -13324,7 +13358,7 @@ ASSET_VERSION_FILES = (
 )
 ASSET_VERSION_PATH = ROOT / "assets" / "asset_version.txt"
 ASSET_VERSION_PATTERN = re.compile(
-    r"(Luo-Regular\.woff2\?v=|luo\.css\?v=|print\.css\?v=)([^\"'\s)]+)"
+    r"(Luo-Regular\.woff2\?v=|luo-sliced\.css\?v=|luo\.css\?v=|print\.css\?v=)([^\"'\s)]+)"
 )
 
 
@@ -13721,6 +13755,7 @@ def main() -> None:
     validate_required_chars(font, required_chars, BUILD_CHARS)
     write_debug_reports(font, requested_chars)
     save_outputs(font)
+    build_dist_slices()
     update_asset_versions(compute_asset_version())
     sync_installed_font()
     print("[luo] done.")

@@ -1,6 +1,8 @@
-.PHONY: install fetch build font-audit print-proof release-check ship all clean
+.PHONY: install fetch build slices pack font-audit print-proof release-check ship all clean
 
 PY ?= python3
+SCAN ?= index.html proof/a4.html
+PACK_OUT ?= dist/subset
 
 install:
 	$(PY) -m pip install -r requirements.txt
@@ -10,6 +12,12 @@ fetch:
 
 build:
 	$(PY) scripts/build.py
+
+slices:
+	$(PY) scripts/build_web_slices.py --out-dir dist/slices
+
+pack:
+	$(PY) scripts/pack_subset.py --scan $(SCAN) --out-dir $(PACK_OUT)
 
 font-audit:
 	$(PY) scripts/catalog_chinese_fonts.py
@@ -29,6 +37,7 @@ release-check: build font-audit print-proof
 ship: build
 	$(PY) scripts/check_frozen_glyphs.py
 	$(PY) scripts/test_font_geometry.py
+	$(PY) scripts/test_subset_delivery.py
 	$(PY) scripts/compare_to.py
 	$(PY) scripts/measure_groups.py
 	@echo ""
@@ -55,6 +64,7 @@ clean:
 	# instead of relying on shell globbing.
 	rm -f dist/Luo-Regular.otf dist/Luo-Regular.ttf dist/Luo-Regular.woff2 \
 	      proof/*.pdf proof/*.png proof/*.txt proof/*-preview.html proof/gb2312.html
+	rm -rf dist/slices dist/subset
 	find proof -maxdepth 1 -name '*.json' \
 	    ! -name 'similarity_lxgw.json' -delete
 	rm -rf proof/similarity_images

@@ -33,7 +33,9 @@ proof/gb2312.html
 # baseline gate (regression detection across builds)
 !proof/similarity_lxgw.json
 
-# local identity experiments
+# local identity experiments & generated on-demand slices/subsets
+/dist/slices/
+/dist/subset/
 dist/Luo-Test.*
 scripts/compare_similarity.py
 
