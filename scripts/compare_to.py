@@ -59,7 +59,7 @@ from fontTools.pens.recordingPen import RecordingPen
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE_FONT = ROOT / "source" / "LXGWWenKaiScreen-Regular.ttf"
-LUO_FONT = ROOT / "dist" / "Luo-Regular.ttf"
+LUO_FONT = ROOT / "dist" / "MoonlightKai-Regular.ttf"
 PROOF_DIR = ROOT / "proof"
 LOCAL_REF_DIR = ROOT / "local" / "ref"
 PRIVATE_REPORT_DIR = LOCAL_REF_DIR / "metrics"
@@ -455,7 +455,7 @@ def compare_one_target(
         "target": target_label,
         "reference": "private" if target_label == "private" else _relative_or_str(ref_path),
         "private_reference_present": target_label == "private",
-        "luo": "dist/Luo-Regular.ttf",
+        "luo": "dist/MoonlightKai-Regular.ttf",
         "raster_size": raster_size,
         "char_count": len(results),
         "skipped": skipped,

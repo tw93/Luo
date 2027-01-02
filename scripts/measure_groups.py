@@ -49,7 +49,7 @@ from compare_to import render_glyph, iou, center_mask  # noqa: E402
 
 
 SOURCE_FONT = ROOT / "source" / "LXGWWenKaiScreen-Regular.ttf"
-LUO_FONT = ROOT / "dist" / "Luo-Regular.ttf"
+LUO_FONT = ROOT / "dist" / "MoonlightKai-Regular.ttf"
 DEFAULT_CHARS_FILE = ROOT / "proof" / "page_chars.txt"
 DEFAULT_OUTPUT = ROOT / "local" / "ref" / "metrics" / "site_grouped_iou.json"
 

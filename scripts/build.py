@@ -984,14 +984,15 @@ BUILD_CHAR_MODES = (
     "gb2312-full",
 )
 
-FAMILY = os.environ.get("LUO_FAMILY", "Luo")
+FAMILY = os.environ.get("LUO_FAMILY", "Moonlight Kai")
+FAMILY_ZH = os.environ.get("LUO_FAMILY_ZH", "明月小楷")
 SUBFAMILY = os.environ.get("LUO_SUBFAMILY", "Regular")
-OUTPUT_PREFIX = os.environ.get("LUO_OUTPUT_PREFIX", "Luo-Regular")
+OUTPUT_PREFIX = os.environ.get("LUO_OUTPUT_PREFIX", "MoonlightKai-Regular")
 VERSION = "0.4.12"
 
 COPYRIGHT = (
-    "Luo, a CJK typeface for paper and reading. "
-    "Portions copyright Lxgw. SIL OFL 1.1."
+    "Copyright (c) 2026-2027 Moonlight Font Project Authors. "
+    "Portions Copyright (c) Fontworks Inc. and Lxgw."
 )
 LICENSE_TEXT = (
     "This Font Software is licensed under the SIL Open Font License, "
@@ -13179,7 +13180,7 @@ def luo_face_upright(font: TTFont) -> None:
 
 def rewrite_names(font: TTFont) -> None:
     full_name = f"{FAMILY} {SUBFAMILY}"
-    ps_name = f"{FAMILY}-{SUBFAMILY}"
+    ps_name = f"{FAMILY.replace(' ', '')}-{SUBFAMILY}"
     unique_id = f"{ps_name};{VERSION};{datetime.now(timezone.utc):%Y%m%d}"
 
     records = {
@@ -13190,10 +13191,10 @@ def rewrite_names(font: TTFont) -> None:
         4: full_name,
         5: f"Version {VERSION}",
         6: ps_name,
-        8: "Luo project authors",
-        9: "Luo project authors",
-        11: "https://github.com/tw93/luo",
-        12: "https://github.com/tw93/luo",
+        8: "Moonlight Font project authors",
+        9: "Moonlight Font project authors",
+        11: "https://moonlightfont.com",
+        12: "https://moonlightfont.com",
         13: LICENSE_TEXT,
         14: LICENSE_URL,
         16: FAMILY,
@@ -13201,15 +13202,28 @@ def rewrite_names(font: TTFont) -> None:
     }
 
     if "OS/2" in font:
-        font["OS/2"].achVendID = "LUO "
+        font["OS/2"].achVendID = "MLKF"
 
     name_table = font["name"]
     name_table.names = []
     for name_id, value in records.items():
         name_table.setName(value, name_id, 3, 1, 0x409)
-        name_table.setName(value, name_id, 1, 0, 0)
+        if value.isascii():
+            name_table.setName(value, name_id, 1, 0, 0)
 
-    print(f"[luo] rewrote name table -> {full_name}")
+    if FAMILY_ZH and FAMILY == "Moonlight Kai":
+        zh_full = FAMILY_ZH if SUBFAMILY == "Regular" else f"{FAMILY_ZH} {SUBFAMILY}"
+        zh_records = {
+            1: FAMILY_ZH,
+            2: SUBFAMILY,
+            4: zh_full,
+            16: FAMILY_ZH,
+            17: SUBFAMILY,
+        }
+        for name_id, value in zh_records.items():
+            name_table.setName(value, name_id, 3, 1, 0x804)
+
+    print(f"[luo] rewrote name table -> {full_name} ({FAMILY_ZH})")
 
 
 def set_gasp_table(font: TTFont) -> None:
@@ -13358,7 +13372,7 @@ ASSET_VERSION_FILES = (
 )
 ASSET_VERSION_PATH = ROOT / "assets" / "asset_version.txt"
 ASSET_VERSION_PATTERN = re.compile(
-    r"(Luo-Regular\.woff2\?v=|luo-sliced\.css\?v=|luo\.css\?v=|print\.css\?v=)([^\"'\s)]+)"
+    r"(MoonlightKai-Regular\.woff2\?v=|moonlight-kai-sliced\.css\?v=|Luo-Regular\.woff2\?v=|luo-sliced\.css\?v=|luo\.css\?v=|print\.css\?v=)([^\"'\s)]+)"
 )
 
 

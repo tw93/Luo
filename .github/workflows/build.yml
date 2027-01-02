@@ -44,18 +44,18 @@ jobs:
       - name: Committed full-font geometry regression
         run: python scripts/test_font_geometry.py
 
+      - name: Verify web slices and static subset delivery
+        run: python scripts/test_subset_delivery.py
+
       - name: Build font (${{ matrix.build_mode }})
         env:
           LUO_BUILD_CHARS: ${{ matrix.build_mode }}
         run: python scripts/build.py
 
-      - name: Verify web slices and static subset delivery
-        run: python scripts/test_subset_delivery.py
-
       - name: Verify font tables
         run: |
-          python -m fontTools.ttx -l dist/Luo-Regular.ttf
-          python -m fontTools.ttx -l dist/Luo-Regular.woff2
+          python -m fontTools.ttx -l dist/MoonlightKai-Regular.ttf
+          python -m fontTools.ttx -l dist/MoonlightKai-Regular.woff2
 
       - name: Health check
         env:
@@ -80,9 +80,9 @@ jobs:
       - name: Upload built font
         uses: actions/upload-artifact@v4
         with:
-          name: luo-${{ matrix.build_mode }}
+          name: moonlight-kai-${{ matrix.build_mode }}
           path: |
-            dist/Luo-Regular.ttf
-            dist/Luo-Regular.woff2
+            dist/MoonlightKai-Regular.ttf
+            dist/MoonlightKai-Regular.woff2
           if-no-files-found: error
           retention-days: 7

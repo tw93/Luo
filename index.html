@@ -2,96 +2,103 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <title>Luo 落文：取魏晋小楷骨法的长文排版字</title>
+  <title>Moonlight Kai 明月小楷 · 干净端正的现代楷意中文字体</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/styles/luo.css?v=0.4.12-88114d01">
-  <meta name="description" content="落文取意卫夫人《笔阵图》，横轻竖重，端正含蓄，专为中文长篇阅读与纸面排版而生。">
+  <meta name="theme-color" content="#f5f4ed">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="assets/images/logo.svg?v=0.4.12-moonlight" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles/luo.css?v=0.4.12-2dcdcb30">
+  <meta name="description" content="明月小楷收住手写楷书的弯软，保留温和起收与清晰骨节，兼顾屏幕阅读与纸面打印。">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Luo 落文">
-  <meta property="og:title" content="Luo 落文：取魏晋小楷骨法的长文排版字">
-  <meta property="og:description" content="取魏晋小楷骨法，专为长篇阅读与纸面排版而生。">
-  <meta property="og:url" content="https://luo.tw93.fun/">
-  <meta property="og:image" content="https://luo.tw93.fun/assets/images/specimen.png">
+  <meta property="og:site_name" content="Moonlight Kai 明月小楷">
+  <meta property="og:title" content="Moonlight Kai 明月小楷 · 干净端正的现代楷意中文字体">
+  <meta property="og:description" content="收住手写楷书的弯软，保留温和起收与清晰骨节，兼顾屏幕阅读与纸面打印。">
+  <meta property="og:url" content="https://moonlightfont.com/">
+  <meta property="og:image" content="https://moonlightfont.com/assets/images/specimen.png">
   <meta property="og:image:width" content="1280">
-  <meta property="og:image:height" content="640">
+  <meta property="og:image:height" content="800">
+  <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Luo 落文：取魏晋小楷骨法的长文排版字">
-  <meta name="twitter:description" content="取魏晋小楷骨法，专为长篇阅读与纸面排版而生。">
-  <meta name="twitter:image" content="https://luo.tw93.fun/assets/images/specimen.png">
+  <meta name="twitter:title" content="Moonlight Kai 明月小楷 · 干净端正的现代楷意中文字体">
+  <meta name="twitter:description" content="收住手写楷书的弯软，保留温和起收与清晰骨节，兼顾屏幕阅读与纸面打印。">
+  <meta name="twitter:image" content="https://moonlightfont.com/assets/images/specimen.png">
   <style>
     .page {
-      max-width: 1120px;
+      max-width: 1080px;
       margin: 0 auto;
-      padding: 72px 64px 112px;
+      padding: 72px 64px 96px;
     }
 
-    /* ─── Hero ─── */
+    /* ---------- Masthead & Hero ---------- */
     .hero {
-      padding-bottom: 42px;
+      padding-bottom: 44px;
       border-bottom: 1px solid var(--border-soft);
-      margin-bottom: 64px;
+      margin-bottom: 72px;
     }
-    .eyebrow {
-      font-family: var(--sans);
-      font-size: 13.5px;
-      font-weight: 400;
-      color: var(--stone);
-      margin: 0 0 32px;
+    .masthead-bar {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
       gap: 16px;
-      font-variant-numeric: tabular-nums;
-    }
-    .eyebrow-meta {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      letter-spacing: 0.01em;
-    }
-    .hero-links {
-      display: inline-flex;
-      align-items: center;
-      gap: 18px;
-    }
-    .eyebrow a {
-      color: var(--stone);
-      display: inline-flex;
-      align-items: center;
-      text-decoration: none;
-      transition: color 0.15s;
-    }
-    .eyebrow a:hover { color: var(--near-black); }
-    .hero-links .proof-nav {
       font-family: var(--sans);
-      font-size: 14px;
-      color: var(--brand);
-      letter-spacing: 0.02em;
+      font-size: var(--text-meta);
+      color: var(--stone);
+      margin: 0 0 40px;
+      font-variant-numeric: lining-nums tabular-nums;
     }
-    .hero-links .proof-nav:hover {
-      color: var(--brand-light);
-    }
-    .hero-links .icon-group {
+    .masthead-meta {
       display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      padding-left: 14px;
-      border-left: 1px solid var(--border);
+      align-items: baseline;
+      gap: 6px;
     }
+    .masthead-meta a {
+      font-weight: 500;
+    }
+    .masthead-links {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 20px;
+      flex: 0 0 auto;
+    }
+    .masthead-links a {
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .masthead-icons {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 14px;
+      padding-left: 16px;
+      border-left: 1px solid var(--line);
+    }
+    .masthead-icons a {
+      color: var(--stone);
+      display: inline-block;
+      line-height: 1;
+    }
+    .masthead-icons svg {
+      display: block;
+      transform: translateY(calc(50% - 0.36em));
+    }
+    @media (hover: hover) {
+      .masthead-icons a:hover {
+        color: var(--near-black);
+      }
+    }
+
     .hero h1 {
       font-family: var(--display);
       font-weight: 400;
-      font-size: 98px;
-      line-height: 1.06;
-      letter-spacing: -0.01em;
+      font-size: 84px;
+      line-height: 1.08;
+      letter-spacing: 0.02em;
       margin: 0 0 18px;
       color: var(--near-black);
     }
     .hero h1 .cn {
       display: inline-block;
-      margin-left: 20px;
-      letter-spacing: 0.03em;
+      margin-left: 16px;
+      letter-spacing: 0;
       color: var(--brand);
     }
     .hero .tagline {
@@ -99,55 +106,109 @@
       font-weight: 400;
       font-size: 20px;
       line-height: 1.5;
-      letter-spacing: 0.025em;
+      letter-spacing: 0.02em;
       color: var(--olive);
       margin: 0;
     }
-    .hero-tokens {
+    .hero-actions {
       display: flex;
-      gap: 10px 26px;
       flex-wrap: wrap;
-      margin-top: 22px;
+      align-items: center;
+      gap: 12px;
+      margin-top: 28px;
     }
-    .hero-tokens span {
+    .btn {
       display: inline-flex;
-      align-items: baseline;
-      gap: 6px;
-      font-size: 14px;
-      color: var(--stone);
+      align-items: center;
+      justify-content: center;
       font-family: var(--sans);
-      letter-spacing: 0.01em;
-      font-variant-numeric: tabular-nums;
-    }
-    .hero-tokens b {
-      color: var(--near-black);
+      font-size: var(--text-body);
       font-weight: 500;
+      line-height: 1.2;
+      min-height: 48px;
+      padding: 0 28px;
+      min-width: 158px;
+      text-align: center;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: var(--ivory);
+    }
+    .btn-ghost {
+      background: var(--ivory);
+      border-color: var(--line);
+      color: var(--near-black);
+    }
+    @media (hover: hover) {
+      .btn-primary:hover {
+        background: var(--brand-light);
+        border-color: var(--brand-light);
+        color: var(--ivory);
+        transform: translateY(-1px);
+      }
+      .btn-ghost:hover {
+        background: var(--warm-sand);
+        border-color: var(--line);
+        color: var(--near-black);
+        transform: translateY(-1px);
+      }
+    }
+    .hero-facts {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      margin-top: 20px;
+      font-family: var(--sans);
+      font-size: var(--text-meta);
+      color: var(--stone);
+      font-variant-numeric: lining-nums tabular-nums;
+      line-height: 1.6;
+    }
+    .hero-facts span {
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .hero-facts span:not(:last-child)::after {
+      content: "·";
+      margin: 0 10px;
+      color: color-mix(in srgb, var(--stone) 58%, transparent);
     }
 
-    /* ─── Section ─── */
-    section { margin-bottom: 72px; }
-    .section-head { margin-bottom: 26px; }
+    /* ---------- Sections ---------- */
+    section {
+      margin-bottom: 80px;
+    }
+    .section-head {
+      margin-bottom: 24px;
+    }
     .section-title {
       font-family: var(--display);
       font-weight: 400;
-      font-size: 32px;
-      line-height: 1.24;
+      font-size: var(--text-section);
+      line-height: 1.2;
       color: var(--near-black);
       margin: 0;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.01em;
     }
     .section-lede {
       font-family: var(--serif);
       font-weight: 400;
-      font-size: 16.5px;
+      font-size: var(--text-lede);
       line-height: 1.65;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.015em;
       color: var(--olive);
-      margin: 10px 0 0;
-      max-width: 880px;
+      margin: 12px 0 0;
+      text-autospace: normal;
+      hanging-punctuation: allow-end;
     }
 
-    /* ─── Rules list ─── */
+    /* ---------- Four pillars (骨 润 静 序) ---------- */
     .rules {
       list-style: none;
       display: grid;
@@ -158,7 +219,7 @@
     .rules li {
       display: grid;
       grid-template-columns: 36px minmax(0, 1fr);
-      gap: 10px;
+      gap: 12px;
       padding: 20px 28px 20px 0;
       border-bottom: 1px solid var(--border-soft);
       align-items: baseline;
@@ -174,109 +235,244 @@
     .rules .n {
       font-family: var(--display);
       font-weight: 400;
-      font-size: 22px;
-      color: var(--brand);
+      font-size: var(--text-title);
+      color: var(--near-black);
       line-height: 1;
     }
     .rules p {
       margin: 0;
-      font-size: 15.5px;
+      font-size: var(--text-body);
       line-height: 1.6;
-      letter-spacing: 0.02em;
+      letter-spacing: var(--cjk-track);
       color: var(--dark-warm);
     }
 
-    /* ─── Type scale rows ─── */
+    /* ---------- Type scale specimen (unbroken Kami 3-column rules) ---------- */
     .type-grid {
       display: grid;
+      grid-template-columns: 112px minmax(0, 1fr) 144px;
+      column-gap: 0;
       row-gap: 0;
       border-top: 1px solid var(--border-soft);
     }
     .type-row {
-      display: grid;
-      grid-template-columns: 92px minmax(0, 1fr);
-      column-gap: 24px;
-      border-bottom: 1px solid var(--border-soft);
-      align-items: baseline;
-      padding: 22px 0;
+      display: contents;
     }
-    .type-row--center {
-      align-items: center;
+    .type-row > * {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border-soft);
+      align-self: stretch;
     }
     .type-label {
       font-family: var(--sans);
-      font-size: 13.5px;
-      font-weight: 400;
+      font-size: var(--text-meta);
+      font-weight: 500;
       color: var(--stone);
-      letter-spacing: 0.01em;
-      line-height: 1.4;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
+      line-height: 1.5;
+      padding-right: 16px;
+      display: flex;
+      align-items: baseline;
     }
-    .type-label .size-tag {
-      color: var(--muted);
-      opacity: 0.78;
-      margin-left: 6px;
-      font-size: 12.5px;
-    }
-    .glyph-display {
-      font-family: var(--display);
-      font-size: 50px;
-      line-height: 1.22;
-      letter-spacing: 0.045em;
-      margin: 0;
-      color: var(--near-black);
-      font-weight: 400;
+    .type-sample {
       min-width: 0;
+      padding-right: 28px;
+      color: var(--near-black);
+      border-radius: 4px;
+      text-autospace: normal;
+      hanging-punctuation: allow-end;
     }
-    .glyph-display.body-sample {
-      font-size: 18px;
+    .type-sample[contenteditable="true"] {
+      cursor: text;
+    }
+    .type-sample.s-display {
+      font-family: var(--display);
+      font-size: 48px;
+      line-height: 1.18;
+      letter-spacing: 0.04em;
+    }
+    .type-sample.s-h1 {
+      font-family: var(--display);
+      font-size: 32px;
+      line-height: 1.25;
+      letter-spacing: 0.025em;
+    }
+    .type-sample.s-h2 {
+      font-family: var(--display);
+      font-size: 21px;
+      line-height: 1.45;
+      letter-spacing: 0.02em;
+    }
+    .type-sample.s-body {
+      font-family: var(--serif);
+      font-size: 16px;
       line-height: 1.8;
       letter-spacing: 0.02em;
       color: var(--dark-warm);
-      max-width: 720px;
+      padding-right: max(28px, calc(100% - 620px));
+    }
+    .type-sample.s-meta {
+      font-family: var(--serif);
+      font-size: 14px;
+      line-height: 1.7;
+      letter-spacing: 0.015em;
+      color: var(--olive);
+      padding-right: max(28px, calc(100% - 620px));
+    }
+    .type-specs {
+      font-family: var(--sans);
+      font-size: var(--text-meta);
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--stone);
+      line-height: 1.5;
+      text-align: right;
+    }
+    .type-specs b {
+      color: var(--dark-warm);
+      font-weight: 500;
     }
     .latin-pairing {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      min-width: 0;
+      gap: 8px;
     }
-    .latin-line {
-      margin: 0;
-      color: var(--near-black);
-      line-height: 1.55;
-      overflow-wrap: anywhere;
-    }
-    .latin-line.serif-pair {
+    .latin-serif {
       font-family: var(--serif);
-      font-size: 21px;
-      letter-spacing: 0.005em;
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--near-black);
     }
-    .latin-line.sans-pair {
+    .latin-sans {
       font-family: var(--sans);
-      font-size: 15.5px;
-      color: var(--dark-warm);
-      letter-spacing: 0.005em;
-    }
-    .latin-line.charset {
-      font-family: var(--latin);
-      font-size: 15px;
-      color: var(--stone);
-      letter-spacing: 0.02em;
-      font-variant-numeric: tabular-nums;
+      font-size: var(--text-body);
+      line-height: 1.6;
+      color: var(--olive);
+      font-variant-numeric: lining-nums tabular-nums;
     }
 
-    /* ─── Glyph grid (田字格) ─── */
+    /* ---------- Two-page book reading sheets ---------- */
+    .paper-preview {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      align-items: stretch;
+    }
+    .paper-sheet {
+      width: 100%;
+      background: var(--ivory);
+      border: 1px solid var(--edge);
+      border-radius: 8px;
+      padding: 36px 36px 28px;
+      display: flex;
+      flex-direction: column;
+    }
+    .paper-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      margin: 0 0 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .paper-title {
+      font-family: var(--display);
+      font-size: var(--text-title);
+      font-weight: 400;
+      margin: 0;
+      color: var(--near-black);
+      letter-spacing: 0.04em;
+    }
+    .paper-byline {
+      font-family: var(--serif);
+      font-size: var(--text-meta);
+      color: var(--stone);
+      margin: 0;
+      white-space: nowrap;
+    }
+    .paper-body {
+      font-family: var(--serif);
+      font-size: var(--text-body);
+      line-height: 1.8;
+      color: var(--dark-warm);
+      letter-spacing: 0.02em;
+      font-kerning: normal;
+      hanging-punctuation: allow-end;
+      text-autospace: normal;
+      flex: 1;
+    }
+    .paper-body p {
+      margin: 0 0 0.75em;
+      text-align: justify;
+      text-indent: 2em;
+    }
+    .paper-body p:last-child {
+      margin-bottom: 0;
+    }
+    .paper-folio {
+      margin-top: 22px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-family: var(--sans);
+      font-size: var(--text-meta);
+      color: var(--stone);
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    /* ---------- Stroke & component rows ---------- */
+    .parts-grid {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr) 292px;
+      column-gap: 0;
+      border-top: 1px solid var(--border-soft);
+    }
+    .part-row {
+      display: contents;
+    }
+    .part-row > * {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+    }
+    .part-name {
+      font-family: var(--sans);
+      font-size: var(--text-meta);
+      font-weight: 500;
+      color: var(--near-black);
+      padding-right: 16px;
+      white-space: nowrap;
+    }
+    .part-sample {
+      font-family: var(--display);
+      font-size: 30px;
+      line-height: 1.3;
+      color: var(--near-black);
+      letter-spacing: 0.11em;
+      padding-right: 24px;
+      min-width: 0;
+    }
+    .part-note {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: var(--text-body);
+      color: var(--olive);
+      line-height: 1.6;
+      letter-spacing: 0.015em;
+    }
+
+    /* ---------- 48-character Mizige calibration ---------- */
     .glyph-grid {
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
       gap: 1px;
-      background-color: var(--border-soft);
-      border: 1px solid var(--border-soft);
-      border-radius: 6px;
+      background-color: var(--edge);
+      border: 1px solid var(--edge);
+      border-radius: 8px;
       overflow: hidden;
-      margin-top: 8px;
     }
     .glyph-grid .cell {
       aspect-ratio: 1;
@@ -284,157 +480,39 @@
       align-items: center;
       justify-content: center;
       font-family: var(--display);
-      font-size: clamp(32px, 3.8vw, 46px);
+      font-size: clamp(30px, 3.6vw, 44px);
       line-height: 1;
       color: var(--near-black);
-      background-color: #fffdf8;
+      background-color: var(--ivory);
       background-image:
-        linear-gradient(to right, transparent calc(50% - .5px), rgba(27,54,93,.09) calc(50% - .5px), rgba(27,54,93,.09) calc(50% + .5px), transparent calc(50% + .5px)),
-        linear-gradient(to bottom, transparent calc(50% - .5px), rgba(27,54,93,.09) calc(50% - .5px), rgba(27,54,93,.09) calc(50% + .5px), transparent calc(50% + .5px)),
-        linear-gradient(45deg, transparent calc(50% - .5px), rgba(27,54,93,.045) calc(50% - .5px), rgba(27,54,93,.045) calc(50% + .5px), transparent calc(50% + .5px)),
-        linear-gradient(-45deg, transparent calc(50% - .5px), rgba(27,54,93,.045) calc(50% - .5px), rgba(27,54,93,.045) calc(50% + .5px), transparent calc(50% + .5px));
+        linear-gradient(to right, transparent calc(50% - .5px), rgba(107,106,100,.12) calc(50% - .5px), rgba(107,106,100,.12) calc(50% + .5px), transparent calc(50% + .5px)),
+        linear-gradient(to bottom, transparent calc(50% - .5px), rgba(107,106,100,.12) calc(50% - .5px), rgba(107,106,100,.12) calc(50% + .5px), transparent calc(50% + .5px));
     }
 
-    /* ─── Paper reading sample ─── */
-    .paper-preview {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px;
-      align-items: stretch;
-      padding-top: 6px;
-    }
-    .paper-sheet {
-      width: 100%;
-      background: #fffdf8;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 40px 38px 36px;
-      display: flex;
-      flex-direction: column;
-    }
-    .paper-title {
-      font-family: var(--display);
-      font-size: 21px;
-      font-weight: 400;
-      margin: 0 0 6px;
-      color: var(--near-black);
-      letter-spacing: 0.08em;
-    }
-    .paper-byline {
-      font-family: var(--serif);
-      font-size: 13px;
-      color: var(--stone);
-      margin: 0 0 20px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border-soft);
-      letter-spacing: 0.04em;
-    }
-    .paper-body {
-      font-family: var(--serif);
-      font-size: 15.5px;
-      line-height: 1.84;
-      color: var(--dark-warm);
-      letter-spacing: 0.02em;
-      font-kerning: normal;
-      hanging-punctuation: allow-end;
-      flex: 1;
-    }
-    .paper-body p {
-      margin: 0 0 0.72em;
-      text-align: justify;
-      text-indent: 2em;
-      line-break: strict;
-    }
-    .paper-body p:last-child { margin-bottom: 0; }
-    .paper-folio {
-      margin-top: 22px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-soft);
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--sans);
-      font-size: 12px;
-      color: var(--stone);
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.02em;
-    }
-
-    /* ─── Component calibration ─── */
-    .parts-grid {
-      display: grid;
-      border-top: 1px solid var(--border-soft);
-    }
-    .part-row {
-      display: grid;
-      grid-template-columns: 64px minmax(0, 1fr) 316px;
-      gap: 28px;
-      align-items: center;
-      padding: 22px 0;
-      border-bottom: 1px solid var(--border-soft);
-    }
-    .part-name {
-      font-family: var(--sans);
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--brand);
-      letter-spacing: 0.04em;
-      white-space: nowrap;
-    }
-    .part-sample {
-      font-family: var(--display);
-      font-size: 32px;
-      line-height: 1.35;
-      color: var(--near-black);
-      letter-spacing: 0.12em;
-      min-width: 0;
-    }
-    .part-note {
-      margin: 0;
-      font-family: var(--serif);
-      font-size: 14.5px;
-      color: var(--dark-warm);
-      line-height: 1.6;
-      letter-spacing: 0.015em;
-    }
-
-    .ref-link {
-      color: var(--brand);
-      font-size: inherit;
-      text-decoration: none;
-      border-bottom: 1px solid rgba(27, 54, 93, 0.35);
-      padding-bottom: 1px;
-      transition: opacity 0.15s;
-    }
-    .ref-link:hover { opacity: 0.72; }
-    .proof-link {
-      color: var(--brand);
-      text-decoration: none;
-      border-bottom: 1px solid rgba(27, 54, 93, 0.35);
-      padding-bottom: 1px;
-      transition: opacity 0.15s;
-    }
-    .proof-link:hover { opacity: 0.72; }
-
-    /* ─── Install ─── */
+    /* ---------- Usage & code ---------- */
     pre.code {
       background: var(--ivory);
-      border: 1px solid var(--border);
-      border-radius: 6px;
+      border: 1px solid var(--edge);
+      border-radius: 8px;
       padding: 20px 24px;
       font-family: var(--mono);
-      font-size: 13px;
+      font-size: 13.5px;
       line-height: 1.65;
-      font-variant-numeric: tabular-nums;
+      font-variant-numeric: lining-nums tabular-nums;
       color: var(--near-black);
       overflow-x: auto;
       letter-spacing: 0;
     }
-    pre.code .c { color: var(--stone); }
-    pre.code .k { color: var(--brand); }
+    pre.code .c {
+      color: var(--stone);
+    }
+    pre.code .k {
+      color: var(--brand);
+    }
 
-    /* ─── Footer ─── */
+    /* ---------- Footer (Kami two-column brand & colophon) ---------- */
     .footer {
-      margin-top: 56px;
+      margin-top: 16px;
       padding-top: 36px;
       border-top: 1px solid var(--border-soft);
       display: flex;
@@ -444,124 +522,281 @@
     }
     .footer .mark {
       display: flex;
-      gap: 16px;
+      gap: 14px;
       align-items: center;
+    }
+    .footer .mark img {
+      width: 42px;
+      height: 42px;
+      display: block;
+      flex: 0 0 auto;
     }
     .footer .wm-name {
       font-family: var(--display);
       font-weight: 400;
-      font-size: 26px;
+      font-size: var(--text-title);
       color: var(--near-black);
       margin: 0;
       line-height: 1.1;
-      letter-spacing: 0.02em;
     }
     .footer .wm-sub {
-      font-family: var(--sans);
-      font-size: 13.5px;
+      font-family: var(--serif);
+      font-size: var(--text-meta);
       color: var(--olive);
       margin: 5px 0 0;
-      letter-spacing: 0.01em;
+      line-height: 1.4;
+      letter-spacing: 0.02em;
     }
     .footer .colophon {
       font-family: var(--sans);
-      font-size: 13.5px;
+      font-size: var(--text-meta);
       color: var(--stone);
-      line-height: 1.65;
-      max-width: 480px;
+      line-height: 1.6;
       text-align: right;
+      font-variant-numeric: lining-nums tabular-nums;
     }
-    .footer .colophon-links {
-      display: inline-flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 8px;
-      align-items: center;
+    .footer-links a {
+      display: inline-block;
+      font-weight: 500;
+      white-space: nowrap;
     }
-    .footer .colophon-note {
-      margin-top: 6px;
-      color: var(--olive);
-      font-family: var(--serif);
-      font-size: 13.5px;
-      letter-spacing: 0.015em;
+    .footer-links a:not(:last-child)::after {
+      content: "·";
+      color: var(--stone);
+      font-weight: 400;
+      margin: 0 8px;
     }
-    .footer a { color: var(--brand); text-decoration: none; }
-    .footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .footer-meta {
+      margin-top: 4px;
+      color: var(--stone);
+    }
 
-    /* ─── Responsive ─── */
-    @media (max-width: 960px) {
+    /* ---------- Lightbox ---------- */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(20, 20, 19, 0.88);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: pointer;
+    }
+    .lightbox.is-open {
+      display: flex;
+    }
+    .lightbox img {
+      max-width: min(90vw, 960px);
+      max-height: 85vh;
+      border-radius: 8px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ---------- Tablet (<= 880px) ---------- */
+    @media (max-width: 880px) {
+      .page {
+        padding-inline: 28px;
+        padding-top: 48px;
+        padding-bottom: 72px;
+      }
+      .hero {
+        padding-bottom: 36px;
+        margin-bottom: 56px;
+      }
+      .masthead-bar {
+        margin-bottom: 28px;
+      }
+      .hero h1 {
+        font-size: 64px;
+      }
+      .hero h1 .cn {
+        margin-left: 12px;
+      }
+      .hero .tagline {
+        font-size: 18px;
+      }
+      section {
+        margin-bottom: 60px;
+      }
+      .section-title {
+        font-size: 26px;
+      }
+      .rules {
+        grid-template-columns: 1fr;
+      }
+      .rules li:nth-child(odd) {
+        border-right: none;
+        padding-right: 0;
+      }
+      .rules li:nth-child(even) {
+        padding-left: 0;
+      }
+      .type-grid {
+        grid-template-columns: 1fr;
+      }
+      .type-row {
+        display: block;
+        padding: 18px 0;
+        border-bottom: 1px solid var(--border-soft);
+      }
+      .type-row > * {
+        border-bottom: none;
+        padding: 3px 0;
+      }
+      .type-sample.s-body,
+      .type-sample.s-meta {
+        padding-right: 0;
+      }
+      .type-specs {
+        text-align: left;
+      }
+      .type-specs br {
+        display: none;
+      }
+      .type-specs span + span::before {
+        content: " · ";
+      }
+      .paper-preview {
+        grid-template-columns: 1fr;
+      }
+      .parts-grid {
+        grid-template-columns: 72px minmax(0, 1fr);
+      }
       .part-row {
-        grid-template-columns: 60px minmax(0, 1fr);
-        row-gap: 8px;
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: 72px minmax(0, 1fr);
+        row-gap: 6px;
+        padding: 16px 0;
+        border-bottom: 1px solid var(--border-soft);
+      }
+      .part-row > * {
+        padding: 0;
+        border-bottom: none;
       }
       .part-note {
         grid-column: 2;
       }
+      .glyph-grid {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+      }
+      .footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+      }
+      .footer .colophon {
+        text-align: left;
+      }
+      .hero h1 {
+        font-size: 64px;
+      }
     }
-    @media (max-width: 860px) {
-      .page { padding: 48px 28px 84px; }
-      .eyebrow {
+
+    /* ---------- Phone (<= 640px) ---------- */
+    @media (max-width: 640px) {
+      .page {
+        padding-inline: 18px;
+        padding-top: 36px;
+        padding-bottom: 56px;
+      }
+      .masthead-bar {
         flex-wrap: wrap;
         gap: 10px 16px;
         margin-bottom: 24px;
       }
-      .hero h1 { font-size: 62px; }
-      .hero h1 .cn { margin-left: 14px; }
-      .hero .tagline { font-size: 18px; }
-      .glyph-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-      .type-row {
+      .masthead-links {
+        gap: 14px;
+      }
+      .masthead-icons {
+        padding-left: 12px;
+        gap: 12px;
+      }
+      .hero h1 {
+        font-size: 48px;
+        line-height: 1.12;
+        margin-bottom: 14px;
+      }
+      .hero h1 .cn {
+        margin-left: 8px;
+      }
+      .hero .tagline,
+      .section-lede {
+        font-size: 16px;
+      }
+      .hero-actions {
+        margin-top: 22px;
+        gap: 12px;
+      }
+      .btn {
+        flex: 0 0 auto;
+        min-height: 42px;
+        min-width: 128px;
+        padding: 0 22px;
+        font-size: 15px;
+      }
+      .btn-ghost {
+        border-color: color-mix(in srgb, var(--line) 60%, var(--ivory));
+      }
+      .section-title {
+        font-size: 24px;
+      }
+      section {
+        margin-bottom: 52px;
+      }
+      .type-sample.s-display {
+        font-size: 32px;
+      }
+      .type-sample.s-h1 {
+        font-size: 24px;
+      }
+      .type-sample.s-h2 {
+        font-size: 18px;
+      }
+      .paper-sheet {
+        padding: 24px 20px 20px;
+      }
+      .paper-body {
+        font-size: 16px;
+        line-height: 1.72;
+      }
+      .part-row {
         grid-template-columns: 1fr;
-        row-gap: 8px;
-        padding: 18px 0;
+        row-gap: 6px;
       }
-      .rules { grid-template-columns: 1fr; }
-      .rules li:nth-child(odd) { border-right: none; padding-right: 0; }
-      .rules li:nth-child(even) { padding-left: 0; }
-      .paper-preview { grid-template-columns: 1fr; }
-      .paper-sheet { width: min(100%, 600px); justify-self: center; padding: 36px 32px 30px; }
-      .footer { flex-direction: column; align-items: flex-start; gap: 22px; }
-      .footer .colophon { text-align: left; max-width: 100%; }
-      .footer .colophon-links { justify-content: flex-start; }
+      .part-sample {
+        font-size: 24px;
+        letter-spacing: 0.08em;
+        padding-right: 0;
+      }
+      .part-note {
+        grid-column: 1;
+        font-size: 15px;
+      }
+      .glyph-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      pre.code {
+        padding: 14px 16px;
+        font-size: 12.5px;
+      }
+      .footer .wm-sub,
+      .footer .colophon {
+        font-size: 13px;
+      }
     }
-    @media (max-width: 520px) {
-      .page { padding: 38px 20px 72px; }
-      .eyebrow {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
+
+    @media (max-width: 374px) {
+      .hero h1 {
+        font-size: 40px;
       }
-      .hero-links { gap: 14px; }
-      .hero-links .icon-group { padding-left: 12px; gap: 10px; }
-      .hero h1 { font-size: 46px; }
-      .hero h1 .cn { margin-left: 10px; }
-      .hero .tagline { font-size: 16.5px; line-height: 1.55; }
-      .hero-tokens {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px 14px;
+      .btn {
+        padding-inline: 14px;
       }
-      .hero-tokens span { font-size: 13px; }
-      section { margin-bottom: 56px; }
-      .section-head { margin-bottom: 20px; }
-      .section-title { font-size: 27px; }
-      .section-lede { font-size: 15.5px; }
-      .glyph-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .glyph-grid .cell { font-size: 34px; }
-      .glyph-display { font-size: 32px !important; }
-      .glyph-display.body-sample { font-size: 16.5px !important; line-height: 1.78; }
-      .latin-line.serif-pair { font-size: 17.5px; }
-      .latin-line.sans-pair { font-size: 14.5px; }
-      .latin-line.charset { font-size: 13.5px; }
-      .paper-sheet { padding: 28px 22px 24px; }
-      .paper-title { font-size: 19px; }
-      .paper-body { font-size: 15px; line-height: 1.8; }
-      .part-row { grid-template-columns: 1fr; gap: 6px; padding: 18px 0; }
-      .part-note { grid-column: auto; font-size: 14px; }
-      .part-sample { font-size: 25px; letter-spacing: 0.08em; }
-    }
-    @media (max-width: 360px) {
-      .glyph-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .hero-tokens { grid-template-columns: 1fr; }
+      .glyph-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
     }
   </style>
 </head>
@@ -570,104 +805,108 @@
 
   <!-- HERO -->
   <header class="hero">
-    <div class="eyebrow">
-      <span class="eyebrow-meta">中文印刷小楷 · v0.4.12</span>
-      <span class="hero-links">
-        <a class="proof-nav" href="proof/gb2312.html">常用字校准</a>
-        <a class="proof-nav" href="proof/a4.html">打印样张</a>
-        <span class="icon-group">
-          <a href="https://github.com/tw93/Luo" target="_blank" rel="noopener" aria-label="GitHub">
+    <nav class="masthead-bar" aria-label="页眉导航">
+      <span class="masthead-meta">Moonlight Kai · <a href="https://github.com/tw93/MoonlightFont/releases" target="_blank" rel="noopener">v0.4.12</a></span>
+      <div class="masthead-links">
+        <a href="proof/gb2312.html">常用字校准</a>
+        <a href="proof/a4.html">A4 样张</a>
+        <a href="#usage">使用接入</a>
+        <span class="masthead-icons">
+          <a href="https://github.com/tw93/MoonlightFont" target="_blank" rel="noopener" aria-label="GitHub">
             <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
           </a>
           <a href="https://x.com/HiTw93" target="_blank" rel="noopener" aria-label="X">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
           </a>
         </span>
-      </span>
+      </div>
+    </nav>
+
+    <h1>明月小楷</h1>
+    <p class="tagline">收住手写楷书的弯软，保留温和起收与清晰骨节，兼顾屏幕阅读与纸面打印</p>
+
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="dist/MoonlightKai-Regular.ttf" download>下载字体</a>
+      <a class="btn btn-ghost" href="proof/a4.html">A4 打印样张</a>
     </div>
-    <h1>Luo<span class="cn">落文</span></h1>
-    <p class="tagline">取魏晋小楷骨法，横轻竖重。专为长篇阅读与纸面排版而生。</p>
-    <div class="hero-tokens">
-      <span><b>风格</b>印刷小楷</span>
-      <span><b>字符集</b>GB2312</span>
-      <span><b>场景</b>长篇正文 · 纸面出版</span>
-      <span><b>授权</b>SIL OFL 1.1</span>
+
+    <div class="hero-facts">
+      <span>GB2312 全集 6,763 字</span>
+      <span>网页按需分片 290 KB</span>
+      <span>SIL OFL 1.1 免费商用</span>
     </div>
   </header>
 
-  <!-- 00 THESIS -->
+  <!-- THESIS -->
   <section>
     <div class="section-head">
-      <h2 class="section-title">墨见骨力，字归纸面</h2>
-      <p class="section-lede">笔意取法<a href="javascript:void(0)" class="ref-link" onclick="document.getElementById('lightbox').style.display='flex'">卫夫人《笔阵图》</a>，求骨力而不事雕琢。它不是书法碑帖的数码复刻，而是融入现代排版秩序的阅读字体：笔意温润，落笔利落，读久不累。</p>
+      <h2 class="section-title">端正有骨，安静耐读</h2>
+      <p class="section-lede">取<a href="#wei-lightbox" data-open-lightbox>小楷笔意</a>的横轻竖重与干净转折，拉直手写软弧，既有书写温度，又守住现代排版的整齐秩序。</p>
     </div>
     <ol class="rules">
-      <li><span class="n">骨</span><p>魏晋小楷笔意，横轻竖重，字底有筋骨</p></li>
-      <li><span class="n">润</span><p>笔锋温和收敛，转折干净，不生硬刺眼</p></li>
-      <li><span class="n">静</span><p>不做多余炫技，退居文意之后，耐得住久读</p></li>
-      <li><span class="n">序</span><p>字面通透匀净，在连贯长文中自成呼吸</p></li>
+      <li><span class="n">骨</span><p>横轻竖重，转折有清晰骨节，字底站得稳</p></li>
+      <li><span class="n">直</span><p>收住手写文楷的松软弯弧，行列干净利落</p></li>
+      <li><span class="n">透</span><p>简单字不显单薄，繁密字主动疏导内白</p></li>
+      <li><span class="n">静</span><p>一字一格等宽节奏，内置标点挤压，久读不累</p></li>
     </ol>
   </section>
 
-  <!-- 01 SAMPLE -->
+  <!-- TYPE SCALE & LIVE EDITABLE SPECIMEN -->
   <section id="sample">
     <div class="section-head">
       <h2 class="section-title">排版字阶</h2>
-      <p class="section-lede">大字见风骨，小字见呼吸。既能立在标题，也能沉在正文。</p>
+      <p class="section-lede">从标题大字到十四像素小字均保持清晰内白，点击下方每行样字可直接改写试排。</p>
     </div>
 
     <div class="type-grid">
       <div class="type-row">
-        <div class="type-label">大字<span class="size-tag">58px</span></div>
-        <div class="glyph-display" style="font-size:58px; letter-spacing:0.06em;">风骨入纸</div>
+        <div class="type-label">展示大字</div>
+        <div class="type-sample s-display" contenteditable="true" spellcheck="false">风骨入纸，清劲端凝</div>
+        <div class="type-specs"><span><b>48 px</b></span><br><span>line 1.18</span></div>
       </div>
       <div class="type-row">
-        <div class="type-label">标题<span class="size-tag">38px</span></div>
-        <div class="glyph-display" style="font-size:38px; letter-spacing:0.055em;">横轻竖重，清劲挺拔</div>
+        <div class="type-label">章节标题</div>
+        <div class="type-sample s-h1" contenteditable="true" spellcheck="false">横轻竖重，起落有度</div>
+        <div class="type-specs"><span><b>32 px</b></span><br><span>line 1.25</span></div>
       </div>
       <div class="type-row">
-        <div class="type-label">副题<span class="size-tag">28px</span></div>
-        <div class="glyph-display" style="font-size:28px; letter-spacing:0.04em;">收住手写多余的笔姿，字形舒展而端凝</div>
+        <div class="type-label">副题引语</div>
+        <div class="type-sample s-h2" contenteditable="true" spellcheck="false">收住手写多余的笔姿，字面开阔而骨节分明</div>
+        <div class="type-specs"><span><b>21 px</b></span><br><span>line 1.45</span></div>
       </div>
       <div class="type-row">
-        <div class="type-label">正文<span class="size-tag">18px</span></div>
-        <div class="glyph-display body-sample">排版字的第一美德是静默。在展开书卷或亮起屏幕时，它自然退到思想之后，让阅读成为一件沉静顺畅的事。</div>
+        <div class="type-label">长文正文</div>
+        <div class="type-sample s-body" contenteditable="true" spellcheck="false">排版字的第一美德是静默。展开书卷或亮起屏幕时，它自然退到思想之后，让连续阅读成为一件沉静顺畅的事，落到 300 与 600 dpi 纸面依然干净利落。</div>
+        <div class="type-specs"><span><b>16 px</b></span><br><span>line 1.80</span></div>
       </div>
-      <div class="type-row type-row--center">
-        <div class="type-label">西文配对</div>
-        <div class="latin-pairing">
-          <p class="latin-line serif-pair">Luo 落文 · Newsreader: Quiet CJK &amp; Latin reading rhythm, 2026.</p>
-          <p class="latin-line sans-pair">Source Sans 3 · 网页导航、版本号 v0.4.12 与 SIL OFL 1.1 清晰对齐。</p>
-          <p class="latin-line charset">ABCDEFGHIJKLMNOPQRSTUVWXYZ · abcdefghijklmnopqrstuvwxyz · 0123456789</p>
+      <div class="type-row">
+        <div class="type-label">小字图注</div>
+        <div class="type-sample s-meta" contenteditable="true" spellcheck="false">十二至十四像素界面说明、脚注与页眉页脚，繁笔内白通透不糊，横画稳健不断线。</div>
+        <div class="type-specs"><span><b>14 px</b></span><br><span>line 1.70</span></div>
+      </div>
+      <div class="type-row">
+        <div class="type-label">中西混排</div>
+        <div class="type-sample latin-pairing">
+          <p class="latin-serif" contenteditable="true" spellcheck="false">明月小楷搭配 Charter 西文衬线，Quiet CJK &amp; Latin reading rhythm, 2027.</p>
+          <p class="latin-sans" contenteditable="true" spellcheck="false">系统无衬线负责界面标签，版本号 v0.4.12 与 SIL OFL 1.1 数字对齐。</p>
         </div>
+        <div class="type-specs"><span><b>Charter</b></span><br><span>System UI</span></div>
       </div>
     </div>
   </section>
 
-  <!-- 02 CALIBRATION -->
-  <section id="calibration">
-    <div class="section-head">
-      <h2 class="section-title">字形一览</h2>
-      <p class="section-lede">选取四十八字观结构开合、重心起伏与行列灰度；完整字集可在<a href="proof/gb2312.html" class="proof-link">常用字校准</a>中查看。</p>
-    </div>
-    <div class="glyph-grid">
-      <span class="cell">天</span><span class="cell">地</span><span class="cell">玄</span><span class="cell">黄</span><span class="cell">宇</span><span class="cell">宙</span><span class="cell">洪</span><span class="cell">荒</span><span class="cell">日</span><span class="cell">月</span><span class="cell">盈</span><span class="cell">昃</span>
-      <span class="cell">辰</span><span class="cell">宿</span><span class="cell">寒</span><span class="cell">来</span><span class="cell">暑</span><span class="cell">往</span><span class="cell">秋</span><span class="cell">收</span><span class="cell">冬</span><span class="cell">藏</span><span class="cell">闰</span><span class="cell">余</span>
-      <span class="cell">成</span><span class="cell">岁</span><span class="cell">律</span><span class="cell">吕</span><span class="cell">云</span><span class="cell">腾</span><span class="cell">致</span><span class="cell">雨</span><span class="cell">露</span><span class="cell">结</span><span class="cell">为</span><span class="cell">霜</span>
-      <span class="cell">金</span><span class="cell">生</span><span class="cell">丽</span><span class="cell">水</span><span class="cell">玉</span><span class="cell">出</span><span class="cell">昆</span><span class="cell">冈</span><span class="cell">剑</span><span class="cell">号</span><span class="cell">巨</span><span class="cell">阙</span>
-    </div>
-  </section>
-
-  <!-- 03 READING -->
-  <section>
+  <!-- TWO-PAGE BOOK READING -->
+  <section id="reading">
     <div class="section-head">
       <h2 class="section-title">两页纸试读</h2>
-      <p class="section-lede">左阅《归去来兮辞》的疏朗，右读《前赤壁赋》的清旷；在连贯书页排版中检验灰度与行气，也可直接查看<a href="proof/a4.html" class="proof-link">A4 打印样张</a>落纸实测。</p>
+      <p class="section-lede">左排《归去来兮辞》，右排《前赤壁赋》，检验连贯段落灰度，也可打开<a href="proof/a4.html">A4 打印样张</a>原尺寸实印。</p>
     </div>
     <div class="paper-preview">
-      <article class="paper-sheet" aria-label="Guiqulai Ci reading sample">
-        <p class="paper-title">归去来兮辞</p>
-        <p class="paper-byline">陶渊明 · 东晋</p>
+      <article class="paper-sheet" aria-label="归去来兮辞试读样张">
+        <header class="paper-head">
+          <h3 class="paper-title">归去来兮辞</h3>
+          <p class="paper-byline">陶渊明 · 东晋</p>
+        </header>
         <div class="paper-body">
           <p>余家贫，耕植不足以自给。幼稚盈室，瓶无储粟，生生所资，未见其术。亲故多劝余为长吏，脱然有怀，求之靡途。会有四方之事，诸侯以惠爱为德。家叔以余贫苦，遂见用于小邑。于时风波未静，心惮远役，彭泽去家百里，公田之利，足以为酒，故便求之。及少日，眷然有归欤之情。</p>
           <p>何则？质性自然，非矫厉所得。饥冻虽切，违己交病。尝从人事，皆口腹自役。于是怅然慷慨，深愧平生之志。犹望一稔，当敛裳宵逝。寻程氏妹丧于武昌，情在骏奔，自免去职。仲秋至冬，在官八十余日。因事顺心，命篇曰归去来兮。乙巳岁十一月也。</p>
@@ -677,14 +916,17 @@
           <p>农人告余以春及，将有事于西畴。或命巾车，或棹孤舟。既窈窕以寻壑，亦崎岖而经丘。木欣欣以向荣，泉涓涓而始流。善万物之得时，感吾生之行休。已矣乎！寓形宇内复几时？曷不委心任去留？</p>
           <p>胡为乎遑遑欲何之？富贵非吾愿，帝乡不可期。怀良辰以孤往，或植杖而耘耔。登东皋以舒啸，临清流而赋诗。聊乘化以归尽，乐夫天命复奚疑！</p>
         </div>
-        <div class="paper-folio">
+        <footer class="paper-folio">
           <span>左页 · 疏朗</span>
-          <span>15.5px / 1.84</span>
-        </div>
+          <span>15 px · 行距 1.80</span>
+        </footer>
       </article>
-      <article class="paper-sheet" aria-label="Qian Chibi Fu reading sample">
-        <p class="paper-title">前赤壁赋</p>
-        <p class="paper-byline">苏轼 · 宋</p>
+
+      <article class="paper-sheet" aria-label="前赤壁赋试读样张">
+        <header class="paper-head">
+          <h3 class="paper-title">前赤壁赋</h3>
+          <p class="paper-byline">苏轼 · 宋</p>
+        </header>
         <div class="paper-body">
           <p>壬戌之秋，七月既望，苏子与客泛舟游于赤壁之下。清风徐来，水波不兴。举酒属客，诵明月之诗，歌窈窕之章。少焉，月出于东山之上，徘徊于斗牛之间。白露横江，水光接天。纵一苇之所如，凌万顷之茫然。浩浩乎如冯虚御风，而不知其所止；飘飘乎如遗世独立，羽化而登仙。</p>
           <p>于是饮酒乐甚，扣舷而歌之。歌曰：“桂棹兮兰桨，击空明兮溯流光。渺渺兮予怀，望美人兮天一方。”客有吹洞箫者，倚歌而和之，其声呜呜然，如怨如慕，如泣如诉；余音袅袅，不绝如缕。舞幽壑之潜蛟，泣孤舟之嫠妇。</p>
@@ -694,120 +936,136 @@
           <p>且夫天地之间，物各有主，苟非吾之所有，虽一毫而莫取。惟江上之清风，与山间之明月，耳得之而为声，目遇之而成色，取之无禁，用之不竭，是造物者之无尽藏也，而吾与子之所共适。”</p>
           <p>客喜而笑，洗盏更酌。肴核既尽，杯盘狼籍。相与枕藉乎舟中，不知东方之既白。</p>
         </div>
-        <div class="paper-folio">
+        <footer class="paper-folio">
           <span>右页 · 清旷</span>
-          <span>15.5px / 1.84</span>
-        </div>
+          <span>15 px · 行距 1.80</span>
+        </footer>
       </article>
     </div>
   </section>
 
-  <!-- 04 DESIGN -->
-  <section>
+  <!-- COMPONENT CRAFT -->
+  <section id="craft">
     <div class="section-head">
       <h2 class="section-title">部件笔法</h2>
-      <p class="section-lede">拆解点、撇、钩、横与骨架框架，检验笔法取向、字腔通透度与小字号表现。</p>
+      <p class="section-lede">按点、撇捺、钩、多横、框形与繁笔密字分通道校准，主笔立骨，副笔让白。</p>
     </div>
-    <div class="parts-grid" aria-label="Luo component calibration">
+    <div class="parts-grid" aria-label="明月小楷部件笔法校准">
       <div class="part-row">
         <span class="part-name">骨架</span>
         <span class="part-sample">落文字书心清骨风纸印</span>
-        <p class="part-note">确立主干骨架与字面基准，奠定全字集姿态</p>
+        <p class="part-note">确立主干骨架与字面基准，端正修长</p>
       </div>
       <div class="part-row">
         <span class="part-name">点画</span>
         <span class="part-sample">清润源落寒露霜霞滴淡</span>
-        <p class="part-note">落点短促笃定，带出笔势走向与呼吸感</p>
+        <p class="part-note">落点短促笃定，带出笔势走向与呼吸</p>
       </div>
       <div class="part-row">
         <span class="part-name">撇捺</span>
         <span class="part-sample">代黑点述游清流激湍淡</span>
-        <p class="part-note">短撇利落，斜掠舒展，起落皆有交代</p>
+        <p class="part-note">长撇有肉，斜捺入细脚饱，起落分明</p>
       </div>
       <div class="part-row">
         <span class="part-name">钩画</span>
         <span class="part-sample">字书亭序家排版透道遇</span>
-        <p class="part-note">蓄势短促，出钩爽利，钩根紧凑不滞笔</p>
+        <p class="part-note">蓄势短促，出钩爽利，钩根干净不滞</p>
       </div>
       <div class="part-row">
         <span class="part-name">收笔</span>
         <span class="part-sample">落纸风骨短版排印集章</span>
-        <p class="part-note">微切收笔，温润稳妥，不露锐刺亦不钝圆</p>
+        <p class="part-note">软切收笔，温润稳妥，不露锐刺钝圆</p>
       </div>
       <div class="part-row">
         <span class="part-name">多横</span>
         <span class="part-sample">章言书骨兰量重墨春青</span>
-        <p class="part-note">主横沉稳，副横轻灵，字心留白匀净通透</p>
+        <p class="part-note">主横沉稳，副横轻灵，字心留白匀净</p>
       </div>
       <div class="part-row">
         <span class="part-name">框形</span>
         <span class="part-sample">国回图园日目用月田问</span>
-        <p class="part-note">结构聚拢、外廓通透，转折处自带骨节</p>
+        <p class="part-note">竖墙匀称，外廓通透，转折自带骨节</p>
       </div>
       <div class="part-row">
         <span class="part-name">密字</span>
         <span class="part-sample">藏霞霜露馈赢耀魔籍麟</span>
-        <p class="part-note">繁笔处主动疏导内白，保持连续灰度均衡</p>
+        <p class="part-note">繁笔处主动疏导内白，小字不糊不堵</p>
       </div>
     </div>
   </section>
 
-  <!-- 05 USAGE -->
-  <section>
+  <!-- 48-GLYPH MIZIGE -->
+  <section id="calibration">
     <div class="section-head">
-      <h2 class="section-title">使用方式</h2>
-      <p class="section-lede">引入 Web Font，搭配经典西文字体，即可在网页与纸面排版中使用。</p>
+      <h2 class="section-title">字形一览</h2>
+      <p class="section-lede">取《千字文》四十八字观结构开合与行列灰度，完整 6,763 字可在<a href="proof/gb2312.html">常用字校准</a>中检索与反馈。</p>
     </div>
-<pre class="code"><span class="k">@font-face</span> {
-  font-family: <span class="k">"Luo"</span>;
-  src: url(<span class="k">"https://cdn.jsdelivr.net/gh/tw93/Luo@main/dist/Luo-Regular.woff2"</span>) format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+4E00-9FFF, U+3400-4DBF, U+3000-303F, U+FF00-FFEF, U+2018-201D, U+2026, U+00B7;
-}
+    <div class="glyph-grid">
+      <span class="cell">天</span><span class="cell">地</span><span class="cell">玄</span><span class="cell">黄</span><span class="cell">宇</span><span class="cell">宙</span><span class="cell">洪</span><span class="cell">荒</span><span class="cell">日</span><span class="cell">月</span><span class="cell">盈</span><span class="cell">昃</span>
+      <span class="cell">辰</span><span class="cell">宿</span><span class="cell">寒</span><span class="cell">来</span><span class="cell">暑</span><span class="cell">往</span><span class="cell">秋</span><span class="cell">收</span><span class="cell">冬</span><span class="cell">藏</span><span class="cell">闰</span><span class="cell">余</span>
+      <span class="cell">成</span><span class="cell">岁</span><span class="cell">律</span><span class="cell">吕</span><span class="cell">云</span><span class="cell">腾</span><span class="cell">致</span><span class="cell">雨</span><span class="cell">露</span><span class="cell">结</span><span class="cell">为</span><span class="cell">霜</span>
+      <span class="cell">金</span><span class="cell">生</span><span class="cell">丽</span><span class="cell">水</span><span class="cell">玉</span><span class="cell">出</span><span class="cell">昆</span><span class="cell">冈</span><span class="cell">剑</span><span class="cell">号</span><span class="cell">巨</span><span class="cell">阙</span>
+    </div>
+  </section>
+
+  <!-- USAGE & ON-DEMAND DELIVERY -->
+  <section id="usage">
+    <div class="section-head">
+      <h2 class="section-title">安装与接入</h2>
+      <p class="section-lede">桌面排版可直接<a href="dist/MoonlightKai-Regular.ttf" download>下载 TTF 字体</a>安装，网页推荐按需分片或构建期静态子集。</p>
+    </div>
+<pre class="code"><span class="c">/* 1. 网页按需加载：浏览器按页面实际出现的汉字自动拉取对应 WOFF2 分片 */</span>
+<span class="k">@import</span> url(<span class="k">"https://moonlightfont.com/dist/slices/moonlight-kai-sliced.css"</span>);
 
 body {
-  font-family: <span class="k">"Luo"</span>, <span class="k">"Newsreader"</span>, Charter, Georgia, "Noto Serif CJK SC", serif;
+  font-family: <span class="k">"Moonlight Kai"</span>, Charter, Georgia, "Noto Serif CJK SC", serif;
   font-kerning: normal;
 }
 
-.ui {
-  font-family: <span class="k">"Luo"</span>, <span class="k">"Source Sans 3"</span>, -apple-system, sans-serif;
-}</pre>
+<span class="c">/* 2. 静态站点专属子集：扫描源码生成零缺字单文件 WOFF2，完整保留标点挤压 GPOS */</span>
+<span class="c">$ python3 scripts/pack_subset.py --scan ./src --out-dir ./public/fonts</span></pre>
   </section>
 
   <!-- FOOTER -->
   <footer class="footer">
     <div class="mark">
-      <svg width="52" height="52" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-label="Luo mark">
-        <rect x="6" y="6" width="68" height="68" rx="10" fill="#faf9f5" stroke="#1B365D" stroke-width="1.25"/>
-        <line x1="16" y1="26" x2="64" y2="26" stroke="#1B365D" stroke-width="1.25"/>
-        <text x="40" y="56" font-family="Luo, serif" font-size="34" font-weight="400" fill="#141413" text-anchor="middle">落</text>
-      </svg>
+      <img src="assets/images/logo.svg?v=0.4.12-moonlight" width="42" height="42" alt="明月小楷">
       <div>
-        <p class="wm-name">Luo 落文</p>
-        <p class="wm-sub">中文印刷小楷 · 长篇阅读与纸面排版</p>
+        <p class="wm-name">Moonlight Kai 明月小楷</p>
+        <p class="wm-sub">清辉入卷，字落成章</p>
       </div>
     </div>
     <div class="colophon">
-      <div class="colophon-links">
-        <a href="https://github.com/tw93/Luo" style="font-weight:500;">GitHub</a>
-        <span>·</span>
-        <a href="proof/gb2312.html">常用字校准</a>
-        <span>·</span>
-        <a href="proof/a4.html">A4 打印样张</a>
-      </div>
-      <div class="colophon-note">中文由落文承载，西文推荐搭配 Newsreader 正文衬线与 Source Sans 3 界面无衬线。</div>
+      <div class="footer-links"><a href="dist/MoonlightKai-Regular.ttf" download>下载字体</a><a href="proof/gb2312.html">常用字校准</a><a href="proof/a4.html">A4 打印样张</a><a href="https://github.com/tw93/MoonlightFont" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/HiTw93" target="_blank" rel="noopener">X</a></div>
+      <div class="footer-meta">SIL OFL 1.1 开源授权 · GB2312 全集 6,763 字 · v0.4.12</div>
     </div>
   </footer>
 
 </main>
 
-<div id="lightbox" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(20,20,19,0.88);align-items:center;justify-content:center;cursor:pointer;animation:lbIn .25s ease" onclick="this.style.display='none'">
-  <img src="assets/images/wei.jpeg" alt="卫夫人《笔阵图》" style="max-width:90vw;max-height:85vh;border-radius:8px;box-shadow:0 8px 48px rgba(0,0,0,0.4);">
+<div id="wei-lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="卫夫人《笔阵图》参考帖">
+  <img src="assets/images/wei.jpeg" alt="卫夫人《笔阵图》" loading="lazy" decoding="async">
 </div>
-<style>@keyframes lbIn{from{opacity:0}to{opacity:1}}</style>
 
+<script>
+(function () {
+  var lb = document.getElementById("wei-lightbox");
+  var trigger = document.querySelector("[data-open-lightbox]");
+  if (!lb || !trigger) return;
+  function setOpen(open) {
+    lb.classList.toggle("is-open", open);
+  }
+  trigger.addEventListener("click", function (e) {
+    e.preventDefault();
+    setOpen(true);
+  });
+  lb.addEventListener("click", function () {
+    setOpen(false);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") setOpen(false);
+  });
+})();
+</script>
 </body>
 </html>

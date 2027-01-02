@@ -48,8 +48,8 @@ from fontTools.ttLib import TTFont
 logging.getLogger("fontTools").setLevel(logging.ERROR)
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_FONT = ROOT / "dist" / "Luo-Regular.ttf"
-DEFAULT_FULL_WOFF2 = ROOT / "dist" / "Luo-Regular.woff2"
+DEFAULT_FONT = ROOT / "dist" / "MoonlightKai-Regular.ttf"
+DEFAULT_FULL_WOFF2 = ROOT / "dist" / "MoonlightKai-Regular.woff2"
 DEFAULT_OUT_DIR = ROOT / "dist" / "subset"
 
 HAN_RANGES: tuple[tuple[int, int], ...] = (
@@ -592,7 +592,7 @@ def render_subset_css(
     unicode_range: str,
     char_count: int,
     woff2_kb: float,
-    font_family: str = "Luo",
+    font_family: str = "Moonlight Kai",
     url_prefix: str = "./",
     font_display: str = "swap",
 ) -> str:
@@ -628,9 +628,9 @@ def pack_subset(
     include_punct: bool = True,
     emit_ttf: bool = False,
     raw_mode: bool = False,
-    font_family: str = "Luo",
-    name_prefix: str = "Luo-Subset",
-    css_filename: str = "luo-subset.css",
+    font_family: str = "Moonlight Kai",
+    name_prefix: str = "MoonlightKai-Subset",
+    css_filename: str = "moonlight-kai-subset.css",
     url_prefix: str = "./",
     font_display: str = "swap",
     report_path: Path | None = None,
@@ -843,8 +843,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--font-family",
-        default="Luo",
-        help='CSS font-family name in @font-face (default: "Luo")',
+        default="Moonlight Kai",
+        help='CSS font-family name in @font-face (default: "Moonlight Kai")',
     )
     parser.add_argument(
         "--name-prefix",
@@ -853,8 +853,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--css-name",
-        default="luo-subset.css",
-        help="Generated CSS stylesheet filename (default: luo-subset.css)",
+        default="moonlight-kai-subset.css",
+        help="Generated CSS stylesheet filename (default: moonlight-kai-subset.css)",
     )
     parser.add_argument(
         "--url-prefix",

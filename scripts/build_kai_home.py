@@ -564,7 +564,7 @@ def build(text=None, out=OUT):
     if not available.issuperset(chars):
         fonts = [
             TTFont(ROOT / path)
-            for path in ("dist/Luo-Regular.ttf", "source/LXGWWenKaiScreen-Regular.ttf")
+            for path in ("dist/MoonlightKai-Regular.ttf", "dist/Luo-Regular.ttf", "source/LXGWWenKaiScreen-Regular.ttf")
         ]
     sources = [
         (f.getBestCmap(), f.getGlyphSet(), 1000 / f["head"].unitsPerEm) for f in fonts

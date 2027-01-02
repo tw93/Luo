@@ -1,8 +1,8 @@
-@import url("../../dist/slices/luo-sliced.css?v=0.4.12-88114d01");
+@import url("../../dist/slices/moonlight-kai-sliced.css?v=0.4.12-2dcdcb30");
 
 @font-face {
-  font-family: "Luo Latin";
-  src: url("../fonts/Newsreader-Luo.woff2") format("woff2");
+  font-family: "XCharter";
+  src: url("../fonts/XCharter-Roman.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -16,28 +16,20 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: "Luo Sans";
-  src: url("../fonts/SourceSans3-Medium-Luo.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
-  --latin: "Luo Latin", "Newsreader", Charter, Georgia, serif;
-  --latin-ui: "Luo Sans", "Source Sans 3", -apple-system, sans-serif;
-  --serif: "Luo", var(--latin), "Noto Serif CJK SC", serif;
-  --sans: "Luo", var(--latin-ui), "Noto Sans CJK SC", sans-serif;
+  --latin: Charter, "XCharter", Georgia, serif;
+  --latin-ui: -apple-system, BlinkMacSystemFont, "Luo Sans", "Source Sans 3", sans-serif;
+  --serif: "Moonlight Kai", var(--latin), "Noto Serif CJK SC", serif;
+  --sans: "Moonlight Kai", var(--latin-ui), "Noto Sans CJK SC", sans-serif;
   --ink: #141413;
-  --muted: #5a5953;
-  --rule: #d8d5c8;
-  --grid-line: #e4e1d6;
+  --body: #222220;
+  --muted: #6b6a64;
+  --rule: #dcd9ce;
 }
 
 @page {
   size: A4;
-  margin: 14mm 15mm 14mm;
+  margin: 18mm 20mm 16mm;
 }
 
 * {
@@ -51,14 +43,14 @@ body {
   font-kerning: normal;
   color: var(--ink);
   background: #fff;
-  line-height: 1.55;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
 .sheet {
   display: flex;
   flex-direction: column;
-  min-height: 267mm;
+  min-height: 263mm;
 }
 
 .sheet + .sheet {
@@ -66,222 +58,155 @@ body {
   break-before: page;
 }
 
+/* ─── Running Header & Masthead ─── */
 .masthead {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding-bottom: 9pt;
-  border-bottom: 0.6pt solid var(--ink);
-  margin-bottom: 10pt;
+  padding-bottom: 10pt;
+  border-bottom: 0.5pt solid var(--rule);
+  margin-bottom: 18pt;
 }
 
 .masthead h1 {
   font-family: var(--serif);
-  font-size: 36pt;
-  line-height: 1.04;
+  font-size: 26pt;
+  line-height: 1.08;
   font-weight: 400;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.01em;
 }
 
 .masthead h1 .cn {
-  margin-left: 8pt;
+  margin-left: 7pt;
 }
 
-.masthead .meta {
+.masthead .meta,
+.running-head {
   font-family: var(--sans);
   font-size: 8.5pt;
   color: var(--muted);
-  text-align: right;
-  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
 }
 
-.block {
-  margin-bottom: 9.5pt;
-}
-
-.block-head {
-  font-family: var(--sans);
-  font-size: 8pt;
-  font-weight: 500;
-  color: var(--muted);
-  letter-spacing: 0.04em;
-  margin-bottom: 4pt;
-}
-
-.ladder {
-  border-top: 0.45pt solid var(--rule);
-}
-
-.ladder-row {
-  display: grid;
-  grid-template-columns: 44pt 1fr;
-  column-gap: 10pt;
+.running-head {
+  display: flex;
+  justify-content: space-between;
   align-items: baseline;
-  padding: 4.5pt 0;
-  border-bottom: 0.45pt solid var(--rule);
+  padding-bottom: 8pt;
+  border-bottom: 0.5pt solid var(--rule);
+  margin-bottom: 22pt;
 }
 
-.ladder-tag {
+/* ─── Quiet Unboxed Type Scale ─── */
+.scale {
+  display: flex;
+  flex-direction: column;
+  gap: 10pt;
+  padding-bottom: 18pt;
+  border-bottom: 0.5pt solid var(--rule);
+  margin-bottom: 20pt;
+}
+
+.scale-row {
+  display: grid;
+  grid-template-columns: 34pt 1fr;
+  column-gap: 12pt;
+  align-items: baseline;
+}
+
+.scale-pt {
   font-family: var(--sans);
   font-size: 8pt;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
-.s42 { font-size: 42pt; line-height: 1.08; letter-spacing: 0.04em; }
-.s22 { font-size: 22pt; line-height: 1.24; letter-spacing: 0.03em; }
-.s15 { font-size: 15pt; line-height: 1.5; letter-spacing: 0.02em; }
-.s12 { font-size: 12pt; line-height: 1.62; letter-spacing: 0.02em; }
-.s10 { font-size: 10pt; line-height: 1.66; letter-spacing: 0.02em; }
-.s9  { font-size: 9pt;  line-height: 1.66; letter-spacing: 0.015em; }
+.s32 { font-size: 30pt; line-height: 1.18; letter-spacing: 0.02em; }
+.s18 { font-size: 17pt; line-height: 1.42; letter-spacing: 0.02em; }
+.s12 { font-size: 11.5pt; line-height: 1.7; letter-spacing: 0.015em; color: var(--body); }
+.s9  { font-size: 9pt; line-height: 1.72; letter-spacing: 0.015em; color: var(--muted); }
 
-.bilingual-strip {
-  font-size: 11.5pt;
-  line-height: 1.65;
-  padding: 5.5pt 8pt;
-  border: 0.45pt solid var(--rule);
-  background: #faf9f5;
+/* ─── Literary Book Setting ─── */
+.essay {
+  padding: 0 2mm;
 }
 
-.bilingual-strip .ui-line {
-  font-family: var(--sans);
-  font-size: 9.5pt;
-  color: var(--muted);
-  margin-top: 2pt;
-}
-
-.glyph-matrix {
-  display: grid;
-  grid-template-columns: repeat(16, 1fr);
-  border-top: 0.4pt solid var(--grid-line);
-  border-left: 0.4pt solid var(--grid-line);
-}
-
-.glyph-matrix span {
+.essay-head {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 28pt;
-  font-size: 16pt;
-  line-height: 1;
-  border-right: 0.4pt solid var(--grid-line);
-  border-bottom: 0.4pt solid var(--grid-line);
-}
-
-.glyph-matrix.dense span {
-  height: 26pt;
-  font-size: 14.5pt;
-}
-
-.reverse {
-  background: var(--ink);
-  color: #fff;
-  padding: 8pt 12pt;
-  font-size: 14.5pt;
-  line-height: 1.45;
-  letter-spacing: 0.04em;
-}
-
-/* ─── Page 2: Book Reading Proof ─── */
-.book-header {
-  display: flex;
-  justify-content: space-between;
   align-items: baseline;
-  padding-bottom: 6pt;
-  border-bottom: 0.45pt solid var(--rule);
-  margin-bottom: 16pt;
-  font-family: var(--sans);
-  font-size: 8.5pt;
-  color: var(--muted);
+  gap: 10pt;
+  margin-bottom: 11pt;
 }
 
-.book-article {
-  max-width: 158mm;
-  margin: 0 auto 14pt;
-}
-
-.book-title {
-  font-size: 18pt;
+.essay-title {
+  font-size: 15.5pt;
   font-weight: 400;
-  letter-spacing: 0.1em;
-  margin-bottom: 4pt;
+  letter-spacing: 0.06em;
 }
 
-.book-byline {
-  font-size: 9.5pt;
+.essay-byline {
+  font-size: 9pt;
   color: var(--muted);
-  letter-spacing: 0.05em;
-  margin-bottom: 14pt;
+  letter-spacing: 0.03em;
 }
 
-.book-body {
-  font-size: 11.5pt;
-  line-height: 1.85;
+.essay-body {
+  font-size: 11pt;
+  line-height: 1.88;
   letter-spacing: 0.02em;
+  color: var(--body);
   text-align: justify;
   font-kerning: normal;
 }
 
-.book-body p {
+.essay-body.spacious {
+  font-size: 11.5pt;
+  line-height: 1.94;
+}
+
+.essay-body p + p {
+  margin-top: 0.58em;
+}
+
+.essay-body p {
   text-indent: 2em;
-  margin-bottom: 0.55em;
 }
 
-.book-body p:last-child {
-  margin-bottom: 0;
-}
-
-.small-columns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14pt;
-  padding-top: 10pt;
-  border-top: 0.45pt solid var(--rule);
-  margin-top: 12pt;
-}
-
-.small-columns h3 {
-  font-family: var(--sans);
-  font-size: 8pt;
-  font-weight: 500;
+.colophon-note {
+  margin-top: auto;
+  padding-top: 14pt;
+  font-size: 8.5pt;
   color: var(--muted);
-  margin-bottom: 4pt;
-}
-
-.small-columns p {
-  font-size: 9.5pt;
-  line-height: 1.72;
-  letter-spacing: 0.015em;
-  text-align: justify;
-}
-
-.small-columns p.bilingual-note {
-  text-align: left;
+  line-height: 1.6;
 }
 
 .sheet-footer {
   margin-top: auto;
-  padding-top: 7pt;
-  border-top: 0.45pt solid var(--rule);
+  padding-top: 8pt;
+  border-top: 0.5pt solid var(--rule);
   display: flex;
   justify-content: space-between;
   font-family: var(--sans);
-  font-size: 7.5pt;
+  font-size: 8pt;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
+.colophon-note + .sheet-footer {
+  margin-top: 8pt;
+}
+
 @media screen {
   body {
-    background: #eae8df;
-    padding: 24px 0;
+    background: #f0eee6;
+    padding: 28px 0;
   }
   .sheet {
     width: 210mm;
     min-height: 297mm;
-    margin: 0 auto 24px;
-    padding: 14mm 15mm;
+    margin: 0 auto 28px;
+    padding: 18mm 20mm 16mm;
     background: #fff;
-    box-shadow: 0 2px 18px rgba(20, 20, 19, 0.08);
+    box-shadow: 0 2px 20px rgba(20, 20, 19, 0.06);
   }
 }

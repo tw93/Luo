@@ -225,12 +225,12 @@ class InstalledFontTests(unittest.TestCase):
     def test_diagnostic_overwrite_cannot_change_validated_installation(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            target = root / "Library" / "Fonts" / "Luo-Regular.ttf"
+            target = root / "Library" / "Fonts" / f"{build.OUTPUT_PREFIX}.ttf"
             target.parent.mkdir(parents=True)
             target.write_bytes(b"previous installed font")
             dist = root / "dist"
             dist.mkdir()
-            source = dist / "Luo-Regular.ttf"
+            source = dist / f"{build.OUTPUT_PREFIX}.ttf"
             complete = b"validated complete font"
             source.write_bytes(complete)
             candidate = Mock()
@@ -343,7 +343,7 @@ class HorizontalPostureTests(unittest.TestCase):
         self.assertEqual(before, list(glyph.coordinates))
 
     def test_built_frame_bars_stay_in_final_posture_band(self):
-        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / "Luo-Regular.ttf"))
+        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / f"{build.OUTPUT_PREFIX}.ttf"))
         with TTFont(path) as font:
             for char in "面用日目田口中常":
                 with self.subTest(char=char):
@@ -456,7 +456,7 @@ class HorizontalPostureTests(unittest.TestCase):
 
 class ComplexComponentTests(unittest.TestCase):
     def test_si_bar_and_dot_body_keep_secondary_stroke_weight(self):
-        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / "Luo-Regular.ttf"))
+        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / f"{build.OUTPUT_PREFIX}.ttf"))
         with TTFont(path) as font:
             upm = font["head"].unitsPerEm
             glyphs = font.getGlyphSet()
@@ -484,7 +484,7 @@ class ComplexComponentTests(unittest.TestCase):
                     self.assertGreaterEqual(sum(distances), minimum * upm)
 
     def test_si_has_open_space_on_both_sides_and_above_the_bowl(self):
-        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / "Luo-Regular.ttf"))
+        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / f"{build.OUTPUT_PREFIX}.ttf"))
         with TTFont(path) as font:
             glyphs = font.getGlyphSet()
             glyph = glyphs[font.getBestCmap()[ord("魔")]]
@@ -497,7 +497,7 @@ class ComplexComponentTests(unittest.TestCase):
                     self.assertEqual(pen.getResult(), expected)
 
     def test_folded_strokes_do_not_collapse_into_thin_chevrons(self):
-        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / "Luo-Regular.ttf"))
+        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / f"{build.OUTPUT_PREFIX}.ttf"))
         with TTFont(path) as font:
             glyph = font["glyf"][font.getBestCmap()[ord("鬣")]]
             start = glyph.endPtsOfContours[-4] + 1
@@ -533,7 +533,7 @@ class ComplexComponentTests(unittest.TestCase):
         self.assertNotEqual(before, list(glyph.coordinates))
 
     def test_wood_crossbars_have_a_real_gap_between_inked_neighbors(self):
-        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / "Luo-Regular.ttf"))
+        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / f"{build.OUTPUT_PREFIX}.ttf"))
         with TTFont(path) as font:
             glyphs = font.getGlyphSet()
             glyph = glyphs[font.getBestCmap()[ord("魔")]]
@@ -545,7 +545,7 @@ class ComplexComponentTests(unittest.TestCase):
                     self.assertEqual(pen.getResult(), expected)
 
     def test_complex_hooks_stay_low_without_a_flat_clamp(self):
-        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / "Luo-Regular.ttf"))
+        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / f"{build.OUTPUT_PREFIX}.ttf"))
         with TTFont(path) as font:
             upm = font["head"].unitsPerEm
             for char, ceiling in (("魔", 0.17), ("鬣", 0.14)):
@@ -790,7 +790,7 @@ class SmallTextBalanceTests(unittest.TestCase):
         self.assertEqual(font["hmtx"]["sample"], (1000, 0))
 
     def test_balanced_weight_keeps_reviewed_bars_within_kai_band(self):
-        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / "Luo-Regular.ttf"))
+        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / f"{build.OUTPUT_PREFIX}.ttf"))
         with TTFont(path) as font:
             for char in "既梓":
                 with self.subTest(char=char):
@@ -852,7 +852,7 @@ class SmallTextBalanceTests(unittest.TestCase):
         self.assertLess(max(c1_xs) - min(c1_xs), 90)
 
     def test_built_song_separates_yan_and_yong_with_balanced_stems(self):
-        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / "Luo-Regular.ttf"))
+        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / f"{build.OUTPUT_PREFIX}.ttf"))
         with TTFont(path) as font:
             glyph = font["glyf"][font.getBestCmap()[ord("诵")]]
             upm = font["head"].unitsPerEm
@@ -1222,7 +1222,7 @@ class SystemicFixRegressionTests(unittest.TestCase):
         self.assertEqual(unit_font["gasp"].version, 1)
         self.assertEqual(unit_font["gasp"].gaspRange, {0xFFFF: 0x000A})
 
-        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / "Luo-Regular.ttf"))
+        path = Path(os.environ.get("LUO_TEST_FONT", build.DIST_DIR / f"{build.OUTPUT_PREFIX}.ttf"))
         with TTFont(path) as built_font:
             self.assertIn("gasp", built_font)
             self.assertEqual(built_font["gasp"].version, 1)

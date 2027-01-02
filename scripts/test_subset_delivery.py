@@ -42,8 +42,8 @@ if str(SCRIPTS_DIR) not in sys.path:
 import build_web_slices as web_slices  # noqa: E402
 import pack_subset as subset_packer  # noqa: E402
 
-MASTER_TTF = ROOT / "dist" / "Luo-Regular.ttf"
-MASTER_WOFF2 = ROOT / "dist" / "Luo-Regular.woff2"
+MASTER_TTF = ROOT / "dist" / "MoonlightKai-Regular.ttf"
+MASTER_WOFF2 = ROOT / "dist" / "MoonlightKai-Regular.woff2"
 
 UNICODE_RANGE_TOKEN_RE = re.compile(
     r"^U\+[0-9A-F]{1,6}(?:-[0-9A-F]{1,6})?$"
@@ -305,7 +305,7 @@ class SubsetDeliveryTestCase(unittest.TestCase):
         self.assertEqual(union_woff2_cps, master_cps)
 
     def test_sliced_css_syntax_and_url_resolution(self) -> None:
-        css_path = self.slices_dir / "luo-sliced.css"
+        css_path = self.slices_dir / "moonlight-kai-sliced.css"
         self.assertTrue(css_path.is_file())
         css_text = css_path.read_text(encoding="utf-8")
 
@@ -316,7 +316,7 @@ class SubsetDeliveryTestCase(unittest.TestCase):
 
         all_css_cps: set[int] = set()
         for idx, block in enumerate(blocks):
-            self.assertIn('font-family: "Luo";', block)
+            self.assertIn('font-family: "Moonlight Kai";', block)
             self.assertIn("font-display: swap;", block)
 
             url_match = re.search(r'src:\s*url\("([^"]+)"\)\s*format\("woff2"\);', block)

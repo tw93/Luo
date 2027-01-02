@@ -56,7 +56,7 @@
       ]
     },
     {
-      "source": "/dist/slices/luo-sliced.css",
+      "source": "/dist/slices/moonlight-kai-sliced.css",
       "headers": [
         {
           "key": "Access-Control-Allow-Origin",

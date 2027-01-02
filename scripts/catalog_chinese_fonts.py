@@ -40,8 +40,8 @@ DEFAULT_HTML = PROOF_DIR / "gb2312.html"
 DEFAULT_PREVIEW_HTML = PROOF_DIR / "gb2312-preview.html"
 DEFAULT_PDF = PROOF_DIR / "gb2312-preview.pdf"
 DEFAULT_PNG = PROOF_DIR / "gb2312-preview.png"
-LUO_FONT = ROOT / "dist" / "Luo-Regular.ttf"
-LUO_WEB_FONT = ROOT / "dist" / "Luo-Regular.woff2"
+LUO_FONT = ROOT / "dist" / "MoonlightKai-Regular.ttf"
+LUO_WEB_FONT = ROOT / "dist" / "MoonlightKai-Regular.woff2"
 OPTIMIZED_CHARS = PROOF_DIR / "optimized_chars.txt"
 ASSET_VERSION_PATH = ROOT / "assets" / "asset_version.txt"
 
@@ -464,7 +464,7 @@ def font_face_css(records: list[dict[str, object]], include_records: bool = True
     return "\n".join(rules)
 
 
-CROWD_REPO = "tw93/Luo"
+CROWD_REPO = "tw93/MoonlightFont"
 CROWD_LABEL = "众测"
 
 
@@ -580,7 +580,7 @@ def render_html(
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <title>Luo 常用字校准</title>
+  <title>明月小楷 · 常用字校准</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="../assets/styles/luo.css?{ASSET_CACHE_QUERY}">
   <style>
@@ -855,7 +855,7 @@ def render_html(
 <main>
   <nav class="page-nav" aria-label="page navigation">
     <div class="crumb">
-      <a href="../index.html">Luo 落文</a>
+      <a href="../index.html">Moonlight Kai 明月小楷</a>
       <span>/</span>
       <strong>常用字校准</strong>
     </div>
@@ -1185,7 +1185,7 @@ def render_preview_html(
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <title>Luo 中文字体校准截图</title>
+  <title>明月小楷 · 中文字体校准截图</title>
   <link rel="stylesheet" href="../assets/styles/luo.css?{ASSET_CACHE_QUERY}">
   <style>
     {font_css}

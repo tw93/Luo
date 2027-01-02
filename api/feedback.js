@@ -6,7 +6,7 @@
 
 const { userToken, whoami } = require('./_auth');
 
-const REPO = 'tw93/Luo';
+const REPO = process.env.MOONLIGHT_FEEDBACK_REPO || 'tw93/MoonlightFont';
 const LABEL = '众测';
 const ASSET_BRANCH = 'feedback-assets';
 const MAX_NOTE = 1200;

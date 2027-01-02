@@ -1,8 +1,8 @@
-@import url("../../dist/slices/luo-sliced.css?v=0.4.12-88114d01");
+@import url("../../dist/slices/moonlight-kai-sliced.css?v=0.4.12-2dcdcb30");
 
 @font-face {
-  font-family: "Luo Latin";
-  src: url("../fonts/Newsreader-Luo.woff2") format("woff2");
+  font-family: "XCharter";
+  src: url("../fonts/XCharter-Roman.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -33,42 +33,63 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Luo design tokens
+   Kami & Sumi shared tokens
    --------------------------------------------------------------------------- */
 
 :root {
   --parchment: #f5f4ed;
   --ivory: #faf9f5;
-  --paper: #f5f4ed;
-  --panel: #fbfaf6;
+  --warm-sand: #e8e6dc;
+  --inline-code-bg: #f0eee6;
+  --dark-surface: #30302e;
+  --deep-dark: #141413;
+
+  --brand: #1B365D;
+  --brand-light: #2D5A8A;
+  --brand-tint: #E4ECF5;
+
   --near-black: #141413;
-  --ink: #141413;
   --dark-warm: #3d3d3a;
   --olive: #504e49;
   --stone: #6b6a64;
-  --muted: #6b6a64;
-  --brand: #1B365D;
-  --brand-light: #2D5A8A;
+
   --border: #e8e6dc;
   --border-soft: #e5e3d8;
+  --edge: #dedbcf;
   --line: #d8d5c8;
-  --line-strong: #c6c1b3;
-  --green: #2f6b50;
-  --warm: #8c5b2f;
-  --red: #9b3f33;
-  --latin: "Luo Latin", "Newsreader", Charter, "Iowan Old Style", Georgia, serif;
-  --latin-ui: "Luo Sans", "Source Sans 3", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-  --number: "Luo Sans", "Source Sans 3", -apple-system, BlinkMacSystemFont, sans-serif;
-  --display: "Luo", var(--latin), "Noto Serif CJK SC", serif;
-  --serif: "Luo", var(--latin), "Noto Serif CJK SC", serif;
-  --sans: "Luo", var(--latin-ui), "Noto Sans CJK SC", sans-serif;
+  --line-faint: #edebe1;
+
+  --text-section: 32px;
+  --text-title: 21px;
+  --text-lede: 16px;
+  --text-body: 15px;
+  --text-meta: 14px;
+
+  --cjk-track: 0.025em;
+
+  --latin: Charter, "XCharter", Georgia, serif;
+  --latin-ui: -apple-system, BlinkMacSystemFont, "Luo Sans", "Source Sans 3", "Helvetica Neue", sans-serif;
+  --display: "Moonlight Kai", var(--latin), "Noto Serif CJK SC", serif;
+  --serif: "Moonlight Kai", var(--latin), "Noto Serif CJK SC", serif;
+  --sans: "Moonlight Kai", var(--latin-ui), "Noto Sans CJK SC", sans-serif;
   --mono: "Luo Mono", "JetBrains Mono", "SF Mono", Consolas, Monaco, monospace;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --text-meta: 13px;
+  }
 }
 
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+:where(body *) {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 113, 108, 0.45) transparent;
 }
 
 html,
@@ -83,7 +104,7 @@ body {
   font-family: var(--serif);
   font-synthesis: none;
   font-kerning: normal;
-  font-size: 15px;
+  font-size: var(--text-body);
   line-height: 1.6;
   letter-spacing: 0;
   -webkit-font-smoothing: auto;
@@ -98,9 +119,11 @@ body {
 .section-title,
 .rules .n,
 .pillar-char,
+.type-sample.s-display,
+.type-sample.s-h1,
+.type-sample.s-h2,
 .glyph-display:not(.body-sample),
 .scale-sample,
-.latin-line.serif-pair,
 .glyph-grid .cell,
 .paper-title,
 .part-sample,
@@ -114,4 +137,30 @@ body {
 
 a {
   color: var(--brand);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+@media (hover: hover) {
+  a:hover {
+    color: var(--brand-light);
+  }
+}
+
+a:focus-visible,
+button:focus-visible,
+[contenteditable="true"]:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--brand) 38%, transparent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 }

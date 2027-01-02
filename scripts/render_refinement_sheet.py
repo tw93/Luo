@@ -27,7 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE_FONT = ROOT / "source" / "LXGWWenKaiScreen-Regular.ttf"
-CURRENT_LUO = ROOT / "dist" / "Luo-Regular.ttf"
+CURRENT_LUO = ROOT / "dist" / "MoonlightKai-Regular.ttf"
 _PRIVATE_REF_ENV = os.environ.get("LUO_PRIVATE_KAI_REF")
 PRIVATE_REF = Path(_PRIVATE_REF_ENV) if _PRIVATE_REF_ENV else None
 BASELINE_DIR = ROOT / "local" / "ref" / "baselines"

@@ -34,7 +34,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import build  # noqa: E402  -- posture transform constants live in the pipeline
 
-CURRENT_LUO = ROOT / "dist" / "Luo-Regular.ttf"
+CURRENT_LUO = ROOT / "dist" / "MoonlightKai-Regular.ttf"
 BASELINE_FONT = ROOT / "local" / "ref" / "baselines" / "Luo-v0.3.0-final.ttf"
 BASELINE_SPEC = "v0.3.0-final:dist/Luo-Regular.ttf"
 FROZEN_CHARS = "月"

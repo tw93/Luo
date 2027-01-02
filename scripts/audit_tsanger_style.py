@@ -43,7 +43,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE_FONT = ROOT / "source" / "LXGWWenKaiScreen-Regular.ttf"
-LUO_FONT = ROOT / "dist" / "Luo-Regular.ttf"
+LUO_FONT = ROOT / "dist" / "MoonlightKai-Regular.ttf"
 INDEX_HTML = ROOT / "index.html"
 LOCAL_REF_DIR = ROOT / "local" / "ref"
 DEFAULT_OUTPUT = LOCAL_REF_DIR / "metrics" / "tsanger_style_audit.json"

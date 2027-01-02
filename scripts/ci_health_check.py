@@ -21,8 +21,8 @@ from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-TTF = DIST / "Luo-Regular.ttf"
-WOFF2 = DIST / "Luo-Regular.woff2"
+TTF = DIST / "MoonlightKai-Regular.ttf"
+WOFF2 = DIST / "MoonlightKai-Regular.woff2"
 
 # (mode, min_total_cmap, min_cjk_unified)
 THRESHOLDS = {
@@ -90,14 +90,14 @@ def main() -> None:
         fail(f"core anchor glyphs missing from cmap: {''.join(missing)}")
     print(f"[ci] core anchors present: {CORE_ANCHORS}")
 
-    # name table sanity: family must be Luo, version must match VERSION
+    # name table sanity: family must be Moonlight Kai (with zh-CN 明月小楷)
     name_table = font["name"]
-    family_records = [r for r in name_table.names if r.nameID == 1]
-    if not any(
-        str(r) == "Luo" for r in family_records
-    ):
-        fail("name table family is not 'Luo'")
-    print("[ci] name table family ok: Luo")
+    family_records = [str(r) for r in name_table.names if r.nameID == 1]
+    if "Moonlight Kai" not in family_records:
+        fail("name table family does not contain 'Moonlight Kai'")
+    if "明月小楷" not in family_records:
+        fail("name table family does not contain '明月小楷'")
+    print("[ci] name table family ok: Moonlight Kai / 明月小楷")
 
     print(f"[ci] OK ({mode})")
 

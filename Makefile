@@ -27,7 +27,7 @@ print-proof:
 	magick -density 600 proof/a4.pdf -background white -alpha remove -alpha off proof/a4-600dpi.png
 
 release-check: build font-audit print-proof
-	$(PY) -m fontTools.ttx -l dist/Luo-Regular.ttf >/dev/null
+	$(PY) -m fontTools.ttx -l dist/MoonlightKai-Regular.ttf >/dev/null
 
 # Ship: build then run the QA triad. Stops before staging so the human
 # decides what to commit. Build is non-deterministic (woff2 byte order
@@ -47,7 +47,7 @@ ship: build
 	@echo "Stage now (do NOT rebuild before commit):"
 	@echo "  git add HANDOFF.md STYLE.md index.html assets/asset_version.txt \\\\"
 	@echo "          assets/styles/luo.css assets/styles/print.css \\\\"
-	@echo "          dist/Luo-Regular.ttf dist/Luo-Regular.woff2 \\\\"
+	@echo "          dist/MoonlightKai-Regular.ttf dist/MoonlightKai-Regular.woff2 \\\\"
 	@echo "          proof/similarity_lxgw.json scripts/build.py \\\\"
 	@echo "          scripts/compare_to.py scripts/measure_groups.py \\\\"
 	@echo "          scripts/check_frozen_glyphs.py \\\\"
@@ -63,6 +63,7 @@ clean:
 	# Finding by name keeps the rule explicit
 	# instead of relying on shell globbing.
 	rm -f dist/Luo-Regular.otf dist/Luo-Regular.ttf dist/Luo-Regular.woff2 \
+	      dist/MoonlightKai-Regular.ttf dist/MoonlightKai-Regular.woff2 \
 	      proof/*.pdf proof/*.png proof/*.txt proof/*-preview.html proof/gb2312.html
 	rm -rf dist/slices dist/subset
 	find proof -maxdepth 1 -name '*.json' \

@@ -1,4 +1,4 @@
-Copyright (c) 2026, the Luo project authors.
+Copyright (c) 2026-2027, the Moonlight Font project authors (https://moonlightfont.com).
 Portions Copyright (c) Lxgw, https://github.com/lxgw/LxgwWenKai-Screen
 "LXGW WenKai" is a Reserved Font Name and is NOT used by this derivative.
 
